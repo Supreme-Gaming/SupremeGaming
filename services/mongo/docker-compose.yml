@@ -1,6 +1,7 @@
 services:
   mongo:
-    image: mongo:7
+    image: mongodb/mongodb-atlas-local:9.0.4
+    # image: mongo:7
     container_name: sg-mongo
     restart: unless-stopped
     ports:
