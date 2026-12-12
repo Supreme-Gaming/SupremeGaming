@@ -14,7 +14,23 @@ import {
   stopHeartbeatScheduler,
 } from '@supremegaming/agent/host';
 
+import { applyAgentConfig, scrubRegistrationToken } from './config';
+
 (async () => {
+  let config: ReturnType<typeof applyAgentConfig>;
+
+  try {
+    config = applyAgentConfig();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`[agent] ${message}`);
+    process.exit(1);
+  }
+
+  if (config.configPath) {
+    console.log(`[agent] Loaded config from ${config.configPath}`);
+  }
+
   const agentId = process.env.AGENT_ID || process.env.AGENT_KEY;
   const apiUrl = process.env.API_URL;
   const redisHost = process.env.REDIS_HOST || 'localhost';
@@ -34,8 +50,9 @@ import {
   let heartbeat: { queue: Queue; worker: Worker } | null = null;
   let jobsWorker: Worker | null = null;
 
-  const credManager = new AgentCredentialManager(apiUrl, agentId);
+  const credManager = new AgentCredentialManager(apiUrl, agentId, config.dataDir);
   await credManager.init();
+  scrubRegistrationToken(config.configPath);
 
   const jobsQueue = createHostAgentJobsQueue(redisConnection);
   const jobManager = new JobManager({

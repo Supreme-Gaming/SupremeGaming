@@ -79,6 +79,48 @@ Shared types live in [`@supremegaming/agent/core`](../../libs/agent/core/README.
 
 See `.env.sample`. Required: `AGENT_ID`, `API_URL`. First boot also needs `REGISTRATION_TOKEN`. Redis (`REDIS_HOST` / `REDIS_PORT`) is for the local heartbeat scheduler **and** game-data jobs. `GAME_DATA_INTERVAL_MS` (default `300000`) sets the scheduled collect interval.
 
+Windows hosts typically will not have those variables set in the shell. The process accepts the same settings from CLI flags and a JSON file, and still honors environment variables when neither of those provides a key. For each setting, the first value wins:
+
+1. CLI flag (`--agent-id`, `--api-url`, `--redis-host`, `--redis-port`, `--game-data-interval-ms`, `--registration-token`, `--fs-root`, `--config`)
+2. JSON config file
+3. Environment variable already set (this is how Docker and `nx serve` keep working when no file is present)
+4. Defaults for `REDIS_HOST` (`localhost`), `REDIS_PORT` (`6379`), and `GAME_DATA_INTERVAL_MS` (`300000`)
+
+The file is `config.json` (see `config.sample.json`):
+
+```json
+{
+  "agentId": "host-1",
+  "apiUrl": "https://api.example.com/api",
+  "redisHost": "127.0.0.1",
+  "redisPort": 6379,
+  "gameDataIntervalMs": 300000,
+  "registrationToken": "<one-time, removed after a successful start>"
+}
+```
+
+Those fields map onto `AGENT_ID`, `API_URL`, `REDIS_HOST`, `REDIS_PORT`, `GAME_DATA_INTERVAL_MS`, `REGISTRATION_TOKEN`, and `AGENT_FS_ROOT` (`fsRoot`).
+
+Search order for the file:
+
+1. `--config <path>`
+2. `config.json` beside the executable (`path.dirname(process.execPath)`, which is the real exe even when the bundle is running from a single-executable virtual filesystem)
+3. the data directory
+
+The data directory is `%ProgramData%\SupremeGaming\agent` on Windows and `~/.sg-agent` everywhere else. Refresh tokens are stored there as `credentials.json`. On Linux and in Docker that is still `~/.sg-agent`, matching the image volume. After a successful start, `registrationToken` is removed from the config file that was loaded. Later boots use `credentials.json` only.
+
+### Windows executable
+
+`nx run supreme-host-agent-node:package-win` writes `dist/apps/supreme-host-agent-node/supreme-host-agent.exe`. The target builds the existing esbuild bundle, then injects `main.js` and `ark.worker.js` into a pinned Node 26 win-x64 binary (single executable, `useVfs` so the parse worker can load). Snapshot and code cache are off so the exe can be produced from Linux. This does not change the Node version used by the rest of the workspace.
+
+This Linux workspace cannot run that exe. After packaging, `node dist/apps/supreme-host-agent-node/main.js` with no `AGENT_ID` should exit immediately. Smoke-test the exe on a Windows machine: first boot with a registration token, second boot after that token has been removed from `config.json`, and one `collect-game-data` run so the worker thread loads from the executable.
+
+The exe is unsigned. Windows SmartScreen will warn until it is code-signed.
+
+Install from an elevated PowerShell with [scripts/install-windows.ps1](scripts/install-windows.ps1). It writes `%ProgramData%\SupremeGaming\agent\config.json`, copies the exe under `Program Files`, and registers an auto-start service named `SupremeHostAgent`. Closing the console does not stop the service.
+
+Redis is still a host requirement. Docker and WSL2 need virtualization, which these machines do not have. Run a native Windows Redis (Memurai or another Redis-compatible Windows service) on `127.0.0.1:6379`.
+
 ## Agent registration mechanism
 
 This agent will be published as either a docker container image or a binary executable hosted on GitHub as a release.

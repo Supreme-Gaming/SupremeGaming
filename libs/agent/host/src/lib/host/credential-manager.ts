@@ -2,8 +2,6 @@ import { existsSync, mkdirSync, writeFileSync, readFileSync, unlinkSync } from '
 import { join } from 'path';
 import { homedir } from 'os';
 
-const CREDENTIALS_DIR = join(homedir(), '.sg-agent');
-const CREDENTIALS_FILE = join(CREDENTIALS_DIR, 'credentials.json');
 const EX_CONFIG = 78;
 
 interface Credentials {
@@ -21,8 +19,17 @@ export class AgentCredentialManager {
   private accessToken = '';
   private refreshToken = '';
   private refreshTimer: ReturnType<typeof setInterval> | null = null;
+  private readonly credentialsDir: string;
+  private readonly credentialsFile: string;
 
-  constructor(private readonly apiUrl: string, private readonly agentId: string) {}
+  constructor(
+    private readonly apiUrl: string,
+    private readonly agentId: string,
+    credentialsDir = join(homedir(), '.sg-agent')
+  ) {
+    this.credentialsDir = credentialsDir;
+    this.credentialsFile = join(credentialsDir, 'credentials.json');
+  }
 
   /**
    * Initialize credentials: register if first boot, otherwise refresh from persisted token.
@@ -112,7 +119,7 @@ export class AgentCredentialManager {
     }
 
     const data = (await res.json()) as TokenResponse;
-    
+
     this.accessToken = data.accessToken;
     this.refreshToken = data.refreshToken;
     this.persistToDisk();
@@ -135,12 +142,12 @@ export class AgentCredentialManager {
 
   private persistToDisk(): void {
     try {
-      if (!existsSync(CREDENTIALS_DIR)) {
-        mkdirSync(CREDENTIALS_DIR, { recursive: true, mode: 0o700 });
+      if (!existsSync(this.credentialsDir)) {
+        mkdirSync(this.credentialsDir, { recursive: true, mode: 0o700 });
       }
 
       const data: Credentials = { refreshToken: this.refreshToken, agentId: this.agentId };
-      writeFileSync(CREDENTIALS_FILE, JSON.stringify(data), { mode: 0o600 });
+      writeFileSync(this.credentialsFile, JSON.stringify(data), { mode: 0o600 });
     } catch (err) {
       console.error('[agent] Failed to persist credentials:', err);
     }
@@ -148,9 +155,9 @@ export class AgentCredentialManager {
 
   private loadFromDisk(): Credentials | null {
     try {
-      if (!existsSync(CREDENTIALS_FILE)) return null;
-      
-      const raw = readFileSync(CREDENTIALS_FILE, 'utf-8');
+      if (!existsSync(this.credentialsFile)) return null;
+
+      const raw = readFileSync(this.credentialsFile, 'utf-8');
       const data = JSON.parse(raw) as Credentials;
 
       if (data.agentId !== this.agentId) {
@@ -166,8 +173,8 @@ export class AgentCredentialManager {
 
   private clearDisk(): void {
     try {
-      if (existsSync(CREDENTIALS_FILE)) {
-        unlinkSync(CREDENTIALS_FILE);
+      if (existsSync(this.credentialsFile)) {
+        unlinkSync(this.credentialsFile);
       }
     } catch {
       // ignore
