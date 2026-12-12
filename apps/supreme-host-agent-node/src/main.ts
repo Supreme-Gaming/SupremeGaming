@@ -14,7 +14,7 @@ import {
   stopHeartbeatScheduler,
 } from '@supremegaming/agent/host';
 
-import { applyAgentConfig, scrubRegistrationToken } from './config';
+import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from './config';
 
 (async () => {
   let config: ReturnType<typeof applyAgentConfig>;
@@ -73,8 +73,11 @@ import { applyAgentConfig, scrubRegistrationToken } from './config';
     },
   };
 
-  const socketOrigin = new URL(apiUrl).origin;
-  const socket: Socket = io(`${socketOrigin}/hosts`, socketOpts);
+  const socketTarget = socketConnectionTarget(apiUrl);
+
+  console.log(`[agent] Connecting to ${socketTarget.url} (path ${socketTarget.path})`);
+
+  const socket: Socket = io(socketTarget.url, { ...socketOpts, path: socketTarget.path });
   attachCommandHandlers(socket, jobManager);
   attachConfigurationHandler(socket, jobManager);
 
@@ -131,7 +134,7 @@ import { applyAgentConfig, scrubRegistrationToken } from './config';
   });
 
   socket.on('connect_error', async (err) => {
-    console.error('[agent] Connection error:', err.message);
+    console.error(`[agent] Connection error (${socketTarget.url}, path ${socketTarget.path}):`, err.message);
 
     if (err.message === 'invalid_token') {
       try {

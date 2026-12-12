@@ -25,7 +25,9 @@ The process also:
 
 ## Control-plane channel
 
-After machine auth (REST `POST /agents/register` or token refresh), the process connects with `socket.io-client` to `{API_URL origin}/hosts`. That namespace is **not** under the REST `/api` prefix. Handshake auth is `{ token, agentId }`.
+After machine auth (REST `POST /agents/register` or token refresh), the process connects to namespace `/hosts` on the API origin. The Engine.IO path follows the `API_URL` prefix (`/api/socket.io` when the URL ends in `/api`) so the handshake uses the same route as REST. Handshake auth is `{ token, agentId }`.
+
+`POST /agents/register` only stores machine credentials. The host document is created when the socket connects and emits `register`.
 
 On connect it emits `register` (hostname + system info) and then heartbeats every 5s via a local BullMQ scheduler. Redis on the host is used for **heartbeat and game-data jobs** (not the control-plane bus).
 

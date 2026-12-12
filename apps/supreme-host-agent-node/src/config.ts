@@ -175,6 +175,21 @@ export function scrubRegistrationToken(configPath: string | null): void {
   writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
 }
 
+/**
+ * Namespace URL plus the Engine.IO path.
+ * The path follows the API_URL prefix (`/api/socket.io` when the URL ends in `/api`)
+ * so the handshake is forwarded by the same route as REST.
+ */
+export function socketConnectionTarget(apiUrl: string): { url: string; path: string } {
+  const url = new URL(apiUrl);
+  const prefix = url.pathname.replace(/\/+$/, '');
+
+  return {
+    url: `${url.origin}/hosts`,
+    path: prefix ? `${prefix}/socket.io` : '/socket.io',
+  };
+}
+
 function firstNonEmpty(...values: Array<string | undefined>): string | undefined {
   for (const value of values) {
     if (value != null && value !== '') {

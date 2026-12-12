@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'fs/promises';
 import { homedir, tmpdir } from 'os';
 import { join } from 'path';
 
-import { applyAgentConfig, defaultDataDir, scrubRegistrationToken } from './config';
+import { applyAgentConfig, defaultDataDir, scrubRegistrationToken, socketConnectionTarget } from './config';
 
 describe('defaultDataDir', () => {
   it('uses ProgramData on Windows', () => {
@@ -144,6 +144,29 @@ describe('applyAgentConfig', () => {
 
     expect(() => load(['--config', invalid])).toThrow(/Failed to read config file/);
     expect(() => load(['--config', arrayFile])).toThrow(/must be a JSON object/);
+  });
+});
+
+describe('socketConnectionTarget', () => {
+  it('puts the engine path under the API prefix', () => {
+    expect(socketConnectionTarget('https://api.example.com/api')).toEqual({
+      url: 'https://api.example.com/hosts',
+      path: '/api/socket.io',
+    });
+  });
+
+  it('strips a trailing slash on the prefix', () => {
+    expect(socketConnectionTarget('http://localhost:3333/api/')).toEqual({
+      url: 'http://localhost:3333/hosts',
+      path: '/api/socket.io',
+    });
+  });
+
+  it('uses the default engine path when API_URL has no prefix', () => {
+    expect(socketConnectionTarget('http://localhost:3333')).toEqual({
+      url: 'http://localhost:3333/hosts',
+      path: '/socket.io',
+    });
   });
 });
 

@@ -1,6 +1,6 @@
 This NestJS app is the HTTP + Socket.IO control plane (`data-api-nest`). It mounts `@supremegaming/api/v2`, including host-agent presence and command delivery.
 
-Agents connect to Socket.IO namespace `/hosts` on this process (not under the REST global prefix, default `/api`). The Web UI must not reach agents; it calls this API, which emits to room `agent:{agentId}`.
+Agents connect to Socket.IO namespace `/hosts` on this process. The Engine.IO path is `/{API_GLOBAL_PREFIX}/socket.io` (default `/api/socket.io`), the same prefix as REST. The Web UI must not reach agents; it calls this API, which emits to room `agent:{agentId}`. A host row is written when the agent emits `register` on that socket, not when `POST /agents/register` issues tokens.
 
 Command HTTP surface (see [`libs/api/v2/README.md`](../../libs/api/v2/README.md)):
 
