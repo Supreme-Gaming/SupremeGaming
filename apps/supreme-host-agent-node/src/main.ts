@@ -106,7 +106,7 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
     }
 
     jobsWorker = createHostAgentJobsWorker(redisConnection, (job) => jobManager.processJob(job));
-    
+
     jobsWorker.on('failed', (job, err) => {
       console.error(`[agent] Job ${job?.id} failed:`, err.message);
     });

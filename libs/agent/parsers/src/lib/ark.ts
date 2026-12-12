@@ -7,12 +7,7 @@ type ArkTribeRecord = Partial<GameDataTribe> & { Players?: unknown };
 type ArkBinaryFormats = { ASE: string; ASA: string };
 
 type ArkFilesConstructor = {
-  new (
-    arkServerDir: string,
-    refreshInterval?: number | null,
-    format?: string,
-    absolutePath?: boolean
-  ): {
+  new (arkServerDir: string, refreshInterval?: number | null, format?: string, absolutePath?: boolean): {
     getPlayers(): unknown[];
     getTribes(): unknown[];
   };

@@ -18,41 +18,38 @@ export class HostsController {
 
   @Get()
   @ResponseDto(HostServerResponseDto)
-  // @RequirePermissions(Permission.ServerCreate)
-  // @UseGuards(JwtGuard, PermissionsGuard)
+  @RequirePermissions(Permission.ServerCreate)
+  @UseGuards(JwtGuard, PermissionsGuard)
   public getHostServers() {
     return this.service.getHostServers();
   }
 
   @Post()
   @ResponseDto(HostServerResponseDto)
-  // @RequirePermissions(Permission.ServerCreate)
-  // @UseGuards(JwtGuard, PermissionsGuard)
+  @RequirePermissions(Permission.ServerCreate)
+  @UseGuards(JwtGuard, PermissionsGuard)
   public createHostServer(@Body() payload: CreateHostServerDto) {
     return this.service.createHostServer(payload);
   }
 
   @Sse(':agentId/commands/:requestId/events')
-  // @RequirePermissions(Permission.Commands)
-  // @UseGuards(JwtGuard, PermissionsGuard)
-  public streamCommand(
-    @Param('agentId') agentId: string,
-    @Param('requestId') requestId: string
-  ): Observable<MessageEvent> {
+  @RequirePermissions(Permission.Commands)
+  @UseGuards(JwtGuard, PermissionsGuard)
+  public streamCommand(@Param('agentId') agentId: string, @Param('requestId') requestId: string): Observable<MessageEvent> {
     return this.commands.observe(agentId, requestId);
   }
 
   @Get(':agentId/commands/:requestId')
-  // @RequirePermissions(Permission.Commands)
-  // @UseGuards(JwtGuard, PermissionsGuard)
+  @RequirePermissions(Permission.Commands)
+  @UseGuards(JwtGuard, PermissionsGuard)
   public getCommand(@Param('agentId') agentId: string, @Param('requestId') requestId: string) {
     return this.commands.getCommand(agentId, requestId);
   }
 
   @Post(':agentId/commands')
   @HttpCode(202)
-  // @RequirePermissions(Permission.Commands)
-  // @UseGuards(JwtGuard, PermissionsGuard)
+  @RequirePermissions(Permission.Commands)
+  @UseGuards(JwtGuard, PermissionsGuard)
   public issueCommand(
     @Param('agentId') agentId: string,
     @Body() body: IssueAgentCommandDto,

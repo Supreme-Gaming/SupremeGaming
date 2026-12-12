@@ -1,79 +1,83 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
 import { PassportStrategy } from '@nestjs/passport';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Resolver } from 'dns/promises';
-
+import { Model } from 'mongoose';
 import * as ST from 'passport-steam';
 
-import { User } from '@supremegaming/common/entities/administration';
-
+import { Permission } from '../enum/permissions.enum';
+import { AdministrationUser, AdministrationUserDocument } from '../schemas/administration-user.schema';
+import { UserLink, UserLinkDocument } from '../schemas/user-link.schema';
 import { AuthModuleOptions, ISteamProfile, OPTIONS } from '../types/types';
 
-async function lookupPublicIpv4(timeoutMs = 5000): Promise<string> {
-  const resolver = new Resolver();
-  resolver.setServers(['208.67.222.222', '208.67.220.220']);
-
-  let timer: NodeJS.Timeout | undefined;
-  try {
-    const addresses = await Promise.race([
-      resolver.resolve4('myip.opendns.com'),
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('Public IP lookup timed out')), timeoutMs);
-      }),
-    ]);
-    const address = addresses[0];
-    if (!address) {
-      throw new Error('Public IP lookup returned no address');
-    }
-    return address;
-  } finally {
-    if (timer !== undefined) {
-      clearTimeout(timer);
-    }
-  }
-}
-
 const Strategy = ST.Strategy;
+
+type SteamDone = (err: Error | null, user?: AdministrationUserDocument) => void;
 
 @Injectable()
 export class SteamStrategy extends PassportStrategy(Strategy) {
   constructor(
-    @InjectRepository(User) private readonly usersRepo: Repository<User>,
+    @InjectModel(AdministrationUser.name) private readonly userModel: Model<AdministrationUserDocument>,
+    @InjectModel(UserLink.name) private readonly userLinkModel: Model<UserLinkDocument>,
     @Inject(OPTIONS) private readonly options: AuthModuleOptions
   ) {
-    super(options.steamStrategy);
+    super({
+      ...options.steamStrategy,
+      passReqToCallback: true,
+    });
   }
 
-  public async validate(identifier, profile: ISteamProfile, done) {
-    let user = await this.usersRepo.findOne({
-      where: {
-        steamid: profile.id,
-      },
-    });
+  public async validate(req: { ip?: string }, _identifier: string, profile: ISteamProfile, done: SteamDone) {
+    const steamId = profile.id || profile._json?.steamid;
 
-    const ip = await lookupPublicIpv4();
+    if (!steamId) {
+      return done(new UnauthorizedException('Steam profile is missing an id'));
+    }
 
-    if (user === undefined) {
-      user = await this.usersRepo
-        .create({
-          steamid: profile.id,
-          username: profile.displayName,
-          lastip: ip,
-        })
-        .save();
-    } else {
-      if (user.username !== profile.displayName) {
-        user.username = profile.displayName;
-        user.lastip = ip;
-      } else {
-        user.lastip = ip;
+    const steamName = profile.displayName || profile._json?.personaname;
+    const ip = req.ip || '';
+    const steamProfile = this.profilePayload(profile);
+
+    const link = await this.userLinkModel.findOne({ steamId });
+
+    if (link) {
+      link.steamName = steamName;
+      link.profile = steamProfile;
+      await link.save();
+
+      const user = await this.userModel.findById(link.user);
+
+      if (!user) {
+        return done(new UnauthorizedException('Linked user was not found'));
       }
 
+      user.lastIp = ip;
       await user.save();
-    }
-    const built = { ...profile, user };
 
-    return done(null, built);
+      return done(null, user);
+    }
+
+    const userCount = await this.userModel.countDocuments();
+    const permissions = userCount === 0 ? Object.values(Permission) : [];
+
+    const user = await this.userModel.create({
+      permissions,
+      lastIp: ip,
+    });
+
+    await this.userLinkModel.create({
+      user: user._id,
+      provider: 'steam',
+      steamId,
+      steamName,
+      profile: steamProfile,
+    });
+
+    return done(null, user);
+  }
+
+  private profilePayload(profile: ISteamProfile): Record<string, any> {
+    return {
+      ...(profile._json ?? {}),
+    };
   }
 }

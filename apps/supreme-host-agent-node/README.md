@@ -61,11 +61,11 @@ The API emits `command`; this process runs it and emits `command:progress`. Wiri
 
 Lifecycle: `accepted` → `running` (optional percent) → `succeeded` | `failed` | `rejected`.
 
-| `type` | What it does |
-| --- | --- |
+| `type`           | What it does                                                       |
+| ---------------- | ------------------------------------------------------------------ |
 | `list-directory` | List a directory (names, types, sizes, mtimes — not file contents) |
-| `run-job` | Enqueue a job immediately. First job: `collect-game-data` |
-| `cancel-job` | Cancel waiting / running `collect-game-data` for a `serverId` |
+| `run-job`        | Enqueue a job immediately. First job: `collect-game-data`          |
+| `cancel-job`     | Cancel waiting / running `collect-game-data` for a `serverId`      |
 
 Optional env `AGENT_FS_ROOT`: if set, listings outside that directory are rejected.
 

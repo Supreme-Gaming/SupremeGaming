@@ -56,10 +56,11 @@ describe('applyAgentConfig', () => {
       })
     );
 
-    const { env, loaded } = load(
-      ['--config', configPath, '--agent-id', 'from-cli', '--api-url=http://from-cli'],
-      { AGENT_ID: 'from-env', API_URL: 'http://from-env', REDIS_HOST: 'env-redis' }
-    );
+    const { env, loaded } = load(['--config', configPath, '--agent-id', 'from-cli', '--api-url=http://from-cli'], {
+      AGENT_ID: 'from-env',
+      API_URL: 'http://from-env',
+      REDIS_HOST: 'env-redis',
+    });
 
     expect(loaded.configPath).toBe(configPath);
     expect(env.AGENT_ID).toBe('from-cli');

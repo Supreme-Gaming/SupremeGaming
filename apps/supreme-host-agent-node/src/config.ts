@@ -125,12 +125,14 @@ export function resolveConfigPath(input: { cliConfig?: string; execPath: string;
  * Fill process env from CLI flags, then a JSON config file, then values already set.
  * Redis host, port, and the game-data interval fall back to the same defaults as the Docker image.
  */
-export function applyAgentConfig(input: {
-  argv?: string[];
-  env?: NodeJS.ProcessEnv;
-  execPath?: string;
-  platform?: NodeJS.Platform;
-} = {}): LoadedAgentConfig {
+export function applyAgentConfig(
+  input: {
+    argv?: string[];
+    env?: NodeJS.ProcessEnv;
+    execPath?: string;
+    platform?: NodeJS.Platform;
+  } = {}
+): LoadedAgentConfig {
   const env = input.env ?? process.env;
   const argv = input.argv ?? process.argv.slice(2);
   const platform = input.platform ?? process.platform;

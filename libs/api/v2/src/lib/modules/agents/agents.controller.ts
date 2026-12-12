@@ -23,7 +23,7 @@ export class AgentsController {
   @RequirePermissions(Permission.AgentManage)
   @UseGuards(...registrationTokenGuards)
   async createRegistrationToken(@Body() body: { agentId: string; labels?: Record<string, string> }, @Req() req: any) {
-    const userId = req.user?.user?.steamid || req.user?.sub || 'unknown';
+    const userId = req.user?.id || 'unknown';
     return this.agentsService.createRegistrationToken(body.agentId, userId);
   }
 

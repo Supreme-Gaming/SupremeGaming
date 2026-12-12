@@ -63,10 +63,7 @@ export function resolveArkWorkerFilename(): string {
     return dest;
   }
 
-  const candidates = [
-    join(__dirname, ARK_WORKER_ASSET),
-    join(__dirname, 'jobs/collect-game-data/ark.worker.js'),
-  ];
+  const candidates = [join(__dirname, ARK_WORKER_ASSET), join(__dirname, 'jobs/collect-game-data/ark.worker.js')];
 
   for (const candidate of candidates) {
     if (existsSync(candidate)) {
@@ -77,10 +74,7 @@ export function resolveArkWorkerFilename(): string {
   return candidates[candidates.length - 1];
 }
 
-export function runArkParse(
-  serverDirectory: string,
-  game: string
-): { worker: Worker; result: Promise<GameDataSnapshot> } {
+export function runArkParse(serverDirectory: string, game: string): { worker: Worker; result: Promise<GameDataSnapshot> } {
   const worker = new Worker(resolveArkWorkerFilename(), {
     workerData: { serverDirectory, game },
   });
