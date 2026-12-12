@@ -39,7 +39,7 @@ First game type string: **`ark-ascended`** (ARK: Survival Ascended).
 
 A per-server BullMQ scheduler (`host-agent-jobs`, separate from `host-agent-heartbeat`) is upserted when configuration has `game === 'ark-ascended'`, `shouldProcess === true`, and `server_directory` is set. It is removed when those stop matching. Default interval is every 5 minutes (`GAME_DATA_INTERVAL_MS`, default `300000`).
 
-`server_directory` is the absolute path to the save files directory (typically `SavedArks`, or an `AltSaveDirectoryName` folder). `@supremegaming/ark-files` is constructed with `absolutePath: true` so it reads that path as-is instead of appending `ShooterGame/Saved/SavedArks`. Each run is `new ArkFiles(server_directory, 0, ArkBinaryFormats.ASA, true)` (fresh read, ASA binary format). The parse is sync, so it runs in a `worker_thread` and the Socket.IO event loop stays clear.
+`server_directory` is the absolute path to the save files directory (typically `SavedArks`, or an `AltSaveDirectoryName` folder). Parsing lives in [`@supremegaming/agent/parsers`](../../libs/agent/parsers/README.md). The ARK parser constructs `@supremegaming/ark-files` with `absolutePath: true` so it reads that path as-is instead of appending `ShooterGame/Saved/SavedArks`. Each run is `new ArkFiles(server_directory, 0, ArkBinaryFormats.ASA, true)` (fresh read, ASA binary format). The parse is sync, so it runs in a `worker_thread` and the Socket.IO event loop stays clear.
 
 On-demand: command `run-job` `{ job: 'collect-game-data', serverId }` enqueues immediately (distinct job id from the scheduled `collect-game-data:{serverId}`).
 
@@ -113,7 +113,9 @@ The data directory is `%ProgramData%\SupremeGaming\agent` on Windows and `~/.sg-
 
 ### Windows executable
 
-`nx run supreme-host-agent-node:package-win` writes `dist/apps/supreme-host-agent-node/supreme-host-agent.exe`. The target builds the existing esbuild bundle, then injects `main.js` and `ark.worker.js` into a pinned Node 26 win-x64 binary (single executable, `useVfs` so the parse worker can load). Snapshot and code cache are off so the exe can be produced from Linux. This does not change the Node version used by the rest of the workspace.
+`nx run supreme-host-agent-node:package-win` writes `dist/apps/supreme-host-agent-node/supreme-host-agent.exe`. The target builds the existing esbuild bundle, then injects `main.js` and `ark.worker.js` into a pinned Node 26 win-x64 binary (single executable, `useVfs`). Snapshot and code cache are off so the exe can be produced from Linux. This does not change the Node version used by the rest of the workspace.
+
+On Windows the virtual worker path is `\\.\nul`, and Node then fails the job with `Invalid package config \\.\nul\package.json`. The process copies the embedded `ark.worker.js` asset into the temp directory and starts the thread from that real file.
 
 This Linux workspace cannot run that exe. After packaging, `node dist/apps/supreme-host-agent-node/main.js` with no `AGENT_ID` should exit immediately. Smoke-test the exe on a Windows machine: first boot with a registration token, second boot after that token has been removed from `config.json`, and one `collect-game-data` run so the worker thread loads from the executable.
 

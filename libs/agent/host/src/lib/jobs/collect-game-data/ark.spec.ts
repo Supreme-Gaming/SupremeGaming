@@ -1,112 +1,46 @@
-import { AGENT_GAME_TYPES } from '@supremegaming/agent/core';
+import { mkdtemp, readFile, stat, utimes, writeFile } from 'fs/promises';
+import { tmpdir } from 'os';
+import { join } from 'path';
 
-import { flattenArkPlayer, flattenArkTribe, parseArkGameData } from './ark';
+import { materializeArkWorker } from './ark';
 
-jest.mock('@supremegaming/ark-files', () => {
-  const getPlayers = jest.fn();
-  const getTribes = jest.fn();
-  const ArkFilesMock = jest.fn().mockImplementation(() => ({
-    getPlayers,
-    getTribes,
-  }));
-  Object.assign(ArkFilesMock, {
-    ArkBinaryFormats: { ASA: 'asa', ASE: 'ase' },
-    __getPlayers: getPlayers,
-    __getTribes: getTribes,
-  });
-  return ArkFilesMock;
-});
+describe('ark worker file', () => {
+  it('writes the embedded worker to a real directory and reuses it for the same executable', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'sg-ark-worker-'));
+    const execPath = join(root, 'supreme-host-agent.exe');
+    const cacheDir = join(root, 'cache');
+    const asset = Buffer.from('worker-bytes');
 
-const mockedArkFiles = jest.requireMock('@supremegaming/ark-files') as jest.Mock & {
-  __getPlayers: jest.Mock;
-  __getTribes: jest.Mock;
-  ArkBinaryFormats: { ASA: string; ASE: string };
-};
-const arkFilesMocks = mockedArkFiles;
-const { ArkBinaryFormats } = mockedArkFiles;
+    await writeFile(execPath, 'exe');
 
-describe('ark collector', () => {
-  const tribe = {
-    Players: [{ PlayerName: 'cycle' }],
-    Name: 'Alpha',
-    OwnerId: 1,
-    Id: 9,
-    TribeLogs: ['log'],
-    TribeMemberNames: ['Ada'],
-    FileCreated: '2026-01-01T00:00:00.000Z',
-    FileUpdated: '2026-01-02T00:00:00.000Z',
-  };
-  const player = {
-    Tribe: tribe,
-    PlayerName: 'Ada',
-    Level: 80,
-    TotalEngramPoints: 12,
-    CharacterName: 'Ada',
-    TribeId: 9,
-    EosId: 'eos-1',
-    SteamId: 76561198000000000,
-    PlayerId: 1001,
-    FileCreated: '2026-01-01T00:00:00.000Z',
-    FileUpdated: '2026-01-02T00:00:00.000Z',
-  };
+    const first = materializeArkWorker(asset, cacheDir, execPath);
+    const second = materializeArkWorker(asset, cacheDir, execPath);
 
-  beforeEach(() => {
-    mockedArkFiles.mockClear();
-    arkFilesMocks.__getPlayers.mockReset().mockReturnValue([player]);
-    arkFilesMocks.__getTribes.mockReset().mockReturnValue([tribe]);
+    expect(first).toBe(join(cacheDir, 'ark.worker.js'));
+    expect(second).toBe(first);
+    expect(await readFile(first)).toEqual(asset);
+
+    const written = await stat(first);
+    const exe = await stat(execPath);
+
+    expect(written.mtimeMs).toBeGreaterThanOrEqual(exe.mtimeMs);
   });
 
-  it('constructs ArkFiles with a fresh ASA read for ark-ascended', () => {
-    parseArkGameData('/opt/asa', AGENT_GAME_TYPES.ARK_ASCENDED);
+  it('rewrites the worker when the executable is newer', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'sg-ark-worker-'));
+    const execPath = join(root, 'supreme-host-agent.exe');
+    const cacheDir = join(root, 'cache');
 
-    expect(mockedArkFiles).toHaveBeenCalledWith('/opt/asa', 0, ArkBinaryFormats.ASA, true);
-  });
+    await writeFile(execPath, 'exe');
+    materializeArkWorker(Buffer.from('old'), cacheDir, execPath);
 
-  it('constructs ArkFiles with a fresh ASE read for ark-evolved', () => {
-    const snapshot = parseArkGameData('/opt/ase', AGENT_GAME_TYPES.ARK_EVOLVED);
+    const newer = new Date(Date.now() + 5000);
 
-    expect(mockedArkFiles).toHaveBeenCalledWith('/opt/ase', 0, ArkBinaryFormats.ASE, true);
-    expect(snapshot.game).toBe(AGENT_GAME_TYPES.ARK_EVOLVED);
-  });
+    await writeFile(execPath, 'exe-replaced');
+    await utimes(execPath, newer, newer);
 
-  it('rejects unsupported games', () => {
-    expect(() => parseArkGameData('/opt/asa', 'minecraft')).toThrow("Unsupported ARK game 'minecraft'");
-  });
+    const dest = materializeArkWorker(Buffer.from('new-worker'), cacheDir, execPath);
 
-  it('strips circular Tribe.Players / Player.Tribe graphs', () => {
-    const snapshot = parseArkGameData('/opt/asa', AGENT_GAME_TYPES.ARK_ASCENDED);
-
-    expect(snapshot.game).toBe(AGENT_GAME_TYPES.ARK_ASCENDED);
-    expect(snapshot.players).toHaveLength(1);
-    expect(snapshot.tribes).toHaveLength(1);
-    expect(snapshot.players[0]).not.toHaveProperty('Tribe');
-    expect(snapshot.tribes[0]).not.toHaveProperty('Players');
-    expect(snapshot.players[0]).toEqual({
-      PlayerName: 'Ada',
-      Level: 80,
-      TotalEngramPoints: 12,
-      CharacterName: 'Ada',
-      TribeId: 9,
-      EosId: 'eos-1',
-      SteamId: '76561198000000000',
-      PlayerId: 1001,
-      FileCreated: '2026-01-01T00:00:00.000Z',
-      FileUpdated: '2026-01-02T00:00:00.000Z',
-    });
-    expect(snapshot.tribes[0]).toEqual({
-      Name: 'Alpha',
-      OwnerId: 1,
-      Id: 9,
-      TribeLogs: ['log'],
-      TribeMemberNames: ['Ada'],
-      FileCreated: '2026-01-01T00:00:00.000Z',
-      FileUpdated: '2026-01-02T00:00:00.000Z',
-    });
-  });
-
-  it('omits nested cycles from flatten helpers and keeps SteamId as a string', () => {
-    expect(flattenArkPlayer(player)).not.toHaveProperty('Tribe');
-    expect(flattenArkPlayer(player).SteamId).toBe('76561198000000000');
-    expect(flattenArkTribe(tribe)).not.toHaveProperty('Players');
+    expect(await readFile(dest, 'utf8')).toBe('new-worker');
   });
 });

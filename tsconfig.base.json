@@ -18,6 +18,7 @@
     "paths": {
       "@supremegaming/agent/core": ["libs/agent/core/src/index.ts"],
       "@supremegaming/agent/host": ["libs/agent/host/src/index.ts"],
+      "@supremegaming/agent/parsers": ["libs/agent/parsers/src/index.ts"],
       "@supremegaming/api/core": ["libs/api/core/src/index.ts"],
       "@supremegaming/api/v1": ["libs/api/v1/src/index.ts"],
       "@supremegaming/api/v2": ["libs/api/v2/src/index.ts"],
