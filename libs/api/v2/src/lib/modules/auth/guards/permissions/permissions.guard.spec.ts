@@ -6,7 +6,7 @@ import { PermissionsGuard } from './permissions.guard';
 
 function executionContext(user: unknown): ExecutionContext {
   return {
-    getHandler: () => function handler() {},
+    getHandler: () => function handler() { return; },
     getClass: () => class HandlerClass {},
     switchToHttp: () => ({
       getRequest: () => ({ user }),
