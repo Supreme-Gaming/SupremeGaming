@@ -1,6 +1,12 @@
 import { hostSocketAuth, attachSocketAuthRecovery } from './socket-auth';
 
 describe('hostSocketAuth', () => {
+  async function flush() {
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+  }
+
   it('reads the access token at handshake time', () => {
     let token = 'first';
     const auth = hostSocketAuth('ark-3', () => token);
@@ -14,6 +20,62 @@ describe('hostSocketAuth', () => {
       { token: 'first', agentId: 'ark-3' },
       { token: 'second', agentId: 'ark-3' },
     ]);
+  });
+
+  it('refreshes once per reconnect and waits for that refresh before the handshake', async () => {
+    let token = 'stale';
+    let release: () => void = () => undefined;
+    const refresh = jest.fn().mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        })
+    );
+    const auth = hostSocketAuth('ark-3', () => token, refresh);
+    const handshakes: object[] = [];
+
+    auth((data) => handshakes.push(data));
+    auth.onConnect();
+
+    auth((data) => handshakes.push(data));
+    auth((data) => handshakes.push(data));
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(handshakes).toEqual([{ token: 'stale', agentId: 'ark-3' }]);
+
+    token = 'fresh';
+    release();
+    await flush();
+
+    expect(handshakes).toEqual([
+      { token: 'stale', agentId: 'ark-3' },
+      { token: 'fresh', agentId: 'ark-3' },
+      { token: 'fresh', agentId: 'ark-3' },
+    ]);
+
+    auth.onConnect();
+    auth((data) => handshakes.push(data));
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(handshakes).toHaveLength(3);
+
+    token = 'newer';
+    release();
+    await flush();
+
+    expect(handshakes[3]).toEqual({ token: 'newer', agentId: 'ark-3' });
+  });
+
+  it('still handshakes when the reconnect refresh fails', async () => {
+    const refresh = jest.fn().mockRejectedValue(new Error('network'));
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const auth = hostSocketAuth('ark-3', () => 'stale', refresh);
+    const handshakes: object[] = [];
+
+    auth.onConnect();
+    auth((data) => handshakes.push(data));
+    await flush();
+
+    expect(handshakes).toEqual([{ token: 'stale', agentId: 'ark-3' }]);
+    error.mockRestore();
   });
 });
 

@@ -68,18 +68,21 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
 
   console.log(`[agent] Connecting to ${socketTarget.url} (path ${socketTarget.path})`);
 
+  const socketAuth = hostSocketAuth(agentId, () => credManager.getAccessToken(), () => credManager.refresh());
+
   const socket: Socket = io(socketTarget.url, {
     reconnection: true,
     reconnectionAttempts: Infinity,
     reconnectionDelay: 1000,
     reconnectionDelayMax: 30000,
     path: socketTarget.path,
-    auth: hostSocketAuth(agentId, () => credManager.getAccessToken()),
+    auth: socketAuth,
   });
   attachCommandHandlers(socket, jobManager);
   attachConfigurationHandler(socket, jobManager);
 
   socket.on('connect', async () => {
+    socketAuth.onConnect();
     console.log(`[agent] Connected to server (socket id: ${socket.id})`);
 
     try {

@@ -2,17 +2,52 @@ import { Socket } from 'socket.io-client';
 
 const RETRY_DELAYS_MS = [1000, 2000, 5000, 10000, 30000];
 
+export type HostSocketAuth = ((cb: (data: object) => void) => void) & {
+  onConnect: () => void;
+};
+
 /**
- * Handshake auth read on every connect. The access token in memory is rotated
- * every 12 minutes; a snapshot taken when the socket was created expires after 15 minutes.
+ * Handshake auth read on every connect attempt.
+ * The first connection uses the access token already in memory.
+ * Each later reconnect rotates the refresh token once before the handshake.
+ * Retries in the same reconnect cycle reuse that refresh.
  */
-export function hostSocketAuth(agentId: string, getAccessToken: () => string) {
-  return (cb: (data: object) => void) => {
-    cb({
-      token: getAccessToken(),
-      agentId,
-    });
+export function hostSocketAuth(
+  agentId: string,
+  getAccessToken: () => string,
+  refreshOnReconnect?: () => Promise<void>
+): HostSocketAuth {
+  let opened = false;
+  let refreshCycle: Promise<void> | null = null;
+
+  const auth = ((cb: (data: object) => void) => {
+    const send = () => {
+      cb({
+        token: getAccessToken(),
+        agentId,
+      });
+    };
+
+    if (!opened || !refreshOnReconnect) {
+      send();
+      return;
+    }
+
+    if (!refreshCycle) {
+      refreshCycle = refreshOnReconnect().catch((err) => {
+        console.error('[agent] Token refresh on reconnect failed:', err);
+      });
+    }
+
+    void refreshCycle.finally(send);
+  }) as HostSocketAuth;
+
+  auth.onConnect = () => {
+    opened = true;
+    refreshCycle = null;
   };
+
+  return auth;
 }
 
 /**
