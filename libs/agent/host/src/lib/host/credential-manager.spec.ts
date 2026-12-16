@@ -1,4 +1,4 @@
-import { mkdtemp, readFile } from 'fs/promises';
+import { mkdtemp, readFile, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
@@ -37,5 +37,31 @@ describe('AgentCredentialManager', () => {
       'http://api.example/agents/register',
       expect.objectContaining({ method: 'POST' })
     );
+  });
+
+  it('shares one request when refresh overlaps', async () => {
+    await writeFile(join(dir, 'credentials.json'), JSON.stringify({ refreshToken: 'old', agentId: 'agent-1' }));
+
+    let release: (value: unknown) => void = () => undefined;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+
+    global.fetch = jest.fn().mockImplementation(() =>
+      gate.then(() => ({
+        ok: true,
+        json: async () => ({ accessToken: 'next', refreshToken: 'next-refresh', expiresIn: 900 }),
+      }))
+    ) as unknown as typeof fetch;
+
+    manager = new AgentCredentialManager('http://api.example', 'agent-1', dir);
+
+    const first = manager.refresh();
+    const second = manager.refresh();
+    release(undefined);
+    await Promise.all([first, second]);
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(manager.getAccessToken()).toBe('next');
   });
 });

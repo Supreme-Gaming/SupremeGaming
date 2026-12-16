@@ -6,10 +6,12 @@ import {
   JobManager,
   attachCommandHandlers,
   attachConfigurationHandler,
+  attachSocketAuthRecovery,
   buildRegistrationPayload,
   createHostAgentJobsQueue,
   createHostAgentJobsWorker,
   gameDataIntervalMs,
+  hostSocketAuth,
   startHeartbeatScheduler,
   stopHeartbeatScheduler,
 } from '@supremegaming/agent/host';
@@ -62,22 +64,18 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
     intervalMs: gameDataIntervalMs(),
   });
 
-  const socketOpts: Record<string, unknown> = {
-    reconnection: true,
-    reconnectionAttempts: Infinity,
-    reconnectionDelay: 1000,
-    reconnectionDelayMax: 30000,
-    auth: {
-      token: credManager.getAccessToken(),
-      agentId,
-    },
-  };
-
   const socketTarget = socketConnectionTarget(apiUrl);
 
   console.log(`[agent] Connecting to ${socketTarget.url} (path ${socketTarget.path})`);
 
-  const socket: Socket = io(socketTarget.url, { ...socketOpts, path: socketTarget.path });
+  const socket: Socket = io(socketTarget.url, {
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 30000,
+    path: socketTarget.path,
+    auth: hostSocketAuth(agentId, () => credManager.getAccessToken()),
+  });
   attachCommandHandlers(socket, jobManager);
   attachConfigurationHandler(socket, jobManager);
 
@@ -133,17 +131,9 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
     }
   });
 
-  socket.on('connect_error', async (err) => {
+  socket.on('connect_error', (err) => {
     console.error(`[agent] Connection error (${socketTarget.url}, path ${socketTarget.path}):`, err.message);
-
-    if (err.message === 'invalid_token') {
-      try {
-        console.log('[agent] Refreshing access token...');
-        await credManager.refresh();
-        socket.auth = { token: credManager.getAccessToken(), agentId };
-      } catch (refreshErr) {
-        console.error('[agent] Token refresh failed:', refreshErr);
-      }
-    }
   });
+
+  attachSocketAuthRecovery(socket, () => credManager.refresh());
 })();

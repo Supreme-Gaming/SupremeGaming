@@ -19,6 +19,7 @@ export class AgentCredentialManager {
   private accessToken = '';
   private refreshToken = '';
   private refreshTimer: ReturnType<typeof setInterval> | null = null;
+  private refreshInFlight: Promise<void> | null = null;
   private readonly credentialsDir: string;
   private readonly credentialsFile: string;
 
@@ -62,8 +63,19 @@ export class AgentCredentialManager {
 
   /**
    * Refresh tokens (called reactively on connect_error or proactively on timer).
+   * Overlapping callers share one request. Refresh tokens are single-use.
    */
-  async refresh(): Promise<void> {
+  refresh(): Promise<void> {
+    if (!this.refreshInFlight) {
+      this.refreshInFlight = this.refreshOnce().finally(() => {
+        this.refreshInFlight = null;
+      });
+    }
+
+    return this.refreshInFlight;
+  }
+
+  private async refreshOnce(): Promise<void> {
     const persisted = this.loadFromDisk();
 
     if (!persisted) {
