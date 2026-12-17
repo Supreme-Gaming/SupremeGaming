@@ -96,7 +96,21 @@ describe('GameDataService', () => {
     expect(hsModel.findById).not.toHaveBeenCalled();
   });
 
-  it('upserts the snapshot then deletes older rows so leavers disappear', async () => {
+  it('accepts the agent stored as the host key when agentId names someone else', async () => {
+    gsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue({ _id: serverId, host: hostId }) });
+    hsModel.findById.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({ _id: hostId, agentId: 'other-agent', key: 'agent-1' }),
+    });
+    playerModel.bulkWrite.mockResolvedValue({});
+    tribeModel.bulkWrite.mockResolvedValue({});
+
+    await expect(service.ingestGameData(serverId, 'agent-1', snapshot)).resolves.toMatchObject({
+      serverId,
+      players: 1,
+    });
+  });
+
+  it('upserts the players and tribes in the batch', async () => {
     gsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue({ _id: serverId, host: hostId }) });
     hsModel.findById.mockReturnValue({
       exec: jest.fn().mockResolvedValue({ _id: hostId, agentId: 'agent-1', key: 'agent-1' }),
@@ -120,10 +134,7 @@ describe('GameDataService', () => {
         }),
       }),
     ]);
-    expect(playerModel.deleteMany).toHaveBeenCalledWith({
-      server: serverId,
-      collectedAt: { $lt: new Date(collectedAt) },
-    });
+    expect(playerModel.deleteMany).not.toHaveBeenCalled();
     expect(tribeModel.bulkWrite).toHaveBeenCalledWith([
       expect.objectContaining({
         updateOne: expect.objectContaining({
@@ -132,9 +143,22 @@ describe('GameDataService', () => {
         }),
       }),
     ]);
-    expect(tribeModel.deleteMany).toHaveBeenCalledWith({
-      server: serverId,
-      collectedAt: { $lt: new Date(collectedAt) },
+    expect(tribeModel.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('upserts only the records included in this batch', async () => {
+    gsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue({ _id: serverId, host: hostId }) });
+    hsModel.findById.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({ _id: hostId, agentId: 'agent-1', key: 'agent-1' }),
     });
+    playerModel.bulkWrite.mockResolvedValue({});
+    tribeModel.bulkWrite.mockResolvedValue({});
+
+    await service.ingestGameData(serverId, 'agent-1', { ...snapshot, tribes: [] });
+
+    expect(playerModel.bulkWrite).toHaveBeenCalled();
+    expect(tribeModel.bulkWrite).not.toHaveBeenCalled();
+    expect(playerModel.deleteMany).not.toHaveBeenCalled();
+    expect(tribeModel.deleteMany).not.toHaveBeenCalled();
   });
 });

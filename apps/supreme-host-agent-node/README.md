@@ -53,6 +53,8 @@ The agent does **not** talk to Mongo. After a successful parse it POSTs:
 `Authorization: Bearer <machine access token>`  
 Body: `{ game, collectedAt, players[], tribes[] }`
 
+A snapshot that would exceed the API's 25mb JSON limit is posted as several batches that share `collectedAt`. Records are packed in order until the next one would reach that limit. Each batch upserts the players and tribes it contains. Rows that are absent from a batch are left as they are.
+
 Circular `Tribe.Players` / `Player.Tribe` graphs from `@supremegaming/ark-files` are stripped before serialize. Snapshots are **not** sent on `command:progress` (ephemeral, 1MB Socket.IO limit). The socket is for job control and a short upload summary only. The API verifies the token's `agentId` owns that game server, then upserts Mongo.
 
 ### Commands

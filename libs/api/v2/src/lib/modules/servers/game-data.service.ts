@@ -2,6 +2,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
+import { hostAcceptsAgent } from '../hosts/host-identity';
 import { HostServer, HostServerDocument } from '../hosts/schemas/host-server.schema';
 import { IngestGameDataDto } from './dto/ingest-game-data.dto';
 import { GameServer, GameServerDocument } from './schemas/game-server.schema';
@@ -19,15 +20,14 @@ export class GameDataService {
 
   public async ingestGameData(serverId: string, agentId: string, snapshot: IngestGameDataDto) {
     const server = await this.gsModel.findById(serverId).exec();
-    
+
     if (!server) {
       throw new NotFoundException();
     }
 
     const host = await this.hsModel.findById(server.host).exec();
-    const owner = host?.agentId || host?.key;
 
-    if (!host || owner !== agentId) {
+    if (!hostAcceptsAgent(host, agentId)) {
       throw new ForbiddenException('Agent does not own this game server');
     }
 
@@ -62,8 +62,6 @@ export class GameDataService {
       await this.playerModel.bulkWrite(playerOps);
     }
 
-    await this.playerModel.deleteMany({ server: serverObjectId, collectedAt: { $lt: collectedAt } }).exec();
-
     const tribeOps = snapshot.tribes.map((tribe) => ({
       updateOne: {
         filter: { server: serverObjectId, Id: tribe.Id },
@@ -88,8 +86,6 @@ export class GameDataService {
     if (tribeOps.length > 0) {
       await this.tribeModel.bulkWrite(tribeOps);
     }
-
-    await this.tribeModel.deleteMany({ server: serverObjectId, collectedAt: { $lt: collectedAt } }).exec();
 
     return {
       serverId,

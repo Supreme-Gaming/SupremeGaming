@@ -1,10 +1,15 @@
 import { AGENT_GAME_TYPES, AGENT_JOB_TYPES, type AgentHostConfiguration } from '@supremegaming/agent/core';
 
+import { runArkParse } from './collect-game-data/ark';
 import { isCollectGameDataEligible, JobManager } from './manager';
 import { COLLECT_GAME_DATA_JOB, collectGameDataSchedulerId } from './queue';
 
 jest.mock('./collect-game-data/ark', () => ({
   runArkParse: jest.fn(),
+}));
+
+jest.mock('./upload', () => ({
+  uploadGameDataSnapshot: jest.fn().mockResolvedValue(undefined),
 }));
 
 describe('isCollectGameDataEligible', () => {
@@ -85,7 +90,11 @@ describe('JobManager.applyConfiguration', () => {
   });
 
   it('upserts a scheduler for each eligible server', async () => {
-    await manager.applyConfiguration({ hostId: 'host-1', servers: [eligible, eligibleEvolved, ineligible] });
+    await manager.applyConfiguration({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [eligible, eligibleEvolved, ineligible],
+    });
 
     expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(2);
     expect(queue.upsertJobScheduler).toHaveBeenCalledWith(
@@ -128,6 +137,7 @@ describe('JobManager.applyConfiguration', () => {
 
     await manager.applyConfiguration({
       hostId: 'host-1',
+      agentId: 'agent-1',
       servers: [{ ...eligible, shouldProcess: false }, ineligible],
     });
 
@@ -137,3 +147,152 @@ describe('JobManager.applyConfiguration', () => {
     expect(queue.removeJobScheduler).toHaveBeenCalledWith(collectGameDataSchedulerId('gs-off'));
   });
 });
+
+describe('JobManager.processJob', () => {
+  const queue = {
+    getJobSchedulers: jest.fn().mockResolvedValue([]),
+    removeJobScheduler: jest.fn(),
+    upsertJobScheduler: jest.fn(),
+    add: jest.fn().mockResolvedValue({ id: 'job-ondemand' }),
+  };
+
+  const eligible: AgentHostConfiguration['servers'][number] = {
+    _id: 'gs-eligible',
+    host: 'host-1',
+    port: 7777,
+    rconport: 27020,
+    game: AGENT_GAME_TYPES.ARK_ASCENDED,
+    shouldProcess: true,
+    server_directory: '/opt/asa',
+  };
+
+  let manager: JobManager;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    queue.getJobSchedulers.mockResolvedValue([]);
+    manager = new JobManager({
+      queue: queue as never,
+      apiUrl: 'http://localhost:3333/api',
+      getAccessToken: () => 'token',
+      intervalMs: 60_000,
+    });
+    jest.spyOn(console, 'log').mockImplementation();
+  });
+
+  afterEach(() => {
+    (console.log as jest.Mock).mockRestore?.();
+  });
+
+  it('parses the directory from this agent configuration', async () => {
+    (runArkParse as jest.Mock).mockReturnValue({
+      worker: {},
+      result: Promise.resolve({
+        game: AGENT_GAME_TYPES.ARK_ASCENDED,
+        collectedAt: '2026-01-01T00:00:00.000Z',
+        players: [],
+        tribes: [],
+      }),
+    });
+
+    await manager.applyConfiguration({ hostId: 'host-1', agentId: 'agent-1', servers: [eligible] });
+
+    await manager.processJob({
+      id: 'job-1',
+      data: {
+        job: AGENT_JOB_TYPES.COLLECT_GAME_DATA,
+        serverId: 'gs-eligible',
+        game: AGENT_GAME_TYPES.ARK_EVOLVED,
+        serverDirectory: 'D:\\the-other-machine\\SavedArks',
+        trigger: 'schedule',
+      },
+    } as never);
+
+    expect(runArkParse).toHaveBeenCalledWith('/opt/asa', AGENT_GAME_TYPES.ARK_ASCENDED);
+  });
+
+  it('does not run a server from another agent configuration', async () => {
+    await manager.applyConfiguration({ hostId: 'host-1', agentId: 'agent-1', servers: [eligible] });
+
+    await expect(manager.processJob(collectJob('gs-other-machine') as never)).rejects.toThrow(
+      "Game server 'gs-other-machine' is not in this agent's configuration"
+    );
+
+    expect(runArkParse).not.toHaveBeenCalled();
+  });
+
+  it('fails when the agent has no configuration', async () => {
+    await expect(manager.processJob(collectJob('gs-eligible') as never)).rejects.toThrow('Agent has no host configuration');
+
+    expect(runArkParse).not.toHaveBeenCalled();
+  });
+
+  it('fails when the server is not set to process', async () => {
+    await manager.applyConfiguration({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [{ ...eligible, shouldProcess: false }],
+    });
+
+    await expect(manager.processJob(collectJob('gs-eligible') as never)).rejects.toThrow(
+      "Game server 'gs-eligible' is not set to process"
+    );
+
+    expect(runArkParse).not.toHaveBeenCalled();
+  });
+
+  it('fails when the game is not collected', async () => {
+    await manager.applyConfiguration({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [{ ...eligible, game: 'ark' }],
+    });
+
+    await expect(manager.processJob(collectJob('gs-eligible') as never)).rejects.toThrow(
+      "Game 'ark' does not support collect-game-data"
+    );
+
+    expect(runArkParse).not.toHaveBeenCalled();
+  });
+
+  it('fails when the server has no directory', async () => {
+    await manager.applyConfiguration({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [{ ...eligible, server_directory: '' }],
+    });
+
+    await expect(manager.processJob(collectJob('gs-eligible') as never)).rejects.toThrow(
+      "Game server 'gs-eligible' has no server_directory"
+    );
+
+    expect(runArkParse).not.toHaveBeenCalled();
+  });
+
+  it('does not enqueue a server that is not set to process', async () => {
+    await manager.applyConfiguration({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [{ ...eligible, shouldProcess: false }],
+    });
+
+    await expect(manager.runCollectGameData('gs-eligible')).rejects.toMatchObject({
+      code: 'not_processing',
+      message: "Game server 'gs-eligible' is not set to process",
+    });
+    expect(queue.add).not.toHaveBeenCalled();
+  });
+});
+
+function collectJob(serverId: string) {
+  return {
+    id: `job-${serverId}`,
+    data: {
+      job: AGENT_JOB_TYPES.COLLECT_GAME_DATA,
+      serverId,
+      game: AGENT_GAME_TYPES.ARK_EVOLVED,
+      serverDirectory: 'D:\\ignored',
+      trigger: 'schedule' as const,
+    },
+  };
+}

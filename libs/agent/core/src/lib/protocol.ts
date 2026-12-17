@@ -23,11 +23,7 @@ export type AgentCommandType = (typeof AGENT_COMMAND_TYPES)[keyof typeof AGENT_C
 
 export type AgentCommandStatus = 'queued' | 'accepted' | 'running' | 'succeeded' | 'failed' | 'rejected';
 
-export const TERMINAL_AGENT_COMMAND_STATUSES: ReadonlySet<AgentCommandStatus> = new Set([
-  'succeeded',
-  'failed',
-  'rejected',
-]);
+export const TERMINAL_AGENT_COMMAND_STATUSES: ReadonlySet<AgentCommandStatus> = new Set(['succeeded', 'failed', 'rejected']);
 
 export function isTerminalAgentCommandStatus(status: AgentCommandStatus): boolean {
   return TERMINAL_AGENT_COMMAND_STATUSES.has(status);
@@ -89,6 +85,8 @@ export interface AgentGameServerConfig {
 
 export interface AgentHostConfiguration {
   hostId: string;
+  /** Authenticated agent that owns this host. Agents drop a payload for someone else. */
+  agentId: string;
   servers: AgentGameServerConfig[];
 }
 
@@ -133,6 +131,9 @@ export interface GameDataSnapshot {
   players: GameDataPlayer[];
   tribes: GameDataTribe[];
 }
+
+/** 25 MiB. Each upload body stays under the JSON limit in `apps/data-api-nest`. */
+export const GAME_DATA_UPLOAD_LIMIT_BYTES = 25 * 1024 * 1024;
 
 export interface CollectGameDataJobResult {
   serverId: string;

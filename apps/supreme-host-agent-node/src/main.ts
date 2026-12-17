@@ -12,6 +12,7 @@ import {
   createHostAgentJobsWorker,
   gameDataIntervalMs,
   hostSocketAuth,
+  pruneFinishedJobs,
   startHeartbeatScheduler,
   stopHeartbeatScheduler,
 } from '@supremegaming/agent/host';
@@ -56,7 +57,8 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
   await credManager.init();
   scrubRegistrationToken(config.configPath);
 
-  const jobsQueue = createHostAgentJobsQueue(redisConnection);
+  const jobsQueue = createHostAgentJobsQueue(redisConnection, agentId);
+  await pruneFinishedJobs(jobsQueue);
   const jobManager = new JobManager({
     queue: jobsQueue,
     apiUrl,
@@ -68,7 +70,11 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
 
   console.log(`[agent] Connecting to ${socketTarget.url} (path ${socketTarget.path})`);
 
-  const socketAuth = hostSocketAuth(agentId, () => credManager.getAccessToken(), () => credManager.refresh());
+  const socketAuth = hostSocketAuth(
+    agentId,
+    () => credManager.getAccessToken(),
+    () => credManager.refresh()
+  );
 
   const socket: Socket = io(socketTarget.url, {
     reconnection: true,
@@ -79,7 +85,7 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
     auth: socketAuth,
   });
   attachCommandHandlers(socket, jobManager);
-  attachConfigurationHandler(socket, jobManager);
+  attachConfigurationHandler(socket, jobManager, agentId);
 
   socket.on('connect', async () => {
     socketAuth.onConnect();
@@ -106,7 +112,7 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
       await jobsWorker.close();
     }
 
-    jobsWorker = createHostAgentJobsWorker(redisConnection, (job) => jobManager.processJob(job));
+    jobsWorker = createHostAgentJobsWorker(redisConnection, agentId, (job) => jobManager.processJob(job));
 
     jobsWorker.on('failed', (job, err) => {
       console.error(`[agent] Job ${job?.id} failed:`, err.message);

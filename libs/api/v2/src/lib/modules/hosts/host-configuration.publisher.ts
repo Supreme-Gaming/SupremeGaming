@@ -5,6 +5,7 @@ import { Model, Types } from 'mongoose';
 import { AGENT_SOCKET_EVENTS, type AgentHostConfiguration } from '@supremegaming/agent/core';
 
 import { AgentSocketBridge } from './agent-socket.bridge';
+import { connectedAgentId, hostAcceptsAgent } from './host-identity';
 import { HostsService } from './hosts.service';
 import { GameServer, GameServerDocument } from '../servers/schemas/game-server.schema';
 
@@ -23,12 +24,21 @@ export class HostConfigurationPublisher {
     agentId: string,
     hostId?: string | Types.ObjectId
   ): Promise<void> {
-    const configuration = await this.buildConfiguration(agentId, hostId);
+    const host = hostId ? await this.hostsService.getHostById(hostId) : await this.hostsService.getHostByAgentId(agentId);
 
-    if (!configuration) {
+    if (!host) {
       this.logger.debug(`No host record for agent ${agentId}; skipping configuration`);
       return;
     }
+
+    if (!hostAcceptsAgent(host, agentId)) {
+      this.logger.debug(
+        `Host ${String(host._id)} is connected as ${connectedAgentId(host)}, not agent ${agentId}; skipping configuration`
+      );
+      return;
+    }
+
+    const configuration = await this.loadConfiguration(host._id, agentId);
 
     client.emit(AGENT_SOCKET_EVENTS.CONFIGURATION, configuration);
   }
@@ -36,14 +46,14 @@ export class HostConfigurationPublisher {
   public async publishForHost(hostId: string | Types.ObjectId): Promise<void> {
     try {
       const host = await this.hostsService.getHostById(hostId);
-      const agentId = host?.agentId || host?.key;
+      const agentId = connectedAgentId(host);
 
-      if (!agentId) {
+      if (!host || !agentId) {
         this.logger.debug(`Host ${hostId} has no agentId/key; skipping configuration emit`);
         return;
       }
 
-      const configuration = await this.loadConfiguration(host._id);
+      const configuration = await this.loadConfiguration(host._id, agentId);
 
       this.socketBridge.emitToAgent(agentId, AGENT_SOCKET_EVENTS.CONFIGURATION, configuration);
     } catch (err) {
@@ -56,22 +66,10 @@ export class HostConfigurationPublisher {
     }
   }
 
-  private async buildConfiguration(
-    agentId: string,
-    hostId?: string | Types.ObjectId
-  ): Promise<AgentHostConfiguration | null> {
-    const resolvedHostId = hostId ?? (await this.hostsService.getHostByAgentId(agentId))?._id;
-    
-    if (!resolvedHostId) {
-      return null;
-    }
-
-    return this.loadConfiguration(resolvedHostId);
-  }
-
-  private async loadConfiguration(hostId: string | Types.ObjectId): Promise<AgentHostConfiguration> {
+  private async loadConfiguration(hostId: string | Types.ObjectId, agentId: string): Promise<AgentHostConfiguration> {
     return {
       hostId: String(hostId),
+      agentId,
       servers: (await this.gsModel.find({ host: hostId }).lean().exec()) as unknown as AgentHostConfiguration['servers'],
     };
   }

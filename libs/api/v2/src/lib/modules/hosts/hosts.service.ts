@@ -16,7 +16,13 @@ export class HostsService {
   }
 
   public async getHostByAgentId(agentId: string) {
-    return this.model.findOne({ $or: [{ key: agentId }, { agentId }] }).exec();
+    const byKey = await this.model.findOne({ key: agentId }).exec();
+
+    if (byKey) {
+      return byKey;
+    }
+
+    return this.model.findOne({ agentId }).exec();
   }
 
   public async getHostById(id: string | Types.ObjectId) {
@@ -53,6 +59,7 @@ export class HostsService {
     if (!host) {
       host = new this.model({
         key: payload.key,
+        agentId: payload.key,
         hostname: payload.hostname,
         system: payload.system,
         status: 'ready',
@@ -61,6 +68,7 @@ export class HostsService {
       });
       await host.save();
     } else {
+      host.agentId = payload.key;
       host.hostname = payload.hostname;
       host.system = payload.system;
       host.status = 'ready';

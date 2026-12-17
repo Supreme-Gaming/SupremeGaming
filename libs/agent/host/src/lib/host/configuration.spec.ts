@@ -16,6 +16,7 @@ describe('attachConfigurationHandler', () => {
     };
     const configuration: AgentHostConfiguration = {
       hostId: 'host-1',
+      agentId: 'agent-1',
       servers: [
         {
           _id: 'gs-1',
@@ -30,7 +31,7 @@ describe('attachConfigurationHandler', () => {
       ],
     };
 
-    attachConfigurationHandler(socket as never, jobManager as unknown as JobManager);
+    attachConfigurationHandler(socket as never, jobManager as unknown as JobManager, 'agent-1');
 
     const handler = listeners.get(AGENT_SOCKET_EVENTS.CONFIGURATION);
     expect(handler).toBeDefined();
@@ -43,6 +44,171 @@ describe('attachConfigurationHandler', () => {
     expect(log).toHaveBeenCalledWith(expect.stringContaining('host-1'));
     log.mockRestore();
   });
+
+  it('ignores configuration addressed to another agent', async () => {
+    const listeners = new Map<string, (payload: unknown) => void>();
+    const socket = {
+      on: jest.fn((event: string, handler: (payload: unknown) => void) => {
+        listeners.set(event, handler);
+      }),
+    };
+    const jobManager = {
+      applyConfiguration: jest.fn().mockResolvedValue(undefined),
+    };
+
+    attachConfigurationHandler(socket as never, jobManager as unknown as JobManager, 'agent-1');
+
+    const error = jest.spyOn(console, 'error').mockImplementation();
+    listeners.get(AGENT_SOCKET_EVENTS.CONFIGURATION)?.({
+      hostId: 'host-2',
+      agentId: 'agent-2',
+      servers: [],
+    });
+    await Promise.resolve();
+
+    expect(jobManager.applyConfiguration).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('logs when registration has no hostId', () => {
+    const listeners = new Map<string, (payload: unknown) => void>();
+    const socket = {
+      on: jest.fn((event: string, handler: (payload: unknown) => void) => {
+        listeners.set(event, handler);
+      }),
+    };
+    const jobManager = {
+      applyConfiguration: jest.fn().mockResolvedValue(undefined),
+    };
+
+    attachConfigurationHandler(socket as never, jobManager as unknown as JobManager, 'agent-1');
+
+    const error = jest.spyOn(console, 'error').mockImplementation();
+    listeners.get('registered')?.({});
+
+    expect(error).toHaveBeenCalledWith('[agent] Registration acknowledged without a hostId');
+    expect(jobManager.applyConfiguration).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('ignores a later configuration for a different host', async () => {
+    const listeners = new Map<string, (payload: unknown) => void>();
+    const socket = {
+      on: jest.fn((event: string, handler: (payload: unknown) => void) => {
+        listeners.set(event, handler);
+      }),
+    };
+    const jobManager = {
+      applyConfiguration: jest.fn().mockResolvedValue(undefined),
+    };
+
+    attachConfigurationHandler(socket as never, jobManager as unknown as JobManager, 'agent-1');
+    listeners.get('registered')?.({ hostId: 'host-1' });
+
+    const error = jest.spyOn(console, 'error').mockImplementation();
+    listeners.get(AGENT_SOCKET_EVENTS.CONFIGURATION)?.({
+      hostId: 'host-2',
+      agentId: 'agent-1',
+      servers: [],
+    });
+    await Promise.resolve();
+
+    expect(jobManager.applyConfiguration).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('clears schedulers when registration shows an earlier configuration was for another host', async () => {
+    const listeners = new Map<string, (payload: unknown) => void>();
+    const socket = {
+      on: jest.fn((event: string, handler: (payload: unknown) => void) => {
+        listeners.set(event, handler);
+      }),
+    };
+    const jobManager = {
+      applyConfiguration: jest.fn().mockResolvedValue(undefined),
+    };
+
+    attachConfigurationHandler(socket as never, jobManager as unknown as JobManager, 'agent-1');
+    listeners.get(AGENT_SOCKET_EVENTS.CONFIGURATION)?.({
+      hostId: 'host-2',
+      agentId: 'agent-1',
+      servers: [],
+    });
+    listeners.get('registered')?.({ hostId: 'host-1' });
+    await Promise.resolve();
+
+    expect(jobManager.applyConfiguration).toHaveBeenLastCalledWith({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [],
+    });
+  });
+
+  it('clears again when the first host change fails', async () => {
+    const listeners = new Map<string, (payload: unknown) => void>();
+    const socket = {
+      on: jest.fn((event: string, handler: (payload: unknown) => void) => {
+        listeners.set(event, handler);
+      }),
+    };
+    const jobManager = {
+      applyConfiguration: jest
+        .fn()
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new Error('redis down'))
+        .mockResolvedValueOnce(undefined),
+    };
+
+    attachConfigurationHandler(socket as never, jobManager as unknown as JobManager, 'agent-1');
+    listeners.get(AGENT_SOCKET_EVENTS.CONFIGURATION)?.({
+      hostId: 'host-2',
+      agentId: 'agent-1',
+      servers: [],
+    });
+
+    const error = jest.spyOn(console, 'error').mockImplementation();
+    listeners.get('registered')?.({ hostId: 'host-1' });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    listeners.get('registered')?.({ hostId: 'host-1' });
+    await Promise.resolve();
+
+    expect(error).toHaveBeenCalledWith('[agent] Failed to clear configuration for another host:', expect.any(Error));
+    expect(jobManager.applyConfiguration).toHaveBeenLastCalledWith({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [],
+    });
+    expect(jobManager.applyConfiguration).toHaveBeenCalledTimes(3);
+    error.mockRestore();
+  });
+
+  it('does not clear again after the host change has been applied', async () => {
+    const listeners = new Map<string, (payload: unknown) => void>();
+    const socket = {
+      on: jest.fn((event: string, handler: (payload: unknown) => void) => {
+        listeners.set(event, handler);
+      }),
+    };
+    const jobManager = {
+      applyConfiguration: jest.fn().mockResolvedValue(undefined),
+    };
+
+    attachConfigurationHandler(socket as never, jobManager as unknown as JobManager, 'agent-1');
+    listeners.get(AGENT_SOCKET_EVENTS.CONFIGURATION)?.({
+      hostId: 'host-2',
+      agentId: 'agent-1',
+      servers: [],
+    });
+    listeners.get('registered')?.({ hostId: 'host-1' });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    listeners.get('registered')?.({ hostId: 'host-1' });
+
+    expect(jobManager.applyConfiguration).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('applyHostConfiguration', () => {
@@ -53,9 +219,13 @@ describe('applyHostConfiguration', () => {
     const log = jest.spyOn(console, 'log').mockImplementation();
 
     await expect(
-      applyHostConfiguration({ hostId: 'host-1', servers: [] }, jobManager as unknown as JobManager)
+      applyHostConfiguration({ hostId: 'host-1', agentId: 'agent-1', servers: [] }, jobManager as unknown as JobManager)
     ).resolves.toBeUndefined();
-    expect(jobManager.applyConfiguration).toHaveBeenCalledWith({ hostId: 'host-1', servers: [] });
+    expect(jobManager.applyConfiguration).toHaveBeenCalledWith({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [],
+    });
     expect(log).toHaveBeenCalledWith(expect.stringContaining('0 game server(s)'));
 
     log.mockRestore();
