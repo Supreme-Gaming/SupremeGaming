@@ -222,9 +222,7 @@ describe('JobManager.processJob', () => {
   });
 
   it('fails when the agent has no configuration', async () => {
-    await expect(manager.processJob(collectJob('gs-eligible') as never)).rejects.toThrow(
-      'Agent has no host configuration'
-    );
+    await expect(manager.processJob(collectJob('gs-eligible') as never)).rejects.toThrow('Agent has no host configuration');
 
     expect(runArkParse).not.toHaveBeenCalled();
   });

@@ -56,12 +56,7 @@ export function planGameDataUploads(
     used = envelopeBytes;
   };
 
-  const add = <T extends GameDataRecord>(
-    record: T,
-    isFirst: () => boolean,
-    push: (record: T) => void,
-    label: string
-  ) => {
+  const add = <T extends GameDataRecord>(record: T, isFirst: () => boolean, push: (record: T) => void, label: string) => {
     const extra = recordBytes(record, isFirst());
 
     if (used + extra < limitBytes) {

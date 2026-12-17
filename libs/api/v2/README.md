@@ -17,11 +17,11 @@ UI <--SSE--- AgentCommandsService <--"command:progress"-- agent
 
 Base path is the app global prefix, usually `/api`.
 
-| Method | Path | Behavior |
-| --- | --- | --- |
-| `POST` | `/hosts/:agentId/commands` | Dispatch a command. **202** with `{ requestId, agentId, type, result }`. Query `wait=true` holds until a terminal status (default 30s, override with `timeoutMs`). |
-| `GET` | `/hosts/:agentId/commands/:requestId` | Latest progress snapshot |
-| `GET` | `/hosts/:agentId/commands/:requestId/events` | SSE stream of progress (replays current snapshot, completes on terminal status) |
+| Method | Path                                         | Behavior                                                                                                                                                           |
+| ------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST` | `/hosts/:agentId/commands`                   | Dispatch a command. **202** with `{ requestId, agentId, type, result }`. Query `wait=true` holds until a terminal status (default 30s, override with `timeoutMs`). |
+| `GET`  | `/hosts/:agentId/commands/:requestId`        | Latest progress snapshot                                                                                                                                           |
+| `GET`  | `/hosts/:agentId/commands/:requestId/events` | SSE stream of progress (replays current snapshot, completes on terminal status)                                                                                    |
 
 Body for `POST`:
 
@@ -47,8 +47,8 @@ Job control commands (`run-job`, `cancel-job`) use this same channel. Game-data 
 
 ### Game-data ingest (agent → API)
 
-| Method | Path | Auth | Behavior |
-| --- | --- | --- | --- |
+| Method | Path                     | Auth                                                 | Behavior                                                                                                     |
+| ------ | ------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `POST` | `/servers/:id/game-data` | Machine JWT (`Authorization: Bearer <access token>`) | Verify the token `agentId` owns that game server, then upsert `game_server_players` and `game_server_tribes` |
 
 Body: `{ game, collectedAt, players[], tribes[] }` (flattened — no nested `Tribe.Players` / `Player.Tribe` cycles). Unique keys are `(server, playerId)` and `(server, tribeId)`. The agent splits a snapshot into batches that stay under the 25mb JSON limit and share `collectedAt`. Each batch upserts only the records it contains. The limit is set in `data-api-nest` `useBodyParser` so tribe-log snapshots are not rejected at Express's default 100kb.

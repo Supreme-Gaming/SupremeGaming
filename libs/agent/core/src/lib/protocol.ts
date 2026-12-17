@@ -23,11 +23,7 @@ export type AgentCommandType = (typeof AGENT_COMMAND_TYPES)[keyof typeof AGENT_C
 
 export type AgentCommandStatus = 'queued' | 'accepted' | 'running' | 'succeeded' | 'failed' | 'rejected';
 
-export const TERMINAL_AGENT_COMMAND_STATUSES: ReadonlySet<AgentCommandStatus> = new Set([
-  'succeeded',
-  'failed',
-  'rejected',
-]);
+export const TERMINAL_AGENT_COMMAND_STATUSES: ReadonlySet<AgentCommandStatus> = new Set(['succeeded', 'failed', 'rejected']);
 
 export function isTerminalAgentCommandStatus(status: AgentCommandStatus): boolean {
   return TERMINAL_AGENT_COMMAND_STATUSES.has(status);

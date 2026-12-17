@@ -174,10 +174,7 @@ describe('attachConfigurationHandler', () => {
     listeners.get('registered')?.({ hostId: 'host-1' });
     await Promise.resolve();
 
-    expect(error).toHaveBeenCalledWith(
-      '[agent] Failed to clear configuration for another host:',
-      expect.any(Error)
-    );
+    expect(error).toHaveBeenCalledWith('[agent] Failed to clear configuration for another host:', expect.any(Error));
     expect(jobManager.applyConfiguration).toHaveBeenLastCalledWith({
       hostId: 'host-1',
       agentId: 'agent-1',
@@ -222,10 +219,7 @@ describe('applyHostConfiguration', () => {
     const log = jest.spyOn(console, 'log').mockImplementation();
 
     await expect(
-      applyHostConfiguration(
-        { hostId: 'host-1', agentId: 'agent-1', servers: [] },
-        jobManager as unknown as JobManager
-      )
+      applyHostConfiguration({ hostId: 'host-1', agentId: 'agent-1', servers: [] }, jobManager as unknown as JobManager)
     ).resolves.toBeUndefined();
     expect(jobManager.applyConfiguration).toHaveBeenCalledWith({
       hostId: 'host-1',

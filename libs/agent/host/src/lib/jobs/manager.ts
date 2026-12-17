@@ -29,10 +29,7 @@ export interface JobManagerOptions {
   intervalMs?: number;
 }
 
-const COLLECT_GAME_DATA_GAMES = new Set<string>([
-  AGENT_GAME_TYPES.ARK_ASCENDED,
-  AGENT_GAME_TYPES.ARK_EVOLVED,
-]);
+const COLLECT_GAME_DATA_GAMES = new Set<string>([AGENT_GAME_TYPES.ARK_ASCENDED, AGENT_GAME_TYPES.ARK_EVOLVED]);
 
 type CollectGameDataEligibility =
   | { eligible: true; serverDirectory: string }
@@ -132,9 +129,7 @@ export class JobManager {
       );
     }
 
-    console.log(
-      `[agent] Reconciled game-data schedulers (${eligible.length} eligible of ${configuration.servers.length})`
-    );
+    console.log(`[agent] Reconciled game-data schedulers (${eligible.length} eligible of ${configuration.servers.length})`);
   }
 
   public async runCollectGameData(serverId: string, opts: { requestId?: string } = {}): Promise<CollectGameDataJobResult> {
@@ -267,7 +262,7 @@ export class JobManager {
   }
 
   private trackParse(serverId: string, worker: Worker): void {
-    const workers = this.activeParses.get(serverId) ?? new Set<Worker>(); 
+    const workers = this.activeParses.get(serverId) ?? new Set<Worker>();
     workers.add(worker);
     this.activeParses.set(serverId, workers);
   }

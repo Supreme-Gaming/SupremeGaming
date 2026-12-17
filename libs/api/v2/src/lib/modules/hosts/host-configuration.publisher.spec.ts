@@ -90,11 +90,7 @@ describe('HostConfigurationPublisher', () => {
       await publisher.publishForHost(hostId);
 
       expect(socketBridge.emitToAgent).toHaveBeenCalledTimes(1);
-      expect(socketBridge.emitToAgent).toHaveBeenCalledWith(
-        'agent-1',
-        AGENT_SOCKET_EVENTS.CONFIGURATION,
-        configuration
-      );
+      expect(socketBridge.emitToAgent).toHaveBeenCalledWith('agent-1', AGENT_SOCKET_EVENTS.CONFIGURATION, configuration);
     });
 
     it('falls back to agentId when key is missing', async () => {
@@ -102,11 +98,7 @@ describe('HostConfigurationPublisher', () => {
 
       await publisher.publishForHost(hostId);
 
-      expect(socketBridge.emitToAgent).toHaveBeenCalledWith(
-        'agent-1',
-        AGENT_SOCKET_EVENTS.CONFIGURATION,
-        configuration
-      );
+      expect(socketBridge.emitToAgent).toHaveBeenCalledWith('agent-1', AGENT_SOCKET_EVENTS.CONFIGURATION, configuration);
     });
 
     it('does not throw when the socket server is not ready', async () => {

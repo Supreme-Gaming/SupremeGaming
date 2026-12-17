@@ -62,10 +62,7 @@ export function hostAgentWorkerOptions(connection: ConnectionOptions): WorkerOpt
   };
 }
 
-export function createHostAgentJobsQueue(
-  connection: ConnectionOptions,
-  agentId: string
-): Queue<CollectGameDataJobData> {
+export function createHostAgentJobsQueue(connection: ConnectionOptions, agentId: string): Queue<CollectGameDataJobData> {
   return new Queue<CollectGameDataJobData>(
     agentQueueName(HOST_AGENT_JOBS_QUEUE, agentId),
     hostAgentQueueOptions(connection)

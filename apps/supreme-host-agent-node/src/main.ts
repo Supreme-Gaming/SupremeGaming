@@ -70,7 +70,11 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
 
   console.log(`[agent] Connecting to ${socketTarget.url} (path ${socketTarget.path})`);
 
-  const socketAuth = hostSocketAuth(agentId, () => credManager.getAccessToken(), () => credManager.refresh());
+  const socketAuth = hostSocketAuth(
+    agentId,
+    () => credManager.getAccessToken(),
+    () => credManager.refresh()
+  );
 
   const socket: Socket = io(socketTarget.url, {
     reconnection: true,

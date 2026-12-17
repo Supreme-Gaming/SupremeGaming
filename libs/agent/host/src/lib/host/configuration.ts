@@ -63,10 +63,7 @@ export function attachConfigurationHandler(socket: Socket, jobManager: JobManage
   });
 }
 
-export async function applyHostConfiguration(
-  configuration: AgentHostConfiguration,
-  jobManager: JobManager
-): Promise<void> {
+export async function applyHostConfiguration(configuration: AgentHostConfiguration, jobManager: JobManager): Promise<void> {
   console.log(
     `[agent] Received configuration for host ${configuration.hostId} (${configuration.servers.length} game server(s))`
   );

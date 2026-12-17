@@ -24,9 +24,7 @@ export class HostConfigurationPublisher {
     agentId: string,
     hostId?: string | Types.ObjectId
   ): Promise<void> {
-    const host = hostId
-      ? await this.hostsService.getHostById(hostId)
-      : await this.hostsService.getHostByAgentId(agentId);
+    const host = hostId ? await this.hostsService.getHostById(hostId) : await this.hostsService.getHostByAgentId(agentId);
 
     if (!host) {
       this.logger.debug(`No host record for agent ${agentId}; skipping configuration`);
@@ -68,10 +66,7 @@ export class HostConfigurationPublisher {
     }
   }
 
-  private async loadConfiguration(
-    hostId: string | Types.ObjectId,
-    agentId: string
-  ): Promise<AgentHostConfiguration> {
+  private async loadConfiguration(hostId: string | Types.ObjectId, agentId: string): Promise<AgentHostConfiguration> {
     return {
       hostId: String(hostId),
       agentId,

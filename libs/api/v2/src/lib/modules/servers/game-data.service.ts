@@ -20,7 +20,7 @@ export class GameDataService {
 
   public async ingestGameData(serverId: string, agentId: string, snapshot: IngestGameDataDto) {
     const server = await this.gsModel.findById(serverId).exec();
-    
+
     if (!server) {
       throw new NotFoundException();
     }
