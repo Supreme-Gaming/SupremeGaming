@@ -49,9 +49,9 @@ Job control commands (`run-job`, `cancel-job`) use this same channel. Game-data 
 
 | Method | Path | Auth | Behavior |
 | --- | --- | --- | --- |
-| `POST` | `/servers/:id/game-data` | Machine JWT (`Authorization: Bearer <access token>`) | Verify the token `agentId` owns that game server, then snapshot-replace `game_server_players` and `game_server_tribes` |
+| `POST` | `/servers/:id/game-data` | Machine JWT (`Authorization: Bearer <access token>`) | Verify the token `agentId` owns that game server, then upsert `game_server_players` and `game_server_tribes` |
 
-Body: `{ game, collectedAt, players[], tribes[] }` (flattened — no nested `Tribe.Players` / `Player.Tribe` cycles). Unique keys are `(server, playerId)` and `(server, tribeId)`. Rows older than this `collectedAt` are deleted so leavers disappear. JSON body limit is 25mb (`data-api-nest` `useBodyParser`) so tribe-log snapshots are not rejected at Express's default 100kb.
+Body: `{ game, collectedAt, players[], tribes[] }` (flattened — no nested `Tribe.Players` / `Player.Tribe` cycles). Unique keys are `(server, playerId)` and `(server, tribeId)`. The agent splits a snapshot into batches that stay under the 25mb JSON limit and share `collectedAt`. Each batch upserts only the records it contains. The limit is set in `data-api-nest` `useBodyParser` so tribe-log snapshots are not rejected at Express's default 100kb.
 
 Host configuration stays live: create / update / delete of a game server re-emits the `configuration` event to the host’s connected agent (`agent:{agentId}`) so `shouldProcess` and `server_directory` take effect without a reconnect.
 

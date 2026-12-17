@@ -134,6 +134,9 @@ export interface GameDataSnapshot {
   tribes: GameDataTribe[];
 }
 
+/** 25 MiB. Each upload body stays under the JSON limit in `apps/data-api-nest`. */
+export const GAME_DATA_UPLOAD_LIMIT_BYTES = 25 * 1024 * 1024;
+
 export interface CollectGameDataJobResult {
   serverId: string;
   game: string;
