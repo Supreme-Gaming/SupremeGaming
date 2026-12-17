@@ -24,12 +24,23 @@ export class HostConfigurationPublisher {
     agentId: string,
     hostId?: string | Types.ObjectId
   ): Promise<void> {
-    const configuration = await this.buildConfiguration(agentId, hostId);
+    const host = hostId
+      ? await this.hostsService.getHostById(hostId)
+      : await this.hostsService.getHostByAgentId(agentId);
 
-    if (!configuration) {
+    if (!host) {
       this.logger.debug(`No host record for agent ${agentId}; skipping configuration`);
       return;
     }
+
+    if (!hostAcceptsAgent(host, agentId)) {
+      this.logger.debug(
+        `Host ${String(host._id)} is connected as ${connectedAgentId(host)}, not agent ${agentId}; skipping configuration`
+      );
+      return;
+    }
+
+    const configuration = await this.loadConfiguration(host._id, agentId);
 
     client.emit(AGENT_SOCKET_EVENTS.CONFIGURATION, configuration);
   }
@@ -55,21 +66,6 @@ export class HostConfigurationPublisher {
 
       this.logger.error(`Failed to publish configuration for host ${hostId}`, err);
     }
-  }
-
-  private async buildConfiguration(
-    agentId: string,
-    hostId?: string | Types.ObjectId
-  ): Promise<AgentHostConfiguration | null> {
-    const host = hostId
-      ? await this.hostsService.getHostById(hostId)
-      : await this.hostsService.getHostByAgentId(agentId);
-
-    if (!host || !hostAcceptsAgent(host, agentId)) {
-      return null;
-    }
-
-    return this.loadConfiguration(host._id, agentId);
   }
 
   private async loadConfiguration(

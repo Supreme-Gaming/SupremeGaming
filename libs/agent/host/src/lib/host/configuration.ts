@@ -38,11 +38,14 @@ export function attachConfigurationHandler(socket: Socket, jobManager: JobManage
       return;
     }
 
-    appliedHostId = hostId;
-
-    void jobManager.applyConfiguration({ hostId, agentId, servers: [] }).catch((err) => {
-      console.error('[agent] Failed to clear configuration for another host:', err);
-    });
+    void jobManager
+      .applyConfiguration({ hostId, agentId, servers: [] })
+      .then(() => {
+        appliedHostId = hostId;
+      })
+      .catch((err) => {
+        console.error('[agent] Failed to clear configuration for another host:', err);
+      });
   });
 
   socket.on(AGENT_SOCKET_EVENTS.CONFIGURATION, (configuration: AgentHostConfiguration) => {

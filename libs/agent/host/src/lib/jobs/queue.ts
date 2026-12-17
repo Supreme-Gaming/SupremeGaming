@@ -22,7 +22,11 @@ export const finishedJobRetention = {
 
 /** BullMQ queue names are global in Redis. A colon is reserved as a key separator. */
 export function agentQueueName(base: string, agentId: string): string {
-  return `${base}__${agentId.replace(/:/g, '_')}`;
+  if (agentId.includes(':')) {
+    throw new Error(`Agent id '${agentId}' cannot be used as a queue name because it contains ':'`);
+  }
+
+  return `${base}__${agentId}`;
 }
 
 export interface CollectGameDataJobData {

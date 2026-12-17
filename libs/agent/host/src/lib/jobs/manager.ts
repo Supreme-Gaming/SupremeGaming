@@ -33,13 +33,47 @@ const COLLECT_GAME_DATA_GAMES = new Set<string>([
   AGENT_GAME_TYPES.ARK_ASCENDED,
   AGENT_GAME_TYPES.ARK_EVOLVED,
 ]);
-export function isCollectGameDataEligible(server: AgentGameServerConfig): boolean {
-  return (
-    COLLECT_GAME_DATA_GAMES.has(server.game) &&
-    server.shouldProcess === true &&
-    typeof server.server_directory === 'string' &&
-    server.server_directory.length > 0
-  );
+
+type CollectGameDataEligibility =
+  | { eligible: true; serverDirectory: string }
+  | {
+      eligible: false;
+      code: 'unsupported_game' | 'not_processing' | 'missing_directory';
+      message: string;
+    };
+
+function collectGameDataEligibility(server: AgentGameServerConfig): CollectGameDataEligibility {
+  if (!COLLECT_GAME_DATA_GAMES.has(server.game)) {
+    return {
+      eligible: false,
+      code: 'unsupported_game',
+      message: `Game '${server.game}' does not support collect-game-data`,
+    };
+  }
+
+  if (server.shouldProcess !== true) {
+    return {
+      eligible: false,
+      code: 'not_processing',
+      message: `Game server '${String(server._id)}' is not set to process`,
+    };
+  }
+
+  if (typeof server.server_directory !== 'string' || server.server_directory.length === 0) {
+    return {
+      eligible: false,
+      code: 'missing_directory',
+      message: `Game server '${String(server._id)}' has no server_directory`,
+    };
+  }
+
+  return { eligible: true, serverDirectory: server.server_directory };
+}
+
+export function isCollectGameDataEligible(
+  server: AgentGameServerConfig
+): server is AgentGameServerConfig & { server_directory: string } {
+  return collectGameDataEligibility(server).eligible;
 }
 
 export class JobManager {
@@ -81,7 +115,7 @@ export class JobManager {
 
     for (const server of eligible) {
       const serverId = String(server._id);
-      
+
       await this.options.queue.upsertJobScheduler(
         collectGameDataSchedulerId(serverId),
         { every: this.intervalMs },
@@ -91,7 +125,7 @@ export class JobManager {
             job: AGENT_JOB_TYPES.COLLECT_GAME_DATA,
             serverId,
             game: server.game,
-            serverDirectory: server.server_directory as string,
+            serverDirectory: server.server_directory,
             trigger: 'schedule',
           },
         }
@@ -104,18 +138,20 @@ export class JobManager {
   }
 
   public async runCollectGameData(serverId: string, opts: { requestId?: string } = {}): Promise<CollectGameDataJobResult> {
-    const server = this.configuration?.servers.find((candidate) => String(candidate._id) === serverId);
+    if (!this.configuration) {
+      throw new AgentCommandError('no_configuration', 'Agent has no host configuration');
+    }
+
+    const server = this.configuration.servers.find((candidate) => String(candidate._id) === serverId);
 
     if (!server) {
       throw new AgentCommandError('unknown_server', `Unknown game server '${serverId}'`);
     }
 
-    if (!COLLECT_GAME_DATA_GAMES.has(server.game)) {
-      throw new AgentCommandError('unsupported_game', `Game '${server.game}' does not support collect-game-data`);
-    }
+    const eligibility = collectGameDataEligibility(server);
 
-    if (!server.server_directory) {
-      throw new AgentCommandError('missing_directory', `Game server '${serverId}' has no server_directory`);
+    if (eligibility.eligible === false) {
+      throw new AgentCommandError(eligibility.code, eligibility.message);
     }
 
     const job = await this.options.queue.add(
@@ -124,7 +160,7 @@ export class JobManager {
         job: AGENT_JOB_TYPES.COLLECT_GAME_DATA,
         serverId,
         game: server.game,
-        serverDirectory: server.server_directory,
+        serverDirectory: eligibility.serverDirectory,
         requestId: opts.requestId,
         trigger: 'on-demand',
       },
@@ -166,13 +202,24 @@ export class JobManager {
 
   public async processJob(job: Job<CollectGameDataJobData>): Promise<CollectGameDataJobResult> {
     const { serverId, requestId } = job.data;
-    const server = this.configuration?.servers.find((candidate) => String(candidate._id) === serverId);
 
-    if (!server?.server_directory) {
+    if (!this.configuration) {
+      throw new UnrecoverableError('Agent has no host configuration');
+    }
+
+    const server = this.configuration.servers.find((candidate) => String(candidate._id) === serverId);
+
+    if (!server) {
       throw new UnrecoverableError(`Game server '${serverId}' is not in this agent's configuration`);
     }
 
-    const serverDirectory = server.server_directory;
+    const eligibility = collectGameDataEligibility(server);
+
+    if (eligibility.eligible === false) {
+      throw new UnrecoverableError(eligibility.message);
+    }
+
+    const serverDirectory = eligibility.serverDirectory;
     const game = server.game;
 
     this.report(requestId, { status: 'running', message: 'Collecting game data' });

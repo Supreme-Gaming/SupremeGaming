@@ -18,8 +18,10 @@ describe('agentQueueName', () => {
     expect(agentQueueName(HOST_AGENT_HEARTBEAT_QUEUE, 'agent-a')).toBe('host-agent-heartbeat__agent-a');
   });
 
-  it('strips colons so the name stays a single BullMQ queue', () => {
-    expect(agentQueueName(HOST_AGENT_JOBS_QUEUE, 'agent:1')).toBe('host-agent-jobs__agent_1');
+  it('rejects an agent id that contains a colon', () => {
+    expect(() => agentQueueName(HOST_AGENT_JOBS_QUEUE, 'agent:1')).toThrow(
+      "Agent id 'agent:1' cannot be used as a queue name because it contains ':'"
+    );
   });
 });
 

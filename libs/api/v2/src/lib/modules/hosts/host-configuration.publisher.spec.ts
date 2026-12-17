@@ -1,4 +1,4 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { Types } from 'mongoose';
 
 import { AGENT_SOCKET_EVENTS } from '@supremegaming/agent/core';
@@ -56,22 +56,30 @@ describe('HostConfigurationPublisher', () => {
 
     it('does not emit another agent host when key belongs to someone else', async () => {
       hostsService.getHostById.mockResolvedValue({ _id: hostId, key: 'agent-b', agentId: 'agent-1' });
+      const debug = jest.spyOn(Logger.prototype, 'debug').mockImplementation();
       const client = { emit: jest.fn() };
 
       await publisher.publishToClient(client, 'agent-1', hostId);
 
       expect(gsModel.find).not.toHaveBeenCalled();
       expect(client.emit).not.toHaveBeenCalled();
+      expect(debug).toHaveBeenCalledWith(
+        `Host ${String(hostId)} is connected as agent-b, not agent agent-1; skipping configuration`
+      );
+      debug.mockRestore();
     });
 
     it('does not emit when there is no host record', async () => {
       hostsService.getHostByAgentId.mockResolvedValue(null);
+      const debug = jest.spyOn(Logger.prototype, 'debug').mockImplementation();
       const client = { emit: jest.fn() };
 
       await publisher.publishToClient(client, 'agent-1');
 
       expect(gsModel.find).not.toHaveBeenCalled();
       expect(client.emit).not.toHaveBeenCalled();
+      expect(debug).toHaveBeenCalledWith('No host record for agent agent-1; skipping configuration');
+      debug.mockRestore();
     });
   });
 
