@@ -65,6 +65,13 @@
         "cwd": "dist/apps/supreme-host-agent-node"
       }
     },
+    "package-win": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "node apps/supreme-host-agent-node/scripts/package-win.mjs"
+      }
+    },
     "serve": {
       "executor": "@nx/js:node",
       "defaultConfiguration": "development",

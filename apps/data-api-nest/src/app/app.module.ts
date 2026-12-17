@@ -1,19 +1,11 @@
-// import { AuthModule, HostsModule, ServersModule } from '@supremegaming/api/v2';
-// import { authOptions } from '../environments/environment';
-
-// AuthModule.forRoot(authOptions),
-// TODO: ServersModule and HostsModule are part of V2 API and not ready for use yet.
-// ServersModule,
-// HostsModule,
-
 import { Module } from '@nestjs/common';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { ApiCoreModule } from '@supremegaming/api/core';
 import { ApiV1Module } from '@supremegaming/api/v1';
-import { ApiV2Module } from '@supremegaming/api/v2';
-import { DonationEntity, EventEntity, PlayerEntity, UserEntity } from '@supremegaming/common/entities/v1';
+import { ApiV2Module, AuthModule, userAuthOptions } from '@supremegaming/api/v2';
+import { DonationEntity, EventEntity, PlayerEntity } from '@supremegaming/common/entities/v1';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -30,7 +22,7 @@ import { AppService } from './app.service';
 //   dropSchema: process.env.PAYMENTS_DB_DROP_SCHEMA === 'true',
 //   logging: process.env.PAYMENTS_DB_LOGGING === 'true',
 //   extra: process.env.PAYMENTS_DB_EXTRA,
-//   entities: [DonationEntity, UserEntity, EventEntity],
+//   entities: [DonationEntity, EventEntity],
 // } as TypeOrmModuleOptions);
 
 // const rewardsDb = TypeOrmModule.forRoot({
@@ -51,7 +43,7 @@ import { AppService } from './app.service';
 const mongoDb = MongooseModule.forRoot(process.env.MONGO_URI);
 
 @Module({
-  imports: [mongoDb, ApiV2Module],
+  imports: [mongoDb, AuthModule.forRoot(userAuthOptions()), ApiV2Module],
   controllers: [AppController],
   providers: [AppService],
 })

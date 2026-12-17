@@ -9,6 +9,15 @@ export interface AuthModuleOptions {
     realm: string;
     apiKey: string;
   };
+  session: {
+    accessCookie: string;
+    refreshCookie: string;
+    cookieSecure: boolean;
+    accessCookiePath: string;
+    refreshCookiePath: string;
+    refreshTtlMs: number;
+    successRedirect?: string;
+  };
 }
 
 // Auth module options injection token

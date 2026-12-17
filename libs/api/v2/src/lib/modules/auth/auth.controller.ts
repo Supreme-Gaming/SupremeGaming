@@ -1,6 +1,7 @@
-import { Controller, Get, Req, UseGuards } from '@nestjs/common';
-import { AuthService } from './auth.service';
+import { Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Response } from 'express';
 
+import { AuthService } from './auth.service';
 import { JwtGuard } from './guards/jwt/jwt.guard';
 import { SteamGuard } from './guards/steam/steam.guard';
 
@@ -16,8 +17,34 @@ export class AuthController {
 
   @UseGuards(SteamGuard)
   @Get('steam/return')
-  public async returnCallback(@Req() request) {
-    return this.authService.login(request.user);
+  public async returnCallback(@Req() request, @Res() response: Response) {
+    const session = await this.authService.issueSession(request.user);
+
+    this.authService.writeSessionCookies(response, session);
+
+    const redirect = this.authService.successRedirect();
+
+    if (redirect) {
+      response.redirect(redirect);
+      return;
+    }
+
+    response.json({ exp: session.exp });
+  }
+
+  @Post('refresh')
+  public async refresh(@Req() request, @Res() response: Response) {
+    const session = await this.authService.refresh(request);
+
+    this.authService.writeSessionCookies(response, session);
+    response.json({ exp: session.exp });
+  }
+
+  @Post('logout')
+  public async logout(@Req() request, @Res() response: Response) {
+    await this.authService.revokeRefresh(request);
+    this.authService.clearSessionCookies(response);
+    response.status(204).send();
   }
 
   @UseGuards(JwtGuard)

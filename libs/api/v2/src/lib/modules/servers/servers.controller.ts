@@ -36,8 +36,8 @@ export class ServersController {
     return this.service.getAllServers();
   }
 
-  // @RequirePermissions(Permission.Commands)
-  // @UseGuards(JwtGuard, PermissionsGuard)
+  @RequirePermissions(Permission.Commands)
+  @UseGuards(JwtGuard, PermissionsGuard)
   @Post('command')
   public async executeCommand(@Body() payload: ExecuteServerCommandDto) {
     const { command, ...rest } = payload;
@@ -49,24 +49,24 @@ export class ServersController {
 
   @Post()
   @ResponseDto(GameServerResponseDto)
-  // @RequirePermissions(Permission.ServerCreate)
-  // @UseGuards(JwtGuard, PermissionsGuard)
+  @RequirePermissions(Permission.ServerCreate)
+  @UseGuards(JwtGuard, PermissionsGuard)
   public createGameServer(@Body() payload: CreateGameServerDto) {
     return this.service.createGameServer(payload);
   }
 
   @Patch(':id')
   @ResponseDto(GameServerResponseDto)
-  // @RequirePermissions(Permission.ServerUpdate)
-  // @UseGuards(JwtGuard, PermissionsGuard)
+  @RequirePermissions(Permission.ServerUpdate)
+  @UseGuards(JwtGuard, PermissionsGuard)
   public updateGameServer(@Param() params: ObjectIdParamsDto, @Body() payload: UpdateGameServerDto) {
     return this.service.updateGameServer(params.id, payload);
   }
 
   @Delete(':id')
   @HttpCode(204)
-  // @RequirePermissions(Permission.ServerDelete)
-  // @UseGuards(JwtGuard, PermissionsGuard)
+  @RequirePermissions(Permission.ServerDelete)
+  @UseGuards(JwtGuard, PermissionsGuard)
   public deleteGameServer(@Param() params: ObjectIdParamsDto) {
     return this.service.deleteGameServer(params.id);
   }

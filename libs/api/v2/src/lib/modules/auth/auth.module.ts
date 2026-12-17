@@ -1,14 +1,15 @@
 import { DynamicModule, Module } from '@nestjs/common';
-import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
-import { TypeOrmModule } from '@nestjs/typeorm';
-
-import { User } from '@supremegaming/common/entities/administration';
+import { MongooseModule } from '@nestjs/mongoose';
+import { PassportModule } from '@nestjs/passport';
 
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { SteamStrategy } from './strategies/steam.strategy';
+import { AdministrationUser, AdministrationUserSchema } from './schemas/administration-user.schema';
+import { UserLink, UserLinkSchema } from './schemas/user-link.schema';
+import { UserRefreshToken, UserRefreshTokenSchema } from './schemas/user-refresh-token.schema';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { SteamStrategy } from './strategies/steam.strategy';
 import { AuthModuleOptions, OPTIONS } from './types/types';
 
 @Module({})
@@ -16,7 +17,15 @@ export class AuthModule {
   public static forRoot(options: AuthModuleOptions): DynamicModule {
     return {
       module: AuthModule,
-      imports: [TypeOrmModule.forFeature([User]), PassportModule, JwtModule.register(options.jwt)],
+      imports: [
+        MongooseModule.forFeature([
+          { name: AdministrationUser.name, schema: AdministrationUserSchema },
+          { name: UserLink.name, schema: UserLinkSchema },
+          { name: UserRefreshToken.name, schema: UserRefreshTokenSchema },
+        ]),
+        PassportModule,
+        JwtModule.register(options.jwt),
+      ],
       controllers: [AuthController],
       providers: [
         AuthService,

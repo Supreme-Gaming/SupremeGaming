@@ -20,9 +20,13 @@ import { HostConfigurationPublisher } from './host-configuration.publisher';
 import { HostsService } from './hosts.service';
 import { AgentsService } from '../agents/agents.service';
 import { machineAuthConfig } from '../../config/machine-auth.config';
+import { hostSocketEnginePath } from '../../config/socket-path';
+
+const HOST_SOCKET_PATH = hostSocketEnginePath();
 
 @WebSocketGateway({
   namespace: '/hosts',
+  path: HOST_SOCKET_PATH,
   cors: { origin: '*' }, // TODO: This will need to be locked down in production
   pingInterval: 25000,
   pingTimeout: 60000,
@@ -43,6 +47,8 @@ export class HostsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
 
   afterInit(server: Server) {
     this.socketBridge.attach(server);
+    this.logger.log(`Host socket namespace /hosts, engine path ${HOST_SOCKET_PATH}`);
+
     // Only enforce auth middleware if MACHINE_JWT_SECRET is configured
     if (!machineAuthConfig.machineJwtSecret) {
       this.logger.warn('MACHINE_JWT_SECRET not set — Socket.IO auth middleware is DISABLED');
@@ -53,17 +59,20 @@ export class HostsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       const { token, agentId } = socket.handshake.auth || {};
 
       if (!token || !agentId) {
+        this.logger.warn(`Socket auth rejected for ${socket.id}: missing token or agentId`);
         return next(new Error('invalid_token'));
       }
 
       try {
         const payload = this.agentsService.verifyAccessToken(token);
         if (payload.agentId !== agentId) {
+          this.logger.warn(`Socket auth rejected for ${socket.id}: agentId does not match token`);
           return next(new Error('invalid_token'));
         }
         socket.data = { agentId: payload.agentId, roles: payload.roles };
         next();
       } catch {
+        this.logger.warn(`Socket auth rejected for ${socket.id}: access token did not verify`);
         return next(new Error('invalid_token'));
       }
     });

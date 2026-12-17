@@ -1,9 +1,9 @@
-import { Reflector } from '@nestjs/core';
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
 
-import { Permission } from '../../enum/permissions.enum';
 import { PERMISSIONS_KEY } from '../../decorators/permissions.decorator';
+import { Permission } from '../../enum/permissions.enum';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -15,20 +15,16 @@ export class PermissionsGuard implements CanActivate {
       context.getClass(),
     ]);
 
-    if (requiredPermissions.length === 0) {
+    if (!requiredPermissions || requiredPermissions.length === 0) {
       return true;
     }
 
     const { user } = context.switchToHttp().getRequest();
 
-    if (!user) {
+    if (!user || !Array.isArray(user.permissions)) {
       return false;
     }
 
-    const userPermissions: Array<string> = user.user.permissions.split(',');
-
-    return requiredPermissions.every((reqPerm) => {
-      return userPermissions.findIndex((userPerm) => reqPerm === userPerm) > -1;
-    });
+    return requiredPermissions.every((required) => user.permissions.includes(required));
   }
 }

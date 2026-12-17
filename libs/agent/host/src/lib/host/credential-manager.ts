@@ -2,9 +2,11 @@ import { existsSync, mkdirSync, writeFileSync, readFileSync, unlinkSync } from '
 import { join } from 'path';
 import { homedir } from 'os';
 
-const CREDENTIALS_DIR = join(homedir(), '.sg-agent');
-const CREDENTIALS_FILE = join(CREDENTIALS_DIR, 'credentials.json');
 const EX_CONFIG = 78;
+const REFRESH_AT_FRACTION = 0.75;
+const MAX_SETTIMEOUT_MS = 2_147_483_647;
+const DEFAULT_ACCESS_TTL_MS = 15 * 60 * 1000;
+const DEFAULT_REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 interface Credentials {
   refreshToken: string;
@@ -15,14 +17,39 @@ interface TokenResponse {
   accessToken: string;
   refreshToken: string;
   expiresIn: number;
+  refreshExpiresIn?: number;
 }
 
+interface AccessTokenResponse {
+  accessToken: string;
+  expiresIn: number;
+}
+
+type TimerKind = 'access' | 'refresh';
+
+/**
+ * Access tokens are renewed at 75% of their own lifetime and do not rotate the refresh token.
+ * The refresh token is rotated only at 75% of its lifetime, on reconnect, or when the server rejects the access token.
+ */
 export class AgentCredentialManager {
   private accessToken = '';
   private refreshToken = '';
-  private refreshTimer: ReturnType<typeof setInterval> | null = null;
+  private accessExpiresAt = 0;
+  private refreshExpiresAt = 0;
+  private accessRenewTimer: ReturnType<typeof setTimeout> | null = null;
+  private refreshRotateTimer: ReturnType<typeof setTimeout> | null = null;
+  private refreshInFlight: Promise<void> | null = null;
+  private readonly credentialsDir: string;
+  private readonly credentialsFile: string;
 
-  constructor(private readonly apiUrl: string, private readonly agentId: string) {}
+  constructor(
+    private readonly apiUrl: string,
+    private readonly agentId: string,
+    credentialsDir = join(homedir(), '.sg-agent')
+  ) {
+    this.credentialsDir = credentialsDir;
+    this.credentialsFile = join(credentialsDir, 'credentials.json');
+  }
 
   /**
    * Initialize credentials: register if first boot, otherwise refresh from persisted token.
@@ -41,8 +68,6 @@ export class AgentCredentialManager {
       console.error('[agent] No credentials found and no REGISTRATION_TOKEN set. Cannot authenticate.');
       process.exit(EX_CONFIG);
     }
-
-    this.startProactiveRefresh();
   }
 
   getAccessToken(): string {
@@ -54,9 +79,25 @@ export class AgentCredentialManager {
   }
 
   /**
-   * Refresh tokens (called reactively on connect_error or proactively on timer).
+   * Rotate the refresh token and issue a new access token.
+   * Overlapping callers share one request.
    */
-  async refresh(): Promise<void> {
+  refresh(): Promise<void> {
+    if (!this.refreshInFlight) {
+      this.refreshInFlight = this.refreshOnce().finally(() => {
+        this.refreshInFlight = null;
+      });
+    }
+
+    return this.refreshInFlight;
+  }
+
+  stop(): void {
+    this.clearTimer('access');
+    this.clearTimer('refresh');
+  }
+
+  private async refreshOnce(): Promise<void> {
     const persisted = this.loadFromDisk();
 
     if (!persisted) {
@@ -84,18 +125,34 @@ export class AgentCredentialManager {
 
     const data = (await res.json()) as TokenResponse;
 
-    this.accessToken = data.accessToken;
-    this.refreshToken = data.refreshToken;
-    this.persistToDisk();
-
+    this.rememberSession(data);
     console.log('[agent] Tokens refreshed successfully');
   }
 
-  stop(): void {
-    if (this.refreshTimer) {
-      clearInterval(this.refreshTimer);
-      this.refreshTimer = null;
+  private async renewAccess(): Promise<void> {
+    if (this.refreshInFlight) {
+      await this.refreshInFlight;
+      return;
     }
+
+    if (!this.accessToken) {
+      return;
+    }
+
+    const res = await fetch(`${this.apiUrl}/agents/token/access`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${this.accessToken}` },
+    });
+
+    if (!res.ok) {
+      const body = await res.text();
+      throw new Error(`Access token renewal failed: ${res.status} ${body}`);
+    }
+
+    const data = (await res.json()) as AccessTokenResponse;
+
+    this.rememberAccess(data);
+    console.log('[agent] Access token renewed');
   }
 
   private async register(registrationToken: string): Promise<void> {
@@ -112,35 +169,128 @@ export class AgentCredentialManager {
     }
 
     const data = (await res.json()) as TokenResponse;
-    
-    this.accessToken = data.accessToken;
-    this.refreshToken = data.refreshToken;
-    this.persistToDisk();
 
+    this.rememberSession(data);
     console.log('[agent] Registration successful');
   }
 
-  private startProactiveRefresh(): void {
-    // Refresh every 12 minutes (access token expires in 15 min)
-    const REFRESH_INTERVAL_MS = 12 * 60 * 1000;
+  private rememberSession(data: TokenResponse): void {
+    const now = Date.now();
+    const accessTtlMs = positiveMs(data.expiresIn * 1000, DEFAULT_ACCESS_TTL_MS);
+    const refreshTtlMs = this.resolveRefreshTtlMs(data.refreshExpiresIn);
 
-    this.refreshTimer = setInterval(async () => {
-      try {
-        await this.refresh();
-      } catch (err) {
-        console.error('[agent] Proactive token refresh failed:', err);
+    this.accessToken = data.accessToken;
+    this.refreshToken = data.refreshToken;
+    this.accessExpiresAt = now + accessTtlMs;
+    this.refreshExpiresAt = now + refreshTtlMs;
+    this.persistToDisk();
+    this.scheduleAccessRenewal(now + accessTtlMs * REFRESH_AT_FRACTION);
+    this.scheduleRefreshRotation(now + refreshTtlMs * REFRESH_AT_FRACTION);
+  }
+
+  private rememberAccess(data: AccessTokenResponse): void {
+    const now = Date.now();
+    const accessTtlMs = positiveMs(data.expiresIn * 1000, DEFAULT_ACCESS_TTL_MS);
+
+    this.accessToken = data.accessToken;
+    this.accessExpiresAt = now + accessTtlMs;
+    this.scheduleAccessRenewal(now + accessTtlMs * REFRESH_AT_FRACTION);
+  }
+
+  private resolveRefreshTtlMs(refreshExpiresIn?: number): number {
+    if (typeof refreshExpiresIn === 'number' && refreshExpiresIn > 0) {
+      return refreshExpiresIn * 1000;
+    }
+
+    const configured = Number.parseInt(process.env.REFRESH_TOKEN_TTL_MS || '', 10);
+
+    if (Number.isFinite(configured) && configured > 0) {
+      return configured;
+    }
+
+    return DEFAULT_REFRESH_TOKEN_TTL_MS;
+  }
+
+  private scheduleAccessRenewal(dueAtMs: number): void {
+    this.arm('access', dueAtMs, () => this.runAccessRenewal());
+  }
+
+  private scheduleRefreshRotation(dueAtMs: number): void {
+    this.arm('refresh', dueAtMs, () => this.runRefreshRotation());
+  }
+
+  private async runAccessRenewal(): Promise<void> {
+    try {
+      await this.renewAccess();
+    } catch (err) {
+      console.error('[agent] Access token renewal failed:', err);
+      const remaining = this.accessExpiresAt - Date.now();
+
+      if (remaining > 5_000) {
+        this.scheduleAccessRenewal(Date.now() + remaining / 2);
       }
-    }, REFRESH_INTERVAL_MS);
+    }
+  }
+
+  private async runRefreshRotation(): Promise<void> {
+    try {
+      await this.refresh();
+    } catch (err) {
+      console.error('[agent] Proactive token refresh failed:', err);
+      const remaining = this.refreshExpiresAt - Date.now();
+
+      if (remaining > 60_000) {
+        this.scheduleRefreshRotation(Date.now() + remaining / 2);
+      }
+    }
+  }
+
+  private arm(which: TimerKind, dueAtMs: number, run: () => Promise<void>): void {
+    this.clearTimer(which);
+
+    const wait = Math.min(Math.max(dueAtMs - Date.now(), 0), MAX_SETTIMEOUT_MS);
+    const timer = setTimeout(() => {
+      this.setTimer(which, null);
+
+      if (Date.now() + 1000 < dueAtMs) {
+        this.arm(which, dueAtMs, run);
+        return;
+      }
+
+      void run();
+    }, wait);
+
+    timer.unref?.();
+    this.setTimer(which, timer);
+  }
+
+  private setTimer(which: TimerKind, timer: ReturnType<typeof setTimeout> | null): void {
+    if (which === 'access') {
+      this.accessRenewTimer = timer;
+      return;
+    }
+
+    this.refreshRotateTimer = timer;
+  }
+
+  private clearTimer(which: TimerKind): void {
+    const timer = which === 'access' ? this.accessRenewTimer : this.refreshRotateTimer;
+
+    if (timer) {
+      clearTimeout(timer);
+    }
+
+    this.setTimer(which, null);
   }
 
   private persistToDisk(): void {
     try {
-      if (!existsSync(CREDENTIALS_DIR)) {
-        mkdirSync(CREDENTIALS_DIR, { recursive: true, mode: 0o700 });
+      if (!existsSync(this.credentialsDir)) {
+        mkdirSync(this.credentialsDir, { recursive: true, mode: 0o700 });
       }
 
       const data: Credentials = { refreshToken: this.refreshToken, agentId: this.agentId };
-      writeFileSync(CREDENTIALS_FILE, JSON.stringify(data), { mode: 0o600 });
+      writeFileSync(this.credentialsFile, JSON.stringify(data), { mode: 0o600 });
     } catch (err) {
       console.error('[agent] Failed to persist credentials:', err);
     }
@@ -148,9 +298,9 @@ export class AgentCredentialManager {
 
   private loadFromDisk(): Credentials | null {
     try {
-      if (!existsSync(CREDENTIALS_FILE)) return null;
-      
-      const raw = readFileSync(CREDENTIALS_FILE, 'utf-8');
+      if (!existsSync(this.credentialsFile)) return null;
+
+      const raw = readFileSync(this.credentialsFile, 'utf-8');
       const data = JSON.parse(raw) as Credentials;
 
       if (data.agentId !== this.agentId) {
@@ -166,11 +316,15 @@ export class AgentCredentialManager {
 
   private clearDisk(): void {
     try {
-      if (existsSync(CREDENTIALS_FILE)) {
-        unlinkSync(CREDENTIALS_FILE);
+      if (existsSync(this.credentialsFile)) {
+        unlinkSync(this.credentialsFile);
       }
     } catch {
       // ignore
     }
   }
+}
+
+function positiveMs(value: number, fallback: number): number {
+  return Number.isFinite(value) && value > 0 ? value : fallback;
 }

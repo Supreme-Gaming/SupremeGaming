@@ -6,15 +6,33 @@ import {
   JobManager,
   attachCommandHandlers,
   attachConfigurationHandler,
+  attachSocketAuthRecovery,
   buildRegistrationPayload,
   createHostAgentJobsQueue,
   createHostAgentJobsWorker,
   gameDataIntervalMs,
+  hostSocketAuth,
   startHeartbeatScheduler,
   stopHeartbeatScheduler,
 } from '@supremegaming/agent/host';
 
+import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from './config';
+
 (async () => {
+  let config: ReturnType<typeof applyAgentConfig>;
+
+  try {
+    config = applyAgentConfig();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`[agent] ${message}`);
+    process.exit(1);
+  }
+
+  if (config.configPath) {
+    console.log(`[agent] Loaded config from ${config.configPath}`);
+  }
+
   const agentId = process.env.AGENT_ID || process.env.AGENT_KEY;
   const apiUrl = process.env.API_URL;
   const redisHost = process.env.REDIS_HOST || 'localhost';
@@ -34,8 +52,9 @@ import {
   let heartbeat: { queue: Queue; worker: Worker } | null = null;
   let jobsWorker: Worker | null = null;
 
-  const credManager = new AgentCredentialManager(apiUrl, agentId);
+  const credManager = new AgentCredentialManager(apiUrl, agentId, config.dataDir);
   await credManager.init();
+  scrubRegistrationToken(config.configPath);
 
   const jobsQueue = createHostAgentJobsQueue(redisConnection);
   const jobManager = new JobManager({
@@ -45,23 +64,25 @@ import {
     intervalMs: gameDataIntervalMs(),
   });
 
-  const socketOpts: Record<string, unknown> = {
+  const socketTarget = socketConnectionTarget(apiUrl);
+
+  console.log(`[agent] Connecting to ${socketTarget.url} (path ${socketTarget.path})`);
+
+  const socketAuth = hostSocketAuth(agentId, () => credManager.getAccessToken(), () => credManager.refresh());
+
+  const socket: Socket = io(socketTarget.url, {
     reconnection: true,
     reconnectionAttempts: Infinity,
     reconnectionDelay: 1000,
     reconnectionDelayMax: 30000,
-    auth: {
-      token: credManager.getAccessToken(),
-      agentId,
-    },
-  };
-
-  const socketOrigin = new URL(apiUrl).origin;
-  const socket: Socket = io(`${socketOrigin}/hosts`, socketOpts);
+    path: socketTarget.path,
+    auth: socketAuth,
+  });
   attachCommandHandlers(socket, jobManager);
   attachConfigurationHandler(socket, jobManager);
 
   socket.on('connect', async () => {
+    socketAuth.onConnect();
     console.log(`[agent] Connected to server (socket id: ${socket.id})`);
 
     try {
@@ -86,7 +107,7 @@ import {
     }
 
     jobsWorker = createHostAgentJobsWorker(redisConnection, (job) => jobManager.processJob(job));
-    
+
     jobsWorker.on('failed', (job, err) => {
       console.error(`[agent] Job ${job?.id} failed:`, err.message);
     });
@@ -113,17 +134,9 @@ import {
     }
   });
 
-  socket.on('connect_error', async (err) => {
-    console.error('[agent] Connection error:', err.message);
-
-    if (err.message === 'invalid_token') {
-      try {
-        console.log('[agent] Refreshing access token...');
-        await credManager.refresh();
-        socket.auth = { token: credManager.getAccessToken(), agentId };
-      } catch (refreshErr) {
-        console.error('[agent] Token refresh failed:', refreshErr);
-      }
-    }
+  socket.on('connect_error', (err) => {
+    console.error(`[agent] Connection error (${socketTarget.url}, path ${socketTarget.path}):`, err.message);
   });
+
+  attachSocketAuthRecovery(socket, () => credManager.refresh());
 })();

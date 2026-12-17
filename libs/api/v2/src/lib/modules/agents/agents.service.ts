@@ -21,6 +21,13 @@ interface RegistrationTokenPayload {
   jti: string;
 }
 
+interface IssuedSession {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  refreshExpiresIn: number;
+}
+
 @Injectable()
 export class AgentsService {
   private readonly logger = new Logger(AgentsService.name);
@@ -56,10 +63,7 @@ export class AgentsService {
     return { registrationToken, installScript };
   }
 
-  async register(
-    registrationToken: string,
-    agentId: string
-  ): Promise<{ accessToken: string; refreshToken: string; expiresIn: number }> {
+  async register(registrationToken: string, agentId: string): Promise<IssuedSession> {
     let payload: RegistrationTokenPayload;
     try {
       payload = verify(registrationToken, machineAuthConfig.machineJwtSecret) as RegistrationTokenPayload;
@@ -83,17 +87,20 @@ export class AgentsService {
     record.used = true;
     await record.save();
 
-    const { accessToken, expiresIn } = this.issueAccessToken(agentId);
     const refreshToken = await this.issueRefreshToken(agentId, payload.createdBy);
 
     this.logger.log(`Agent ${agentId} registered successfully`);
-    return { accessToken, refreshToken, expiresIn };
+    return this.issuedSession(agentId, refreshToken);
+  }
+
+  renewAccessToken(agentId: string): { accessToken: string; expiresIn: number } {
+    return this.issueAccessToken(agentId);
   }
 
   async refreshTokens(
     refreshToken: string,
     agentId: string
-  ): Promise<{ accessToken: string; refreshToken: string; expiresIn: number } | { error: string; action: string }> {
+  ): Promise<IssuedSession | { error: string; action: string }> {
     const hash = this.hashToken(refreshToken);
     const record = await this.refreshTokenModel.findOne({ tokenHash: hash }).exec();
 
@@ -112,11 +119,10 @@ export class AgentsService {
     record.revoked = true;
     await record.save();
 
-    const { accessToken, expiresIn } = this.issueAccessToken(agentId);
     const newRefreshToken = await this.issueRefreshToken(agentId, record.createdBy);
 
     this.logger.log(`Tokens refreshed for agent ${agentId}`);
-    return { accessToken, refreshToken: newRefreshToken, expiresIn };
+    return this.issuedSession(agentId, newRefreshToken);
   }
 
   verifyAccessToken(token: string): AccessTokenPayload {
@@ -129,6 +135,17 @@ export class AgentsService {
     } catch {
       throw new UnauthorizedException('Invalid access token');
     }
+  }
+
+  private issuedSession(agentId: string, refreshToken: string): IssuedSession {
+    const { accessToken, expiresIn } = this.issueAccessToken(agentId);
+
+    return {
+      accessToken,
+      refreshToken,
+      expiresIn,
+      refreshExpiresIn: Math.floor(machineAuthConfig.refreshTokenTtlMs / 1000),
+    };
   }
 
   private issueAccessToken(agentId: string): { accessToken: string; expiresIn: number } {
