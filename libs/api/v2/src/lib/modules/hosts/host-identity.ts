@@ -18,13 +18,9 @@ export function connectedAgentId(host: HostAgentIdentity | null | undefined): st
     return host.key;
   }
 
-  return host.agentId || undefined;
+  return host.agentId ?? undefined;
 }
 
 export function hostAcceptsAgent(host: HostAgentIdentity | null | undefined, agentId: string): boolean {
-  if (!agentId) {
-    return false;
-  }
-
   return connectedAgentId(host) === agentId;
 }

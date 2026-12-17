@@ -9,7 +9,7 @@ export function configurationBelongsToAgent(
   agentId: string,
   registeredHostId?: string
 ): boolean {
-  if (configuration.agentId && configuration.agentId !== agentId) {
+  if (configuration.agentId !== agentId) {
     return false;
   }
 
@@ -24,12 +24,14 @@ export function attachConfigurationHandler(socket: Socket, jobManager: JobManage
   let registeredHostId: string | undefined;
   let appliedHostId: string | undefined;
 
-  socket.on('registered', (data: { hostId?: unknown }) => {
-    if (data?.hostId == null || data.hostId === '') {
+  socket.on('registered', (data: { hostId?: string }) => {
+    const hostId = data?.hostId;
+
+    if (!hostId) {
+      console.error('[agent] Registration acknowledged without a hostId');
       return;
     }
 
-    const hostId = String(data.hostId);
     registeredHostId = hostId;
 
     if (!appliedHostId || appliedHostId === hostId) {
@@ -37,6 +39,7 @@ export function attachConfigurationHandler(socket: Socket, jobManager: JobManage
     }
 
     appliedHostId = hostId;
+
     void jobManager.applyConfiguration({ hostId, agentId, servers: [] }).catch((err) => {
       console.error('[agent] Failed to clear configuration for another host:', err);
     });
@@ -45,7 +48,7 @@ export function attachConfigurationHandler(socket: Socket, jobManager: JobManage
   socket.on(AGENT_SOCKET_EVENTS.CONFIGURATION, (configuration: AgentHostConfiguration) => {
     if (!configurationBelongsToAgent(configuration, agentId, registeredHostId)) {
       console.error(
-        `[agent] Ignoring configuration for agent ${configuration.agentId ?? 'unknown'} host ${configuration.hostId}; this agent is ${agentId}`
+        `[agent] Ignoring configuration for agent ${configuration.agentId} host ${configuration.hostId}; this agent is ${agentId}`
       );
       return;
     }

@@ -3,10 +3,10 @@ import { Socket } from 'socket.io-client';
 
 import { buildRegistrationPayload } from '../agent';
 import {
+  HOST_AGENT_HEARTBEAT_QUEUE,
   agentQueueName,
   hostAgentQueueOptions,
   hostAgentWorkerOptions,
-  HOST_AGENT_HEARTBEAT_QUEUE,
   pruneFinishedJobs,
 } from '../jobs/queue';
 

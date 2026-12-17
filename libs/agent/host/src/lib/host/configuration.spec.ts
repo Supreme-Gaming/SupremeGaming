@@ -16,6 +16,7 @@ describe('attachConfigurationHandler', () => {
     };
     const configuration: AgentHostConfiguration = {
       hostId: 'host-1',
+      agentId: 'agent-1',
       servers: [
         {
           _id: 'gs-1',
@@ -65,6 +66,27 @@ describe('attachConfigurationHandler', () => {
     });
     await Promise.resolve();
 
+    expect(jobManager.applyConfiguration).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('logs when registration has no hostId', () => {
+    const listeners = new Map<string, (payload: unknown) => void>();
+    const socket = {
+      on: jest.fn((event: string, handler: (payload: unknown) => void) => {
+        listeners.set(event, handler);
+      }),
+    };
+    const jobManager = {
+      applyConfiguration: jest.fn().mockResolvedValue(undefined),
+    };
+
+    attachConfigurationHandler(socket as never, jobManager as unknown as JobManager, 'agent-1');
+
+    const error = jest.spyOn(console, 'error').mockImplementation();
+    listeners.get('registered')?.({});
+
+    expect(error).toHaveBeenCalledWith('[agent] Registration acknowledged without a hostId');
     expect(jobManager.applyConfiguration).not.toHaveBeenCalled();
     error.mockRestore();
   });

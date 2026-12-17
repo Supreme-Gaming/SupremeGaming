@@ -16,10 +16,6 @@ export class HostsService {
   }
 
   public async getHostByAgentId(agentId: string) {
-    if (!agentId) {
-      return null;
-    }
-
     const byKey = await this.model.findOne({ key: agentId }).exec();
 
     if (byKey) {

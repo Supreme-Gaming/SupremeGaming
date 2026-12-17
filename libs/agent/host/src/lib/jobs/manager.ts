@@ -1,6 +1,7 @@
-import { Job, Queue, UnrecoverableError } from 'bullmq';
 import { randomUUID } from 'crypto';
 import { Worker } from 'worker_threads';
+
+import { Job, Queue, UnrecoverableError } from 'bullmq';
 
 import {
   AGENT_GAME_TYPES,

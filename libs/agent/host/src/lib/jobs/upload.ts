@@ -9,10 +9,6 @@ import {
 
 type GameDataRecord = GameDataPlayer | GameDataTribe;
 
-function byteLength(value: string): number {
-  return Buffer.byteLength(value, 'utf8');
-}
-
 function emptyBatch(snapshot: GameDataSnapshot): GameDataSnapshot {
   return {
     game: snapshot.game,
@@ -24,7 +20,7 @@ function emptyBatch(snapshot: GameDataSnapshot): GameDataSnapshot {
 
 /** UTF-8 size of one JSON array element, including the separating comma when it is not first. */
 function recordBytes(record: GameDataRecord, first: boolean): number {
-  const encoded = byteLength(JSON.stringify(record));
+  const encoded = Buffer.byteLength(JSON.stringify(record), 'utf8');
 
   return first ? encoded : encoded + 1;
 }
@@ -42,12 +38,7 @@ export function planGameDataUploads(
   snapshot: GameDataSnapshot,
   limitBytes = GAME_DATA_UPLOAD_LIMIT_BYTES
 ): GameDataSnapshot[] {
-  const envelopeBytes = byteLength(JSON.stringify(emptyBatch(snapshot)));
-
-  if (envelopeBytes >= limitBytes) {
-    throw oversized('upload envelope', envelopeBytes, limitBytes);
-  }
-
+  const envelopeBytes = Buffer.byteLength(JSON.stringify(emptyBatch(snapshot)), 'utf8');
   const batches: GameDataSnapshot[] = [];
   let players: GameDataPlayer[] = [];
   let tribes: GameDataTribe[] = [];
@@ -65,7 +56,12 @@ export function planGameDataUploads(
     used = envelopeBytes;
   };
 
-  const add = <T extends GameDataRecord>(record: T, isFirst: () => boolean, push: (record: T) => void, label: string) => {
+  const add = <T extends GameDataRecord>(
+    record: T,
+    isFirst: () => boolean,
+    push: (record: T) => void,
+    label: string
+  ) => {
     const extra = recordBytes(record, isFirst());
 
     if (used + extra < limitBytes) {
