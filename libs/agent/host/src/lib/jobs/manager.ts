@@ -1,4 +1,4 @@
-import { Job, Queue } from 'bullmq';
+import { Job, Queue, UnrecoverableError } from 'bullmq';
 import { randomUUID } from 'crypto';
 import { Worker } from 'worker_threads';
 
@@ -164,7 +164,16 @@ export class JobManager {
   }
 
   public async processJob(job: Job<CollectGameDataJobData>): Promise<CollectGameDataJobResult> {
-    const { serverId, serverDirectory, requestId, game } = job.data;
+    const { serverId, requestId } = job.data;
+    const server = this.configuration?.servers.find((candidate) => String(candidate._id) === serverId);
+
+    if (!server?.server_directory) {
+      throw new UnrecoverableError(`Game server '${serverId}' is not in this agent's configuration`);
+    }
+
+    const serverDirectory = server.server_directory;
+    const game = server.game;
+
     this.report(requestId, { status: 'running', message: 'Collecting game data' });
 
     const { worker, result } = runArkParse(serverDirectory, game);

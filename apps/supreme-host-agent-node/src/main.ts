@@ -56,7 +56,7 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
   await credManager.init();
   scrubRegistrationToken(config.configPath);
 
-  const jobsQueue = createHostAgentJobsQueue(redisConnection);
+  const jobsQueue = createHostAgentJobsQueue(redisConnection, agentId);
   const jobManager = new JobManager({
     queue: jobsQueue,
     apiUrl,
@@ -79,7 +79,7 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
     auth: socketAuth,
   });
   attachCommandHandlers(socket, jobManager);
-  attachConfigurationHandler(socket, jobManager);
+  attachConfigurationHandler(socket, jobManager, agentId);
 
   socket.on('connect', async () => {
     socketAuth.onConnect();
@@ -106,7 +106,7 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
       await jobsWorker.close();
     }
 
-    jobsWorker = createHostAgentJobsWorker(redisConnection, (job) => jobManager.processJob(job));
+    jobsWorker = createHostAgentJobsWorker(redisConnection, agentId, (job) => jobManager.processJob(job));
 
     jobsWorker.on('failed', (job, err) => {
       console.error(`[agent] Job ${job?.id} failed:`, err.message);

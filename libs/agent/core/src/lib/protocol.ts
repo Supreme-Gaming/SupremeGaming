@@ -89,6 +89,8 @@ export interface AgentGameServerConfig {
 
 export interface AgentHostConfiguration {
   hostId: string;
+  /** Authenticated agent that owns this host. Agents drop a payload for someone else. */
+  agentId?: string;
   servers: AgentGameServerConfig[];
 }
 

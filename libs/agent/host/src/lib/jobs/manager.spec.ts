@@ -1,10 +1,17 @@
+import { UnrecoverableError } from 'bullmq';
+
 import { AGENT_GAME_TYPES, AGENT_JOB_TYPES, type AgentHostConfiguration } from '@supremegaming/agent/core';
 
+import { runArkParse } from './collect-game-data/ark';
 import { isCollectGameDataEligible, JobManager } from './manager';
 import { COLLECT_GAME_DATA_JOB, collectGameDataSchedulerId } from './queue';
 
 jest.mock('./collect-game-data/ark', () => ({
   runArkParse: jest.fn(),
+}));
+
+jest.mock('./upload', () => ({
+  uploadGameDataSnapshot: jest.fn().mockResolvedValue(undefined),
 }));
 
 describe('isCollectGameDataEligible', () => {
@@ -135,5 +142,87 @@ describe('JobManager.applyConfiguration', () => {
     expect(queue.removeJobScheduler).toHaveBeenCalledWith(collectGameDataSchedulerId('gs-eligible'));
     expect(queue.removeJobScheduler).toHaveBeenCalledWith(collectGameDataSchedulerId('gs-removed'));
     expect(queue.removeJobScheduler).toHaveBeenCalledWith(collectGameDataSchedulerId('gs-off'));
+  });
+});
+
+describe('JobManager.processJob', () => {
+  const queue = {
+    getJobSchedulers: jest.fn().mockResolvedValue([]),
+    removeJobScheduler: jest.fn(),
+    upsertJobScheduler: jest.fn(),
+  };
+
+  const eligible: AgentHostConfiguration['servers'][number] = {
+    _id: 'gs-eligible',
+    host: 'host-1',
+    port: 7777,
+    rconport: 27020,
+    game: AGENT_GAME_TYPES.ARK_ASCENDED,
+    shouldProcess: true,
+    server_directory: '/opt/asa',
+  };
+
+  let manager: JobManager;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    queue.getJobSchedulers.mockResolvedValue([]);
+    manager = new JobManager({
+      queue: queue as never,
+      apiUrl: 'http://localhost:3333/api',
+      getAccessToken: () => 'token',
+      intervalMs: 60_000,
+    });
+    jest.spyOn(console, 'log').mockImplementation();
+  });
+
+  afterEach(() => {
+    (console.log as jest.Mock).mockRestore?.();
+  });
+
+  it('parses the directory from this agent configuration', async () => {
+    (runArkParse as jest.Mock).mockReturnValue({
+      worker: {},
+      result: Promise.resolve({
+        game: AGENT_GAME_TYPES.ARK_ASCENDED,
+        collectedAt: '2026-01-01T00:00:00.000Z',
+        players: [],
+        tribes: [],
+      }),
+    });
+
+    await manager.applyConfiguration({ hostId: 'host-1', servers: [eligible] });
+
+    await manager.processJob({
+      id: 'job-1',
+      data: {
+        job: AGENT_JOB_TYPES.COLLECT_GAME_DATA,
+        serverId: 'gs-eligible',
+        game: AGENT_GAME_TYPES.ARK_EVOLVED,
+        serverDirectory: 'D:\\the-other-machine\\SavedArks',
+        trigger: 'schedule',
+      },
+    } as never);
+
+    expect(runArkParse).toHaveBeenCalledWith('/opt/asa', AGENT_GAME_TYPES.ARK_ASCENDED);
+  });
+
+  it('does not run a server from another agent configuration', async () => {
+    await manager.applyConfiguration({ hostId: 'host-1', servers: [eligible] });
+
+    await expect(
+      manager.processJob({
+        id: 'job-2',
+        data: {
+          job: AGENT_JOB_TYPES.COLLECT_GAME_DATA,
+          serverId: 'gs-other-machine',
+          game: AGENT_GAME_TYPES.ARK_ASCENDED,
+          serverDirectory: 'D:\\other\\SavedArks',
+          trigger: 'schedule',
+        },
+      } as never)
+    ).rejects.toBeInstanceOf(UnrecoverableError);
+
+    expect(runArkParse).not.toHaveBeenCalled();
   });
 });

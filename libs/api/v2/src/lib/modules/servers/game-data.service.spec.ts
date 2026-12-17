@@ -96,6 +96,20 @@ describe('GameDataService', () => {
     expect(hsModel.findById).not.toHaveBeenCalled();
   });
 
+  it('accepts the agent stored as the host key when agentId names someone else', async () => {
+    gsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue({ _id: serverId, host: hostId }) });
+    hsModel.findById.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({ _id: hostId, agentId: 'other-agent', key: 'agent-1' }),
+    });
+    playerModel.bulkWrite.mockResolvedValue({});
+    tribeModel.bulkWrite.mockResolvedValue({});
+
+    await expect(service.ingestGameData(serverId, 'agent-1', snapshot)).resolves.toMatchObject({
+      serverId,
+      players: 1,
+    });
+  });
+
   it('upserts the players and tribes in the batch', async () => {
     gsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue({ _id: serverId, host: hostId }) });
     hsModel.findById.mockReturnValue({

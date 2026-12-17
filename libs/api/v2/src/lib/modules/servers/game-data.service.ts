@@ -2,6 +2,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
+import { hostAcceptsAgent } from '../hosts/host-identity';
 import { HostServer, HostServerDocument } from '../hosts/schemas/host-server.schema';
 import { IngestGameDataDto } from './dto/ingest-game-data.dto';
 import { GameServer, GameServerDocument } from './schemas/game-server.schema';
@@ -25,9 +26,8 @@ export class GameDataService {
     }
 
     const host = await this.hsModel.findById(server.host).exec();
-    const owner = host?.agentId || host?.key;
 
-    if (!host || owner !== agentId) {
+    if (!hostAcceptsAgent(host, agentId)) {
       throw new ForbiddenException('Agent does not own this game server');
     }
 

@@ -2,8 +2,8 @@ import { Queue, Worker, ConnectionOptions } from 'bullmq';
 import { Socket } from 'socket.io-client';
 
 import { buildRegistrationPayload } from '../agent';
+import { agentQueueName, HOST_AGENT_HEARTBEAT_QUEUE } from '../jobs/queue';
 
-const QUEUE_NAME = 'host-agent-heartbeat';
 const SCHEDULER_ID = 'heartbeat';
 const HEARTBEAT_INTERVAL_MS = 5000;
 
@@ -12,10 +12,11 @@ export async function startHeartbeatScheduler(
   key: string,
   connection: ConnectionOptions
 ): Promise<{ queue: Queue; worker: Worker }> {
-  const queue = new Queue(QUEUE_NAME, { connection });
+  const queueName = agentQueueName(HOST_AGENT_HEARTBEAT_QUEUE, key);
+  const queue = new Queue(queueName, { connection });
 
   const worker = new Worker(
-    QUEUE_NAME,
+    queueName,
     async () => {
       const payload = await buildRegistrationPayload(key);
       socket.emit('heartbeat', payload);
