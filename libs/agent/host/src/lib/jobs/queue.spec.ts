@@ -1,4 +1,12 @@
-import { agentQueueName, HOST_AGENT_HEARTBEAT_QUEUE, HOST_AGENT_JOBS_QUEUE } from './queue';
+import {
+  agentQueueName,
+  FAILED_JOB_MAX_AGE_SECONDS,
+  FAILED_JOB_MAX_COUNT,
+  finishedJobRetention,
+  HOST_AGENT_HEARTBEAT_QUEUE,
+  HOST_AGENT_JOBS_QUEUE,
+  pruneFinishedJobs,
+} from './queue';
 
 describe('agentQueueName', () => {
   it('gives each agent its own jobs and heartbeat queues', () => {
@@ -12,5 +20,31 @@ describe('agentQueueName', () => {
 
   it('strips colons so the name stays a single BullMQ queue', () => {
     expect(agentQueueName(HOST_AGENT_JOBS_QUEUE, 'agent:1')).toBe('host-agent-jobs__agent_1');
+  });
+});
+
+describe('finishedJobRetention', () => {
+  it('drops successful jobs and keeps a bounded failure history', () => {
+    expect(finishedJobRetention.removeOnComplete).toEqual({ count: 0 });
+    expect(finishedJobRetention.removeOnFail).toEqual({
+      age: FAILED_JOB_MAX_AGE_SECONDS,
+      count: FAILED_JOB_MAX_COUNT,
+    });
+  });
+});
+
+describe('pruneFinishedJobs', () => {
+  it('removes every completed job and failures older than a day', async () => {
+    const clean = jest.fn().mockResolvedValueOnce(['a']).mockResolvedValueOnce(['b', 'c']);
+    const log = jest.spyOn(console, 'log').mockImplementation();
+
+    await pruneFinishedJobs({ name: 'host-agent-jobs__agent-a', clean });
+
+    expect(clean).toHaveBeenNthCalledWith(1, 0, 0, 'completed');
+    expect(clean).toHaveBeenNthCalledWith(2, FAILED_JOB_MAX_AGE_SECONDS * 1000, 0, 'failed');
+    expect(log).toHaveBeenCalledWith(
+      '[agent] Pruned 1 completed and 2 failed job(s) from host-agent-jobs__agent-a (3 total)'
+    );
+    log.mockRestore();
   });
 });

@@ -1,4 +1,4 @@
-import { ConnectionOptions, Processor, Queue, Worker } from 'bullmq';
+import { ConnectionOptions, Processor, Queue, QueueOptions, Worker, WorkerOptions } from 'bullmq';
 
 import { AGENT_JOB_TYPES } from '@supremegaming/agent/core';
 
@@ -6,6 +6,19 @@ export const HOST_AGENT_JOBS_QUEUE = 'host-agent-jobs';
 export const HOST_AGENT_HEARTBEAT_QUEUE = 'host-agent-heartbeat';
 export const COLLECT_GAME_DATA_JOB = AGENT_JOB_TYPES.COLLECT_GAME_DATA;
 export const DEFAULT_GAME_DATA_INTERVAL_MS = 300_000;
+
+/** BullMQ `KeepJobs.age` is seconds. `Queue.clean` grace is milliseconds. */
+export const FAILED_JOB_MAX_AGE_SECONDS = 24 * 60 * 60;
+export const FAILED_JOB_MAX_COUNT = 100;
+
+/**
+ * Successful jobs are removed immediately.
+ * Failures stay for a day, and never more than {@link FAILED_JOB_MAX_COUNT}.
+ */
+export const finishedJobRetention = {
+  removeOnComplete: { count: 0 },
+  removeOnFail: { age: FAILED_JOB_MAX_AGE_SECONDS, count: FAILED_JOB_MAX_COUNT },
+} as const;
 
 /** BullMQ queue names are global in Redis. A colon is reserved as a key separator. */
 export function agentQueueName(base: string, agentId: string): string {
@@ -30,11 +43,29 @@ export function gameDataIntervalMs(env: NodeJS.ProcessEnv = process.env): number
   return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_GAME_DATA_INTERVAL_MS;
 }
 
+export function hostAgentQueueOptions(connection: ConnectionOptions): QueueOptions {
+  return {
+    connection,
+    defaultJobOptions: finishedJobRetention,
+  };
+}
+
+export function hostAgentWorkerOptions(connection: ConnectionOptions): WorkerOptions {
+  return {
+    connection,
+    removeOnComplete: finishedJobRetention.removeOnComplete,
+    removeOnFail: finishedJobRetention.removeOnFail,
+  };
+}
+
 export function createHostAgentJobsQueue(
   connection: ConnectionOptions,
   agentId: string
 ): Queue<CollectGameDataJobData> {
-  return new Queue<CollectGameDataJobData>(agentQueueName(HOST_AGENT_JOBS_QUEUE, agentId), { connection });
+  return new Queue<CollectGameDataJobData>(
+    agentQueueName(HOST_AGENT_JOBS_QUEUE, agentId),
+    hostAgentQueueOptions(connection)
+  );
 }
 
 export function createHostAgentJobsWorker(
@@ -42,5 +73,27 @@ export function createHostAgentJobsWorker(
   agentId: string,
   processor: Processor<CollectGameDataJobData>
 ): Worker<CollectGameDataJobData> {
-  return new Worker<CollectGameDataJobData>(agentQueueName(HOST_AGENT_JOBS_QUEUE, agentId), processor, { connection });
+  return new Worker<CollectGameDataJobData>(
+    agentQueueName(HOST_AGENT_JOBS_QUEUE, agentId),
+    processor,
+    hostAgentWorkerOptions(connection)
+  );
+}
+
+/**
+ * Drop finished jobs already stored before retention was set.
+ * New jobs are removed by {@link finishedJobRetention} as they finish.
+ *
+ * BullMQ treats a falsy `clean` limit as no cap, so `0` clears the whole set.
+ */
+export async function pruneFinishedJobs(queue: Pick<Queue, 'clean' | 'name'>): Promise<void> {
+  const completed = await queue.clean(0, 0, 'completed');
+  const failed = await queue.clean(FAILED_JOB_MAX_AGE_SECONDS * 1000, 0, 'failed');
+  const removed = completed.length + failed.length;
+
+  if (removed > 0) {
+    console.log(
+      `[agent] Pruned ${completed.length} completed and ${failed.length} failed job(s) from ${queue.name} (${removed} total)`
+    );
+  }
 }

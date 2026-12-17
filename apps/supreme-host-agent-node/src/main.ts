@@ -12,6 +12,7 @@ import {
   createHostAgentJobsWorker,
   gameDataIntervalMs,
   hostSocketAuth,
+  pruneFinishedJobs,
   startHeartbeatScheduler,
   stopHeartbeatScheduler,
 } from '@supremegaming/agent/host';
@@ -57,6 +58,7 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
   scrubRegistrationToken(config.configPath);
 
   const jobsQueue = createHostAgentJobsQueue(redisConnection, agentId);
+  await pruneFinishedJobs(jobsQueue);
   const jobManager = new JobManager({
     queue: jobsQueue,
     apiUrl,
