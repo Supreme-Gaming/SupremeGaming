@@ -62,7 +62,7 @@ Job control commands (`run-job`, `cancel-job`) use this same channel. Game-data 
 
 Body: `{ game, collectedAt, players[], tribes[] }` (flattened — no nested `Tribe.Players` / `Player.Tribe` cycles). Unique keys are `(server, playerId)` and `(server, tribeId)`. The agent splits a snapshot into batches that stay under the 25mb JSON limit and share `collectedAt`. Each batch upserts only the records it contains. The limit is set in `data-api-nest` `useBodyParser` so tribe-log snapshots are not rejected at Express's default 100kb.
 
-Host configuration stays live: create / update / delete of a game server re-emits the `configuration` event to the host’s connected agent (`agent:{agentId}`) so `shouldProcess` and `server_directory` take effect without a reconnect.
+Host configuration stays live: create / update / delete of a game server re-emits the `configuration` event to the host’s connected agent (`agent:{agentId}`) so `shouldProcess` and `serverDirectory` take effect without a reconnect.
 
 `game` in the body is a [supported game](#supported-games) string.
 
@@ -89,7 +89,7 @@ Query fields use the same names as the stored player and tribe documents. A dott
 | `eosId`          | players    | `eosId`                                                       |
 | `playerId`       | players    | `playerId`, exact integer                                     |
 | `tribe.name`     | players    | Inner join `tribes` on `server` + `tribeId`, then `name`      |
-| `server.mapName` | both       | Inner join `game_servers` on `server`, then `map_name`        |
+| `server.mapName` | both       | Inner join `game_servers` on `server`, then `mapName`         |
 | `name`           | tribes     | `name`                                                        |
 | `tribeId`        | tribes     | `tribeId`, exact integer                                      |
 

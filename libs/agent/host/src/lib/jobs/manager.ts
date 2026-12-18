@@ -56,20 +56,20 @@ function collectGameDataEligibility(server: AgentGameServerConfig): CollectGameD
     };
   }
 
-  if (typeof server.server_directory !== 'string' || server.server_directory.length === 0) {
+  if (typeof server.serverDirectory !== 'string' || server.serverDirectory.length === 0) {
     return {
       eligible: false,
       code: 'missing_directory',
-      message: `Game server '${String(server._id)}' has no server_directory`,
+      message: `Game server '${String(server._id)}' has no serverDirectory`,
     };
   }
 
-  return { eligible: true, serverDirectory: server.server_directory };
+  return { eligible: true, serverDirectory: server.serverDirectory };
 }
 
 export function isCollectGameDataEligible(
   server: AgentGameServerConfig
-): server is AgentGameServerConfig & { server_directory: string } {
+): server is AgentGameServerConfig & { serverDirectory: string } {
   return collectGameDataEligibility(server).eligible;
 }
 
@@ -122,7 +122,7 @@ export class JobManager {
             job: AGENT_JOB_TYPES.COLLECT_GAME_DATA,
             serverId,
             game: server.game,
-            serverDirectory: server.server_directory,
+            serverDirectory: server.serverDirectory,
             trigger: 'schedule',
           },
         }

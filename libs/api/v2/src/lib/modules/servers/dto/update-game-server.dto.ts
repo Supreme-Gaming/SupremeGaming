@@ -27,7 +27,7 @@ export class UpdateGameServerDto {
 
   @IsOptional()
   @IsString()
-  public map_name?: string;
+  public mapName?: string;
 
   @IsOptional()
   @IsString()
@@ -40,9 +40,9 @@ export class UpdateGameServerDto {
 
   @IsOptional()
   @IsString()
-  public server_directory?: string;
+  public serverDirectory?: string;
 
   @IsOptional()
   @IsString()
-  public server_alt_dir?: string;
+  public serverAltDir?: string;
 }

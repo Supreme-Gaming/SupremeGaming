@@ -59,7 +59,7 @@ export function buildPlayerSearchPipeline(
   }
 
   if (mapFilter) {
-    stages.push(serverLookup(collections.servers), { $match: { 'serverInfo.map_name': mapFilter } });
+    stages.push(serverLookup(collections.servers), { $match: { 'serverInfo.mapName': mapFilter } });
   }
 
   stages.push({ $sort: { fileUpdated: -1 } }, { $limit: LOOKUP_RESULT_LIMIT });
@@ -102,7 +102,7 @@ function serverLookup(from: string): PipelineStage {
       from,
       localField: 'server',
       foreignField: '_id',
-      pipeline: [{ $project: { _id: 0, map_name: 1, port: 1 } }],
+      pipeline: [{ $project: { _id: 0, mapName: 1, port: 1 } }],
       as: 'serverInfo',
     },
   };

@@ -21,13 +21,13 @@ export class GameServer {
   shouldProcess: boolean;
 
   @Prop()
-  server_directory: string;
+  serverDirectory: string;
 
   @Prop()
-  server_alt_dir: string;
+  serverAltDir: string;
 
   @Prop()
-  map_name: string;
+  mapName: string;
 
   @Prop({ required: true })
   game: string;

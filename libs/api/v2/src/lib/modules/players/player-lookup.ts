@@ -21,14 +21,14 @@ export interface PlayerLookupDocument extends StoredPlayerFields {
 
 export function toPlayerLookup(
   player: PlayerLookupDocument,
-  server: Pick<GameServer, 'map_name' | 'port'> | undefined,
+  server: Pick<GameServer, 'mapName' | 'port'> | undefined,
   tribeName: string | undefined
 ): PlayerLookup {
   return {
     id: String(player._id),
     serverId: String(player.server),
     game: player.game,
-    mapName: server?.map_name,
+    mapName: server?.mapName,
     port: server?.port,
     playerId: player.playerId,
     characterName: player.characterName,

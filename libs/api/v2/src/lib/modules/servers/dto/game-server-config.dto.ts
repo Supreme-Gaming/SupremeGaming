@@ -31,5 +31,5 @@ export class GameServerConfigDto {
   @Expose()
   @IsOptional()
   @IsString()
-  public map_name?: string;
+  public mapName?: string;
 }

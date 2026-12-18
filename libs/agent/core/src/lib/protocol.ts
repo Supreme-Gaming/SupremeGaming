@@ -78,9 +78,9 @@ export interface AgentGameServerConfig {
   rconpass?: string;
   game: string;
   shouldProcess: boolean;
-  server_directory?: string;
-  server_alt_dir?: string;
-  map_name?: string;
+  serverDirectory?: string;
+  serverAltDir?: string;
+  mapName?: string;
 }
 
 export interface AgentHostConfiguration {

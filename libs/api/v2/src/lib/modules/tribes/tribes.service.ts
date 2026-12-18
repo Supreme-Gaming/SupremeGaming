@@ -67,11 +67,11 @@ export class TribesService {
           from: this.servers.collection.collectionName,
           localField: 'server',
           foreignField: '_id',
-          pipeline: [{ $project: { _id: 0, map_name: 1, port: 1 } }],
+          pipeline: [{ $project: { _id: 0, mapName: 1, port: 1 } }],
           as: 'serverInfo',
         },
       },
-      { $match: { 'serverInfo.map_name': containsPattern(mapName) } },
+      { $match: { 'serverInfo.mapName': containsPattern(mapName) } },
       { $limit: LOOKUP_RESULT_LIMIT },
     ];
 
@@ -128,7 +128,7 @@ export class TribesService {
         id: String(tribe._id),
         serverId: String(tribe.server),
         game: tribe.game,
-        mapName: server?.map_name,
+        mapName: server?.mapName,
         port: server?.port,
         tribeId: tribe.tribeId,
         name: tribe.name,

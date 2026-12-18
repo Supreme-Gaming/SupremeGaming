@@ -106,10 +106,10 @@ describe('ServersService', () => {
     });
 
     it('skips the port check when the patch does not change host or ports', async () => {
-      const updated = { _id: serverId, host: hostId, map_name: 'TheIsland' };
+      const updated = { _id: serverId, host: hostId, mapName: 'TheIsland' };
       gsModel.findByIdAndUpdate.mockReturnValue({ exec: jest.fn().mockResolvedValue(updated) });
 
-      await expect(service.updateGameServer(serverId, { map_name: 'TheIsland' })).resolves.toEqual(updated);
+      await expect(service.updateGameServer(serverId, { mapName: 'TheIsland' })).resolves.toEqual(updated);
       expect(hostConfiguration.publishForHost).toHaveBeenCalledWith(hostId);
       expect(gsModel.findById).not.toHaveBeenCalled();
       expect(gsModel.exists).not.toHaveBeenCalled();
@@ -141,7 +141,7 @@ describe('ServersService', () => {
     it('throws NotFoundException when the server does not exist', async () => {
       gsModel.findByIdAndUpdate.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
 
-      await expect(service.updateGameServer(serverId, { map_name: 'TheIsland' })).rejects.toBeInstanceOf(NotFoundException);
+      await expect(service.updateGameServer(serverId, { mapName: 'TheIsland' })).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 
@@ -154,10 +154,10 @@ describe('ServersService', () => {
         rconport: 27020,
         rconpass: 'secret',
         game: 'ark',
-        map_name: 'TheIsland',
+        mapName: 'TheIsland',
         shouldProcess: true,
-        server_directory: '/opt/ark',
-        server_alt_dir: '/opt/ark-alt',
+        serverDirectory: '/opt/ark',
+        serverAltDir: '/opt/ark-alt',
       };
       gsModel.find.mockReturnValue({
         lean: () => ({

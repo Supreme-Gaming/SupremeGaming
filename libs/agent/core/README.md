@@ -38,7 +38,7 @@ Progress (`AgentCommandProgress`) uses status `queued → accepted → running �
 
 `run-job` / `cancel-job` control local BullMQ work on the agent. Handlers are `runJobHandler(jobManager)` / `cancelJobHandler(jobManager)` in `@supremegaming/agent/host`. Game-data snapshots are POSTed to the API over HTTP — they are not sent on `command:progress` (Socket.IO is for job control and a short upload summary only).
 
-Game type string for ARK: Survival Ascended is `ark-ascended` (`AGENT_GAME_TYPES.ARK_ASCENDED`). Host configuration (`configuration` event) carries `AgentGameServerConfig[]` (`_id`, ports, `game`, `shouldProcess`, `server_directory`, …).
+Game type string for ARK: Survival Ascended is `ark-ascended` (`AGENT_GAME_TYPES.ARK_ASCENDED`). Host configuration (`configuration` event) carries `AgentGameServerConfig[]` (`_id`, ports, `game`, `shouldProcess`, `serverDirectory`, …).
 
 ## Dispatcher
 

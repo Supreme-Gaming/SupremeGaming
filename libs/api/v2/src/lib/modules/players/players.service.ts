@@ -12,7 +12,7 @@ import { buildPlayerSearchPipeline, playerSearchHasFilter } from './player-searc
 
 interface PlayerSearchRow extends PlayerLookupDocument {
   tribe: Array<{ name?: string }>;
-  serverInfo: Array<Pick<GameServer, 'map_name' | 'port'>>;
+  serverInfo: Array<Pick<GameServer, 'mapName' | 'port'>>;
 }
 
 @Injectable()

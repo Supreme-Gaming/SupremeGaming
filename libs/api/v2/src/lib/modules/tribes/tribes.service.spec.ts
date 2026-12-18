@@ -29,7 +29,7 @@ function serverRecord() {
   return {
     _id: serverId,
     port: 7777,
-    map_name: 'TheIsland',
+    mapName: 'TheIsland',
     game: 'ark-ascended',
   };
 }
@@ -212,7 +212,7 @@ describe('TribesService', () => {
     }>;
     const limitAt = stages.findIndex((stage) => stage.$limit !== undefined);
     const serverAt = stages.findIndex((stage) => stage.$lookup?.from === 'game_servers');
-    const pattern = stages.find((stage) => stage.$match?.['serverInfo.map_name'])?.$match?.['serverInfo.map_name'] as RegExp;
+    const pattern = stages.find((stage) => stage.$match?.['serverInfo.mapName'])?.$match?.['serverInfo.mapName'] as RegExp;
 
     expect(tribeModel.find.mock.calls.some((call) => 'game' in call[0])).toBe(false);
     expect(serverAt).toBeLessThan(limitAt);

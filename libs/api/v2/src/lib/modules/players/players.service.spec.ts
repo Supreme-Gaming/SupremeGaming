@@ -18,7 +18,7 @@ function serverRecord() {
   return {
     _id: serverId,
     port: 7777,
-    map_name: 'TheIsland',
+    mapName: 'TheIsland',
     game: 'ark-ascended',
   };
 }
@@ -90,7 +90,7 @@ describe('PlayersService', () => {
       {
         ...playerRecord(),
         tribe: [{ name: 'Alpha' }],
-        serverInfo: [{ map_name: 'TheIsland', port: 7777 }],
+        serverInfo: [{ mapName: 'TheIsland', port: 7777 }],
       },
     ]);
 
@@ -206,7 +206,7 @@ describe('PlayersService', () => {
     const limitAt = stages.findIndex((stage) => stage.$limit !== undefined);
     const tribeAt = stages.findIndex((stage) => stage.$lookup?.from === 'tribes');
     const serverAt = stages.findIndex((stage) => stage.$lookup?.from === 'game_servers');
-    const pattern = stages.find((stage) => stage.$match?.['serverInfo.map_name'])?.$match?.['serverInfo.map_name'] as RegExp;
+    const pattern = stages.find((stage) => stage.$match?.['serverInfo.mapName'])?.$match?.['serverInfo.mapName'] as RegExp;
 
     expect(stages[0].$match?.characterName).toEqual(expect.any(RegExp));
     expect(serverAt).toBeLessThan(limitAt);
