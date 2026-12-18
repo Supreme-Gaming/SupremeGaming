@@ -2,9 +2,12 @@ import { DynamicModule, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
 import { PassportModule } from '@nestjs/passport';
+import { Redis } from 'ioredis';
 
+import { AUTH_RETURN_REDIS, AuthReturnStore } from './auth-return.store';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { SteamGuard } from './guards/steam/steam.guard';
 import { AdministrationUser, AdministrationUserSchema } from './schemas/administration-user.schema';
 import { UserLink, UserLinkSchema } from './schemas/user-link.schema';
 import { UserRefreshToken, UserRefreshTokenSchema } from './schemas/user-refresh-token.schema';
@@ -29,11 +32,24 @@ export class AuthModule {
       controllers: [AuthController],
       providers: [
         AuthService,
+        AuthReturnStore,
         SteamStrategy,
         JwtStrategy,
+        SteamGuard,
         {
           provide: OPTIONS,
           useValue: options,
+        },
+        {
+          provide: AUTH_RETURN_REDIS,
+          useFactory: (authOptions: AuthModuleOptions) =>
+            new Redis({
+              host: authOptions.redis.host,
+              port: authOptions.redis.port,
+              maxRetriesPerRequest: 1,
+              enableOfflineQueue: false,
+            }),
+          inject: [OPTIONS],
         },
       ],
       exports: [PassportModule, JwtModule],

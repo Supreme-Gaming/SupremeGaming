@@ -33,9 +33,9 @@ async function bootstrap() {
     new ResponseValidationInterceptor(app.get(Reflector), { hideErrorDetails: environment.production })
   );
 
-  // TODO: Might wanna tighten this up a bit
   app.enableCors({
-    origin: '*',
+    origin: true,
+    credentials: true,
   });
 
   await app.listen(port, () => {

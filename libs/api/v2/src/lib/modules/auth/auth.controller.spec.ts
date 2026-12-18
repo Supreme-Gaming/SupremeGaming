@@ -1,3 +1,4 @@
+import { AuthReturnStore } from './auth-return.store';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 
@@ -18,13 +19,35 @@ describe('AuthController', () => {
       }),
       revokeRefresh: jest.fn().mockResolvedValue(undefined),
       clearSessionCookies: jest.fn(),
+      sessionInfo: jest.fn(),
     };
-    const controller = new AuthController(authService as unknown as AuthService);
+    const returns = {
+      takeReturnTo: jest.fn().mockResolvedValue(null),
+    };
+    const controller = new AuthController(authService as unknown as AuthService, returns as unknown as AuthReturnStore);
 
-    return { controller, authService };
+    return { controller, authService, returns };
   }
 
   it('sets session cookies and redirects after Steam login', async () => {
+    const { controller, authService, returns } = createController();
+    const response = {
+      redirect: jest.fn(),
+      json: jest.fn(),
+    };
+
+    returns.takeReturnTo.mockResolvedValue('http://localhost:4200/games/ark');
+
+    await controller.returnCallback({ user: { _id: 'user-1' } }, response as any);
+
+    expect(authService.issueSession).toHaveBeenCalledWith({ _id: 'user-1' });
+    expect(authService.writeSessionCookies).toHaveBeenCalled();
+    expect(returns.takeReturnTo).toHaveBeenCalled();
+    expect(response.redirect).toHaveBeenCalledWith('http://localhost:4200/games/ark');
+    expect(response.json).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the configured success redirect', async () => {
     const { controller, authService } = createController();
     const response = {
       redirect: jest.fn(),
@@ -35,14 +58,12 @@ describe('AuthController', () => {
 
     await controller.returnCallback({ user: { _id: 'user-1' } }, response as any);
 
-    expect(authService.issueSession).toHaveBeenCalledWith({ _id: 'user-1' });
-    expect(authService.writeSessionCookies).toHaveBeenCalled();
     expect(response.redirect).toHaveBeenCalledWith('http://localhost:3333/admin');
     expect(response.json).not.toHaveBeenCalled();
   });
 
   it('returns only the expiry when no redirect is configured', async () => {
-    const { controller, authService } = createController();
+    const { controller } = createController();
     const response = {
       redirect: jest.fn(),
       json: jest.fn(),
@@ -67,5 +88,21 @@ describe('AuthController', () => {
     expect(authService.revokeRefresh).toHaveBeenCalledWith(request);
     expect(authService.clearSessionCookies).toHaveBeenCalledWith(response);
     expect(response.status).toHaveBeenCalledWith(204);
+  });
+
+  it('returns the steam display name for the current session', async () => {
+    const { controller, authService } = createController();
+
+    authService.sessionInfo.mockResolvedValue({
+      id: 'user-1',
+      permissions: ['commands'],
+      displayName: 'Edgar',
+    });
+
+    await expect(controller.getInfo({ user: { id: 'user-1', permissions: ['commands'] } })).resolves.toEqual({
+      id: 'user-1',
+      permissions: ['commands'],
+      displayName: 'Edgar',
+    });
   });
 });
