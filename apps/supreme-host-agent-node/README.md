@@ -37,9 +37,9 @@ The control plane also emits `configuration` (on connect, register, and after ga
 
 First game type string: **`ark-ascended`** (ARK: Survival Ascended).
 
-A per-server BullMQ scheduler (`host-agent-jobs`, separate from `host-agent-heartbeat`) is upserted when configuration has `game === 'ark-ascended'`, `shouldProcess === true`, and `server_directory` is set. It is removed when those stop matching. Default interval is every 5 minutes (`GAME_DATA_INTERVAL_MS`, default `300000`).
+A per-server BullMQ scheduler (`host-agent-jobs`, separate from `host-agent-heartbeat`) is upserted when configuration has `game === 'ark-ascended'`, `shouldProcess === true`, and `serverDirectory` is set. It is removed when those stop matching. Default interval is every 5 minutes (`GAME_DATA_INTERVAL_MS`, default `300000`).
 
-`server_directory` is the absolute path to the save files directory (typically `SavedArks`, or an `AltSaveDirectoryName` folder). Parsing lives in [`@supremegaming/agent/parsers`](../../libs/agent/parsers/README.md). The ARK parser constructs `@supremegaming/ark-files` with `absolutePath: true` so it reads that path as-is instead of appending `ShooterGame/Saved/SavedArks`. Each run is `new ArkFiles(server_directory, 0, ArkBinaryFormats.ASA, true)` (fresh read, ASA binary format). The parse is sync, so it runs in a `worker_thread` and the Socket.IO event loop stays clear.
+`serverDirectory` is the absolute path to the save files directory (typically `SavedArks`, or an `AltSaveDirectoryName` folder). Parsing lives in [`@supremegaming/agent/parsers`](../../libs/agent/parsers/README.md). The ARK parser constructs `@supremegaming/ark-files` with `absolutePath: true` so it reads that path as-is instead of appending `ShooterGame/Saved/SavedArks`. Each run is `new ArkFiles(serverDirectory, 0, ArkBinaryFormats.ASA, true)` (fresh read, ASA binary format). The parse is sync, so it runs in a `worker_thread` and the Socket.IO event loop stays clear.
 
 On-demand: command `run-job` `{ job: 'collect-game-data', serverId }` enqueues immediately (distinct job id from the scheduled `collect-game-data:{serverId}`).
 
@@ -148,5 +148,5 @@ The control plane sends game-server configuration over the `configuration` event
 - Port configuration (game, query, rcon, etc.)
 - Server name (optionally auto-discovered from game ini)
 - RCON password (optionally auto-discovered from game ini)
-- Game server save files directory (`server_directory`; absolute path to `SavedArks` or an alt save folder)
+- Game server save files directory (`serverDirectory`; absolute path to `SavedArks` or an alt save folder)
 - Whether game data should be parsed and uploaded (`shouldProcess`)

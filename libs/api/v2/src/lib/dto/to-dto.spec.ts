@@ -72,10 +72,10 @@ describe('toDto', () => {
       port: 7777,
       rconport: 27020,
       game: 'ark',
-      map_name: 'TheIsland',
+      mapName: 'TheIsland',
       rconpass: 'hunter2',
       shouldProcess: true,
-      server_directory: '/opt/ark',
+      serverDirectory: '/opt/ark',
       createdAt: new Date('2026-01-01T00:00:00.000Z'),
     });
 
@@ -85,12 +85,12 @@ describe('toDto', () => {
       port: 7777,
       rconport: 27020,
       game: 'ark',
-      map_name: 'TheIsland',
+      mapName: 'TheIsland',
       createdAt: '2026-01-01T00:00:00.000Z',
     });
     expect(result).not.toHaveProperty('rconpass');
     expect(result).not.toHaveProperty('shouldProcess');
-    expect(result).not.toHaveProperty('server_directory');
+    expect(result).not.toHaveProperty('serverDirectory');
   });
 
   it('can skip validation', async () => {

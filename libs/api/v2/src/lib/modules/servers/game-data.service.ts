@@ -36,22 +36,22 @@ export class GameDataService {
 
     const playerOps = snapshot.players.map((player) => ({
       updateOne: {
-        filter: { server: serverObjectId, PlayerId: player.PlayerId },
+        filter: { server: serverObjectId, playerId: player.playerId },
         update: {
           $set: {
             server: serverObjectId,
             game: snapshot.game,
             collectedAt,
-            PlayerName: player.PlayerName,
-            Level: player.Level,
-            TotalEngramPoints: player.TotalEngramPoints,
-            CharacterName: player.CharacterName,
-            TribeId: player.TribeId,
-            EosId: player.EosId,
-            SteamId: player.SteamId,
-            PlayerId: player.PlayerId,
-            FileCreated: player.FileCreated,
-            FileUpdated: player.FileUpdated,
+            playerName: player.playerName,
+            level: player.level,
+            totalEngramPoints: player.totalEngramPoints,
+            characterName: player.characterName,
+            tribeId: player.tribeId,
+            eosId: player.eosId,
+            steamId: player.steamId,
+            playerId: player.playerId,
+            fileCreated: player.fileCreated,
+            fileUpdated: player.fileUpdated,
           },
         },
         upsert: true,
@@ -64,19 +64,19 @@ export class GameDataService {
 
     const tribeOps = snapshot.tribes.map((tribe) => ({
       updateOne: {
-        filter: { server: serverObjectId, Id: tribe.Id },
+        filter: { server: serverObjectId, tribeId: tribe.tribeId },
         update: {
           $set: {
             server: serverObjectId,
             game: snapshot.game,
             collectedAt,
-            Name: tribe.Name,
-            OwnerId: tribe.OwnerId,
-            Id: tribe.Id,
-            TribeLogs: tribe.TribeLogs ?? [],
-            TribeMemberNames: tribe.TribeMemberNames ?? [],
-            FileCreated: tribe.FileCreated,
-            FileUpdated: tribe.FileUpdated,
+            name: tribe.name,
+            ownerId: tribe.ownerId,
+            tribeId: tribe.tribeId,
+            tribeLogs: tribe.tribeLogs ?? [],
+            tribeMemberNames: tribe.tribeMemberNames ?? [],
+            fileCreated: tribe.fileCreated,
+            fileUpdated: tribe.fileUpdated,
           },
         },
         upsert: true,

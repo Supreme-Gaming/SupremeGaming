@@ -20,7 +20,7 @@ describe('isCollectGameDataEligible', () => {
     rconport: 27020,
     game: AGENT_GAME_TYPES.ARK_ASCENDED,
     shouldProcess: true,
-    server_directory: '/opt/asa',
+    serverDirectory: '/opt/asa',
   };
 
   it('accepts ark-ascended and ark-evolved servers that should process and have a directory', () => {
@@ -31,8 +31,8 @@ describe('isCollectGameDataEligible', () => {
   it('rejects servers that are the wrong game, disabled, or missing a directory', () => {
     expect(isCollectGameDataEligible({ ...base, game: 'ark' })).toBe(false);
     expect(isCollectGameDataEligible({ ...base, shouldProcess: false })).toBe(false);
-    expect(isCollectGameDataEligible({ ...base, server_directory: undefined })).toBe(false);
-    expect(isCollectGameDataEligible({ ...base, server_directory: '' })).toBe(false);
+    expect(isCollectGameDataEligible({ ...base, serverDirectory: undefined })).toBe(false);
+    expect(isCollectGameDataEligible({ ...base, serverDirectory: '' })).toBe(false);
   });
 });
 
@@ -44,7 +44,7 @@ describe('JobManager.applyConfiguration', () => {
     rconport: 27020,
     game: AGENT_GAME_TYPES.ARK_ASCENDED,
     shouldProcess: true,
-    server_directory: '/opt/asa',
+    serverDirectory: '/opt/asa',
   };
   const eligibleEvolved: AgentHostConfiguration['servers'][number] = {
     _id: 'gs-evolved',
@@ -53,7 +53,7 @@ describe('JobManager.applyConfiguration', () => {
     rconport: 27022,
     game: AGENT_GAME_TYPES.ARK_EVOLVED,
     shouldProcess: true,
-    server_directory: '/opt/ase',
+    serverDirectory: '/opt/ase',
   };
   const ineligible: AgentHostConfiguration['servers'][number] = {
     _id: 'gs-off',
@@ -62,7 +62,7 @@ describe('JobManager.applyConfiguration', () => {
     rconport: 27021,
     game: AGENT_GAME_TYPES.ARK_ASCENDED,
     shouldProcess: false,
-    server_directory: '/opt/asa-off',
+    serverDirectory: '/opt/asa-off',
   };
 
   const queue = {
@@ -163,7 +163,7 @@ describe('JobManager.processJob', () => {
     rconport: 27020,
     game: AGENT_GAME_TYPES.ARK_ASCENDED,
     shouldProcess: true,
-    server_directory: '/opt/asa',
+    serverDirectory: '/opt/asa',
   };
 
   let manager: JobManager;
@@ -259,11 +259,11 @@ describe('JobManager.processJob', () => {
     await manager.applyConfiguration({
       hostId: 'host-1',
       agentId: 'agent-1',
-      servers: [{ ...eligible, server_directory: '' }],
+      servers: [{ ...eligible, serverDirectory: '' }],
     });
 
     await expect(manager.processJob(collectJob('gs-eligible') as never)).rejects.toThrow(
-      "Game server 'gs-eligible' has no server_directory"
+      "Game server 'gs-eligible' has no serverDirectory"
     );
 
     expect(runArkParse).not.toHaveBeenCalled();

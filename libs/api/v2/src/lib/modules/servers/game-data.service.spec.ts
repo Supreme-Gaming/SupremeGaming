@@ -21,26 +21,26 @@ describe('GameDataService', () => {
     collectedAt,
     players: [
       {
-        PlayerName: 'Ada',
-        Level: 80,
-        TotalEngramPoints: 12,
-        CharacterName: 'Ada',
-        TribeId: 9,
-        EosId: 'eos-1',
-        PlayerId: 1001,
-        FileCreated: collectedAt,
-        FileUpdated: collectedAt,
+        playerName: 'Ada',
+        level: 80,
+        totalEngramPoints: 12,
+        characterName: 'Ada',
+        tribeId: 9,
+        eosId: 'eos-1',
+        playerId: 1001,
+        fileCreated: collectedAt,
+        fileUpdated: collectedAt,
       },
     ],
     tribes: [
       {
-        Name: 'Alpha',
-        OwnerId: 1001,
-        Id: 9,
-        TribeLogs: ['joined'],
-        TribeMemberNames: ['Ada'],
-        FileCreated: collectedAt,
-        FileUpdated: collectedAt,
+        name: 'Alpha',
+        ownerId: 1001,
+        tribeId: 9,
+        tribeLogs: ['joined'],
+        tribeMemberNames: ['Ada'],
+        fileCreated: collectedAt,
+        fileUpdated: collectedAt,
       },
     ],
   };
@@ -129,7 +129,7 @@ describe('GameDataService', () => {
     expect(playerModel.bulkWrite).toHaveBeenCalledWith([
       expect.objectContaining({
         updateOne: expect.objectContaining({
-          filter: { server: serverId, PlayerId: 1001 },
+          filter: { server: serverId, playerId: 1001 },
           upsert: true,
         }),
       }),
@@ -138,7 +138,7 @@ describe('GameDataService', () => {
     expect(tribeModel.bulkWrite).toHaveBeenCalledWith([
       expect.objectContaining({
         updateOne: expect.objectContaining({
-          filter: { server: serverId, Id: 9 },
+          filter: { server: serverId, tribeId: 9 },
           upsert: true,
         }),
       }),

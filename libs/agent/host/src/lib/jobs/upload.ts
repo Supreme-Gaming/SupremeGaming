@@ -86,7 +86,7 @@ export function planGameDataUploads(
       player,
       () => players.length === 0,
       (item) => players.push(item),
-      `player ${player.PlayerId}`
+      `player ${player.playerId}`
     );
   }
 
@@ -95,7 +95,7 @@ export function planGameDataUploads(
       tribe,
       () => tribes.length === 0,
       (item) => tribes.push(item),
-      `tribe ${tribe.Id}`
+      `tribe ${tribe.tribeId}`
     );
   }
 

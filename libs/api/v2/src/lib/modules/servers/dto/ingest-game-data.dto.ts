@@ -3,57 +3,57 @@ import { Allow, IsArray, IsISO8601, IsNotEmpty, IsString, ValidateNested } from 
 
 export class IngestGameDataPlayerDto {
   @Allow()
-  public PlayerName?: string;
+  public playerName?: string;
 
   @Allow()
-  public Level?: number;
+  public level?: number;
 
   @Allow()
-  public TotalEngramPoints?: number;
+  public totalEngramPoints?: number;
 
   @Allow()
-  public CharacterName?: string;
+  public characterName?: string;
 
   @Allow()
-  public TribeId?: number | false;
+  public tribeId?: number | null;
 
   @Allow()
-  public EosId?: string;
+  public eosId?: string;
 
   @Allow()
-  public SteamId?: string;
+  public steamId?: string;
 
   @Allow()
-  public PlayerId: number;
+  public playerId: number;
 
   @Allow()
-  public FileCreated?: string;
+  public fileCreated?: string;
 
   @Allow()
-  public FileUpdated?: string;
+  public fileUpdated?: string;
 }
 
 export class IngestGameDataTribeDto {
   @Allow()
-  public Name?: string;
+  public name?: string;
 
   @Allow()
-  public OwnerId?: number;
+  public ownerId?: number;
 
   @Allow()
-  public Id: number;
+  public tribeId: number;
 
   @Allow()
-  public TribeLogs?: string[];
+  public tribeLogs?: string[];
 
   @Allow()
-  public TribeMemberNames?: string[];
+  public tribeMemberNames?: string[];
 
   @Allow()
-  public FileCreated?: string;
+  public fileCreated?: string;
 
   @Allow()
-  public FileUpdated?: string;
+  public fileUpdated?: string;
 }
 
 export class IngestGameDataDto {

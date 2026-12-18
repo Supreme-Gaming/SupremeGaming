@@ -13,9 +13,9 @@ export class CreateGameServerDto extends GameServerConfigDto {
 
   @IsOptional()
   @IsString()
-  public server_directory?: string;
+  public serverDirectory?: string;
 
   @IsOptional()
   @IsString()
-  public server_alt_dir?: string;
+  public serverAltDir?: string;
 }

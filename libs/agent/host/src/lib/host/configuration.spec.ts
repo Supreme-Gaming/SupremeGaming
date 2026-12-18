@@ -26,7 +26,7 @@ describe('attachConfigurationHandler', () => {
           rconpass: 'secret',
           game: AGENT_GAME_TYPES.ARK_ASCENDED,
           shouldProcess: true,
-          server_directory: '/opt/ark',
+          serverDirectory: '/opt/ark',
         },
       ],
     };
