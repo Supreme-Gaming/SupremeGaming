@@ -37,20 +37,11 @@ const routes: Routes = [
         },
       },
       {
-        path: 'ark-pf',
-        loadChildren: () => import('./modules/ark-pf/ark-pf.module').then((m) => m.ArkPfModule),
+        path: 'ark-ascended',
+        loadChildren: () => import('./modules/ark-ascended/ark-ascended.module').then((m) => m.ArkAscendedModule),
         data: {
           meta: {
-            title: 'Supreme Ark Primal Fear',
-          },
-        },
-      },
-      {
-        path: 'ark-omega',
-        loadChildren: () => import('./modules/ark-omega/ark-omega.module').then((m) => m.ArkOmegaModule),
-        data: {
-          meta: {
-            title: 'Supreme Ark Omega',
+            title: 'Supreme Ark: Survival Ascended',
           },
         },
       },

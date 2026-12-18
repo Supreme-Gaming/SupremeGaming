@@ -21,7 +21,7 @@
 
 <div class="column12 trailer-6 interactable" [ngClass]="{deactivated: (cartItems | async)?.length === 0}">
   <supremegaming-donation-recipient-selection
-    [game]="(selectedGame | async)?.name"
+    [game]="(selectedGame | async)?.game"
     [clearSearchOnInvalidation]="false"
     (selectedRecipient)="saveRecipient($event)"
   >

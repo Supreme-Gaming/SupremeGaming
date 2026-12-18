@@ -1,6 +1,7 @@
 <supremegaming-online-player-list
+  [game]="game"
   [servers]="servers | async"
-  [columnsVisible]="['CharacterName', 'Level', 'TribeName', 'PlayMap']"
+  [columnsVisible]="['characterName', 'level', 'tribeName', 'mapName']"
   [columnLabels]="['Survivor Name', 'Level', 'Tribe Name', 'Map']"
   [playerDetailsRoute]="'./survivors'"
   [tribeDetailsRoute]="'./tribes'"

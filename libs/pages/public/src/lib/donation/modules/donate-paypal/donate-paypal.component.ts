@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ICartItem, IDonationGame, IDonationPackageEvent, ShopService } from '@supremegaming/ui';
-import { GameServerPlayer } from '@supremegaming/common/interfaces';
+import { PlayerLookup } from '@supremegaming/common/interfaces';
 
 @Component({
   selector: 'supremegaming-donate-paypal',
@@ -12,7 +12,7 @@ import { GameServerPlayer } from '@supremegaming/common/interfaces';
 export class DonatePaypalComponent {
   public selectedGame: Observable<IDonationGame> = this.ss.game;
   public cartItems: Observable<Array<ICartItem>> = this.ss.cart;
-  public recipient: Observable<GameServerPlayer> = this.ss.recipient;
+  public recipient: Observable<PlayerLookup> = this.ss.recipient;
 
   constructor(private readonly ss: ShopService) {}
 
@@ -24,7 +24,7 @@ export class DonatePaypalComponent {
     this.ss.updateCart(pkg);
   }
 
-  public saveRecipient(recipient: GameServerPlayer) {
+  public saveRecipient(recipient: PlayerLookup) {
     this.ss.saveRecipient(recipient);
   }
 }

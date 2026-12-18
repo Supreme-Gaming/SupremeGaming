@@ -9,11 +9,11 @@ import { pluck } from 'rxjs/operators';
   styleUrls: ['./atlas-player-details.component.scss'],
 })
 export class AtlasPlayerDetailsComponent implements OnInit {
-  public playerGuid: Observable<string>;
+  public playerId: Observable<string>;
 
   constructor(private readonly route: ActivatedRoute) {}
 
   public ngOnInit() {
-    this.playerGuid = this.route.params.pipe(pluck('guid'));
+    this.playerId = this.route.params.pipe(pluck('id'));
   }
 }

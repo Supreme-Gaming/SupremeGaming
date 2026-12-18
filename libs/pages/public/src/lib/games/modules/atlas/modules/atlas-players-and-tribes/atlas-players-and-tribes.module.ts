@@ -20,7 +20,7 @@ const routes: Routes = [
         },
       },
       {
-        path: 'pathfinders/:guid',
+        path: 'pathfinders/:id',
         loadChildren: () =>
           import('./modules/atlas-player-details/atlas-player-details.module').then((m) => m.AtlasPlayerDetailsModule),
         data: {
@@ -40,7 +40,7 @@ const routes: Routes = [
         },
       },
       {
-        path: 'companies/:guid',
+        path: 'companies/:id',
         loadChildren: () =>
           import('./modules/atlas-company-details/atlas-company-details.module').then((m) => m.AtlasCompanyDetailsModule),
         data: {

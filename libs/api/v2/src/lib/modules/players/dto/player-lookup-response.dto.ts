@@ -66,6 +66,11 @@ export class PlayerLookupResponseDto {
 
   @Expose()
   @IsOptional()
+  @IsMongoId()
+  public tribeDocumentId: string | null;
+
+  @Expose()
+  @IsOptional()
   @IsString()
   public fileUpdated?: string;
 }

@@ -20,7 +20,7 @@ const routes: Routes = [
         },
       },
       {
-        path: 'survivors/:guid',
+        path: 'survivors/:id',
         loadChildren: () =>
           import('./modules/ark-player-details/ark-player-details.module').then((m) => m.ArkPlayerDetailsModule),
         data: {
@@ -39,7 +39,7 @@ const routes: Routes = [
         },
       },
       {
-        path: 'tribes/:guid',
+        path: 'tribes/:id',
         loadChildren: () =>
           import('./modules/ark-tribe-details/ark-tribe-details.module').then((m) => m.ArkTribeDetailsModule),
         data: {

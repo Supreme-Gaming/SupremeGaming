@@ -16,12 +16,12 @@ export class GamePlatformSelectionComponent {
     {
       name: 'ATLAS',
       iconPath: 'assets/images/games/atlas.png',
-      value: 'atlas',
+      game: 'atlas',
     },
     {
       name: 'Ark',
       iconPath: 'assets/images/games/ark.png',
-      value: 'ark',
+      game: 'ark-evolved',
     },
   ];
 

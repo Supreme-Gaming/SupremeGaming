@@ -3,29 +3,30 @@
     <div class="details">
       <div>
         <div class="name">
-          <h2>{{tr.Name ? tr.Name : tr.TribeName}}</h2>
+          <h2>{{ tr.name }}</h2>
         </div>
       </div>
 
       <div>
         <p *ngIf="(tribeOwner | async) as owner">
           <span class="player-attribute">Owner</span>:
-          <a [routerLink]="[playerDetailsRoute, owner.Guid ? owner.Guid : owner.Id]">{{owner.CharacterName}}</a>
+          <a *ngIf="owner.id; else ownerName" [routerLink]="[playerDetailsRoute, owner.id]">{{ owner.characterName }}</a>
+          <ng-template #ownerName>{{ owner.characterName }}</ng-template>
         </p>
 
-        <p *ngIf="tr.PlayMap">{{tr.PlayMap}}</p>
+        <p *ngIf="tr.mapName">{{ tr.mapName }}</p>
       </div>
 
       <div class="metadata">
-        <p class="player-attribute-metadata">Tribe ID: <code>{{tr.Id }}</code></p>
+        <p class="player-attribute-metadata">Tribe ID: <code>{{ tr.tribeId }}</code></p>
       </div>
     </div>
   </ng-container>
 </div>
 
 <div class="membership wire-container">
-  <h2 *ngIf="game === 'ark'">Tribe Members</h2>
   <h2 *ngIf="game === 'atlas'">Company Members</h2>
+  <h2 *ngIf="game !== 'atlas'">Tribe Members</h2>
 
   <supremegaming-player-table
     [data]="tribeMembers | async"

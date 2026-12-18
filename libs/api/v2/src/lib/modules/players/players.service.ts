@@ -11,7 +11,7 @@ import { PlayerLookup, PlayerLookupDocument, toPlayerLookup } from './player-loo
 import { buildPlayerSearchPipeline, playerSearchHasFilter } from './player-search';
 
 interface PlayerSearchRow extends PlayerLookupDocument {
-  tribe: Array<{ name?: string }>;
+  tribe: Array<{ _id?: unknown; name?: string }>;
   serverInfo: Array<Pick<GameServer, 'mapName' | 'port'>>;
 }
 
@@ -49,7 +49,7 @@ export class PlayersService {
     );
     const rows = await this.players.aggregate<PlayerSearchRow>(pipeline).exec();
 
-    return rows.map((row) => toPlayerLookup(row, row.serverInfo[0], row.tribe[0]?.name));
+    return rows.map((row) => toPlayerLookup(row, row.serverInfo[0], row.tribe[0]));
   }
 
   public async lookupsFor(players: GameServerPlayerDocument[]): Promise<PlayerLookup[]> {
@@ -73,7 +73,7 @@ export class PlayersService {
     return players.map((player) => {
       const tribe = player.tribeId == null ? undefined : tribesByKey.get(tribeKey(player.server, player.tribeId));
 
-      return toPlayerLookup(player, serversById.get(String(player.server)), tribe?.name);
+      return toPlayerLookup(player, serversById.get(String(player.server)), tribe);
     });
   }
 }

@@ -88,7 +88,7 @@ function tribeLookup(from: string): PipelineStage {
             },
           },
         },
-        { $project: { _id: 0, name: 1 } },
+        { $project: { _id: 1, name: 1 } },
         { $limit: 1 },
       ],
       as: 'tribe',

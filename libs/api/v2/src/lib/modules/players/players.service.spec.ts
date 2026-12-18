@@ -12,6 +12,7 @@ import { PlayersService } from './players.service';
 
 const serverId = '507f1f77bcf86cd799439011';
 const playerDocId = '507f1f77bcf86cd799439012';
+const tribeDocId = '507f1f77bcf86cd799439013';
 const collectedAt = '2026-08-23T07:00:00.000Z';
 
 function serverRecord() {
@@ -89,7 +90,7 @@ describe('PlayersService', () => {
     mockSearch([
       {
         ...playerRecord(),
-        tribe: [{ name: 'Alpha' }],
+        tribe: [{ _id: tribeDocId, name: 'Alpha' }],
         serverInfo: [{ mapName: 'TheIsland', port: 7777 }],
       },
     ]);
@@ -122,7 +123,7 @@ describe('PlayersService', () => {
             },
           },
         },
-        { $project: { _id: 0, name: 1 } },
+        { $project: { _id: 1, name: 1 } },
         { $limit: 1 },
       ],
     });
@@ -148,6 +149,7 @@ describe('PlayersService', () => {
         eosId: 'eos-1',
         tribeId: 9,
         tribeName: 'Alpha',
+        tribeDocumentId: tribeDocId,
         fileUpdated: collectedAt,
       },
     ]);
@@ -176,7 +178,7 @@ describe('PlayersService', () => {
     mockSearch([
       {
         ...playerRecord(),
-        tribe: [{ name: 'Alpha' }],
+        tribe: [{ _id: tribeDocId, name: 'Alpha' }],
         serverInfo: [serverRecord()],
       },
     ]);
@@ -230,6 +232,7 @@ describe('PlayersService', () => {
     expect(playerModel.aggregate).toHaveBeenCalledTimes(1);
     expect(result[0].tribeId).toBeNull();
     expect(result[0].tribeName).toBeNull();
+    expect(result[0].tribeDocumentId).toBeNull();
     expect(result[0].mapName).toBe('TheIsland');
   });
 
@@ -255,7 +258,7 @@ describe('PlayersService', () => {
     playerModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(playerRecord()) });
     serverModel.find.mockReturnValue({ exec: jest.fn().mockResolvedValue([serverRecord()]) });
     tribeModel.find.mockReturnValue({
-      exec: jest.fn().mockResolvedValue([{ server: serverId, tribeId: 9, name: 'Alpha' }]),
+      exec: jest.fn().mockResolvedValue([{ _id: tribeDocId, server: serverId, tribeId: 9, name: 'Alpha' }]),
     });
 
     const result = await service.getById(playerDocId);
@@ -268,6 +271,7 @@ describe('PlayersService', () => {
       playerId: 1001,
       characterName: 'Ada',
       tribeName: 'Alpha',
+      tribeDocumentId: tribeDocId,
       mapName: 'TheIsland',
       port: 7777,
     });

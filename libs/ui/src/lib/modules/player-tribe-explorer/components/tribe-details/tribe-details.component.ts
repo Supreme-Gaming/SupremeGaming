@@ -1,10 +1,11 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map, pluck, shareReplay, switchMap, withLatestFrom } from 'rxjs/operators';
+import { map, shareReplay, switchMap } from 'rxjs/operators';
 
-import { GameServerPlayer, GameServerTribe } from '@supremegaming/common/interfaces';
+import { PlayerLookup, TribeLookup } from '@supremegaming/common/interfaces';
 import { TribesService } from '@supremegaming/data-access';
 
+import { legacyTribeToLookup } from '../../legacy-lookup';
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
 
 @Component({
@@ -12,44 +13,39 @@ import { AbstractResourceTableComponent } from '../abstract-resource-table/abstr
   templateUrl: './tribe-details.component.html',
   styleUrls: ['../player-details/player-details.component.scss', './tribe-details.component.scss'],
 })
-export class TribeDetailsComponent extends AbstractResourceTableComponent<GameServerTribe> implements OnInit {
+export class TribeDetailsComponent extends AbstractResourceTableComponent<TribeLookup> implements OnInit {
   @Input()
-  public tribeGuid: Observable<string>;
+  public tribeId: Observable<string>;
 
   @Input()
   public game: string;
 
-  public tribe: Observable<GameServerTribe>;
-  public tribeOwner: Observable<GameServerPlayer>;
-  public tribeMembers: Observable<Array<GameServerPlayer>>;
+  public tribe: Observable<TribeLookup | null>;
+  public tribeOwner: Observable<PlayerLookup | undefined>;
+  public tribeMembers: Observable<Array<PlayerLookup>>;
 
   constructor(private readonly ts: TribesService) {
     super();
   }
 
   public ngOnInit(): void {
-    this.tribe = this.tribeGuid.pipe(
-      switchMap((guid) => {
-        return this.ts.searchTribesForGame(this.game, guid).pipe(
-          map((results) => {
-            const [tribe] = results;
-            return tribe;
-          })
-        );
+    this.tribe = this.tribeId.pipe(
+      switchMap((id) => {
+        if (this.game === 'atlas') {
+          return this.ts.searchTribesForGame(this.game, id).pipe(
+            map((tribes) => (tribes[0] ? legacyTribeToLookup(tribes[0], this.game) : null))
+          );
+        }
+
+        return this.ts.getTribe(id);
       }),
       shareReplay()
     );
 
-    this.tribeMembers = this.tribe.pipe(pluck('Members'));
+    this.tribeMembers = this.tribe.pipe(map((tribe) => tribe?.members ?? []));
 
-    this.tribeOwner = this.tribeMembers.pipe(
-      withLatestFrom(this.tribe.pipe(pluck('OwnerId'))),
-      map(([members, ownerId]) => {
-        return members.find((m) => {
-          return m.Id === ownerId;
-        });
-      })
+    this.tribeOwner = this.tribe.pipe(
+      map((tribe) => tribe?.members?.find((member) => member.playerId === tribe.ownerId))
     );
   }
 }
-

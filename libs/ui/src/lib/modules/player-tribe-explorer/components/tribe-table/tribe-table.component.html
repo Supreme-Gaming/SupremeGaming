@@ -2,25 +2,21 @@
   <thead>
     <tr>
       <th *ngIf="showCount">#</th>
-      <th *ngFor="let title of columnLabels">{{title}}</th>
+      <th *ngFor="let title of columnLabels">{{ title }}</th>
     </tr>
   </thead>
 
   <tbody>
-    <tr *ngFor="let tribe of data; let i = index;">
-      <td *ngIf="showCount"><span class="character-count">{{i + 1}}.</span></td>
+    <tr *ngFor="let tribe of data; let i = index">
+      <td *ngIf="showCount"><span class="character-count">{{ i + 1 }}.</span></td>
 
-      <td class="name-and-avatar" *ngIf="columnsVisible | includes : 'Name'">
-        <a [routerLink]="[tribeDetailsRoute, tribe.Guid]" routerLinkActive="router-link-active">{{tribe.Name}}</a>
+      <td class="name-and-avatar" *ngIf="columnsVisible | includes : 'name'">
+        <a *ngIf="tribe.id" [routerLink]="[tribeDetailsRoute, tribe.id]" routerLinkActive="router-link-active">{{ tribe.name }}</a>
       </td>
 
-      <td class="name-and-avatar" *ngIf="columnsVisible | includes : 'TribeName'">
-        <a [routerLink]="[tribeDetailsRoute, tribe.Id]" routerLinkActive="router-link-active">{{tribe.TribeName}}</a>
-      </td>
+      <td *ngIf="columnsVisible | includes : 'memberCount'">{{ tribe.members.length }}</td>
 
-      <td *ngIf="columnsVisible | includes : 'MemberCount'">{{tribe.Members.length}}</td>
-
-      <td *ngIf="columnsVisible | includes : 'PlayMap'">{{tribe.PlayMap}}</td>
+      <td *ngIf="columnsVisible | includes : 'mapName'">{{ tribe.mapName }}</td>
     </tr>
   </tbody>
 </table>
