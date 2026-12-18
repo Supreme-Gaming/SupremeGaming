@@ -1,14 +1,15 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
-import { Observable, of } from 'rxjs';
-import { debounceTime, distinctUntilChanged, shareReplay, switchMap } from 'rxjs/operators';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, of, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, shareReplay, startWith, switchMap, takeUntil, tap } from 'rxjs/operators';
 
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
 
 @Component({
   template: '',
 })
-export abstract class AbstractSearchListComponent<D> extends AbstractResourceTableComponent<D> implements OnInit {
+export abstract class AbstractSearchListComponent<D> extends AbstractResourceTableComponent<D> implements OnInit, OnDestroy {
   /**
    * Game to restrict player search to. This value is included to the http
    * request so the receiving API must support it.
@@ -25,19 +26,29 @@ export abstract class AbstractSearchListComponent<D> extends AbstractResourceTab
 
   public searchTerm: Observable<string>;
 
-  constructor(public fb: UntypedFormBuilder) {
+  private readonly destroyed = new Subject<void>();
+
+  constructor(public fb: UntypedFormBuilder, private readonly router: Router, private readonly route: ActivatedRoute) {
     super();
   }
 
   public ngOnInit() {
+    const search = this.route.snapshot.queryParamMap.get('search') ?? '';
+
     this.form = this.fb.group({
-      search: '',
+      search,
     });
 
-    this.searchTerm = this.form.get('search').valueChanges.pipe(debounceTime(500));
+    this.searchTerm = this.form.get('search').valueChanges.pipe(
+      debounceTime(500),
+      startWith(search),
+      distinctUntilChanged(),
+      takeUntil(this.destroyed),
+      tap((term: string) => this.persistSearch(term)),
+      shareReplay()
+    );
 
     this.searchData = this.searchTerm.pipe(
-      distinctUntilChanged(),
       switchMap((term) => {
         if (term.trim() === '') {
           return of(null);
@@ -49,5 +60,26 @@ export abstract class AbstractSearchListComponent<D> extends AbstractResourceTab
     );
   }
 
+  public ngOnDestroy() {
+    this.destroyed.next();
+    this.destroyed.complete();
+  }
+
   public abstract getData(): Observable<Array<D>>;
+
+  private persistSearch(term: string) {
+    const next = term.trim() === '' ? null : term;
+    const current = this.route.snapshot.queryParamMap.get('search');
+
+    if (current === next) {
+      return;
+    }
+
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { search: next },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
 }

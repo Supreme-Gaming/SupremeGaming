@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs/operators';
 
 import { TribeLookup } from '@supremegaming/common/interfaces';
@@ -14,8 +15,13 @@ import { AbstractSearchListComponent } from '../abstract-search-list/abstract-se
   styleUrls: ['./tribe-search-list.component.scss'],
 })
 export class TribeSearchListComponent extends AbstractSearchListComponent<TribeLookup> implements OnInit {
-  constructor(public readonly fb: UntypedFormBuilder, public readonly ts: TribesService) {
-    super(fb);
+  constructor(
+    public readonly fb: UntypedFormBuilder,
+    router: Router,
+    route: ActivatedRoute,
+    public readonly ts: TribesService
+  ) {
+    super(fb, router, route);
   }
 
   public getData() {
