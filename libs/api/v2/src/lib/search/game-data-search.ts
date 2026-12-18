@@ -1,6 +1,17 @@
-export const LOOKUP_RESULT_LIMIT = 50;
+export const SEARCH_PAGE_DEFAULT_LIMIT = 25;
+
+export const SEARCH_PAGE_MAX_LIMIT = 100;
+
+export const SEARCH_TERM_LIMIT = 80;
 
 export const TRIBE_WITHOUT_LOGS = { tribeLogs: 0 };
+
+export function searchPage(query: { limit?: number; offset?: number }): { limit: number; offset: number } {
+  return {
+    limit: query.limit ?? SEARCH_PAGE_DEFAULT_LIMIT,
+    offset: query.offset ?? 0,
+  };
+}
 
 const SEARCH_METACHARACTERS = /[.*+?^${}()|[\]\\]/g;
 

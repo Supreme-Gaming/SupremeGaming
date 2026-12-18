@@ -1,9 +1,9 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 
 import { toDto } from '../../dto/to-dto';
-import { LOOKUP_RESULT_LIMIT } from '../../search/game-data-search';
+import { SEARCH_PAGE_DEFAULT_LIMIT } from '../../search/game-data-search';
 import { PlayersService } from '../players/players.service';
 import { GameServer } from '../servers/schemas/game-server.schema';
 import { GameServerPlayer } from '../servers/schemas/game-server-player.schema';
@@ -20,9 +20,10 @@ const collectedAt = '2026-08-23T07:00:00.000Z';
 function queryChain<T>(value: T) {
   const exec = jest.fn().mockResolvedValue(value);
   const limit = jest.fn().mockReturnValue({ exec });
-  const sort = jest.fn().mockReturnValue({ limit, exec });
+  const skip = jest.fn().mockReturnValue({ limit });
+  const sort = jest.fn().mockReturnValue({ skip });
 
-  return { sort, limit, exec };
+  return { sort, skip, limit, exec };
 }
 
 function serverRecord() {
@@ -74,7 +75,7 @@ describe('TribesService', () => {
     aggregate: jest.fn(),
     collection: { collectionName: 'tribes' },
   };
-  const playerModel = { find: jest.fn() };
+  const playerModel = { find: jest.fn(), aggregate: jest.fn() };
   const serverModel = {
     find: jest.fn(),
     collection: { collectionName: 'game_servers' },
@@ -99,6 +100,12 @@ describe('TribesService', () => {
     service = module.get(TribesService);
   });
 
+  function mockMemberCounts(count: number) {
+    playerModel.aggregate.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(count > 0 ? [{ _id: { server: serverId, tribeId: 9 }, count }] : []),
+    });
+  }
+
   function mockSearch(players: unknown[]) {
     tribeModel.find.mockImplementation(() => {
       const chain = queryChain([tribeRecord()]);
@@ -108,10 +115,11 @@ describe('TribesService', () => {
       return chain;
     });
     playerModel.find.mockImplementation(() => queryChain(players));
+    mockMemberCounts(players.length);
     serverModel.find.mockImplementation(() => queryChain([serverRecord()]));
   }
 
-  it('returns members for a tribe name match and leaves tribe logs out', async () => {
+  it('counts members for a tribe name match and leaves tribe logs out', async () => {
     mockSearch([
       playerRecord({ fileUpdated: '2026-01-01T00:00:00.000Z' }),
       playerRecord({
@@ -132,9 +140,11 @@ describe('TribesService', () => {
       { tribeLogs: 0 }
     );
     expect(tribeModel.aggregate).not.toHaveBeenCalled();
-    expect(playerModel.find).toHaveBeenCalledWith({
-      $or: [{ game: 'ark-ascended', server: serverId, tribeId: 9 }],
-    });
+    expect(playerModel.find).not.toHaveBeenCalled();
+    expect(playerModel.aggregate).toHaveBeenCalledWith([
+      { $match: { $or: [{ game: 'ark-ascended', server: serverId, tribeId: 9 }] } },
+      { $group: { _id: { server: '$server', tribeId: '$tribeId' }, count: { $sum: 1 } } },
+    ]);
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({
       id: tribeDocId,
@@ -147,9 +157,8 @@ describe('TribesService', () => {
       ownerId: 1001,
       fileUpdated: collectedAt,
     });
-    expect(result[0].members.map((member) => member.characterName)).toEqual(['Bea', 'Ada']);
-    expect(result[0].members[0].tribeName).toBe('Alpha');
-    expect(result[0].members[0].playerId).toBe(1002);
+    expect(result[0].memberCount).toBe(2);
+    expect(result[0].members).toEqual([]);
     expect(JSON.stringify(result)).not.toContain('secret log');
     expect(JSON.stringify(result)).not.toContain('tribeLogs');
 
@@ -194,37 +203,83 @@ describe('TribesService', () => {
     const result = await service.search({ game: 'ark-ascended', name: 'Missing' });
 
     expect(result).toEqual([]);
-    expect(tribeChains[0].limit).toHaveBeenCalledWith(LOOKUP_RESULT_LIMIT);
+    expect(tribeChains[0].sort).toHaveBeenCalledWith({ fileUpdated: -1, _id: -1 });
+    expect(tribeChains[0].skip).toHaveBeenCalledWith(0);
+    expect(tribeChains[0].limit).toHaveBeenCalledWith(SEARCH_PAGE_DEFAULT_LIMIT);
     expect(playerModel.find).not.toHaveBeenCalled();
+    expect(playerModel.aggregate).not.toHaveBeenCalled();
   });
 
   it('inner-joins the server when server.mapName is set', async () => {
     tribeModel.aggregate.mockReturnValue({ exec: jest.fn().mockResolvedValue([tribeRecord()]) });
     tribeModel.find.mockImplementation(() => queryChain([{ server: serverId, tribeId: 9, name: 'Alpha' }]));
     playerModel.find.mockImplementation(() => queryChain([playerRecord()]));
+    mockMemberCounts(1);
     serverModel.find.mockImplementation(() => queryChain([serverRecord()]));
 
     const result = await service.search({ game: 'ark-ascended', server: { mapName: 'TheIsland' } });
     const stages = tribeModel.aggregate.mock.calls[0][0] as Array<{
       $match?: Record<string, unknown>;
       $lookup?: { from?: string };
+      $sort?: Record<string, number>;
+      $skip?: number;
       $limit?: number;
     }>;
     const limitAt = stages.findIndex((stage) => stage.$limit !== undefined);
+    const skipAt = stages.findIndex((stage) => stage.$skip !== undefined);
+    const sortAt = stages.findIndex((stage) => stage.$sort !== undefined);
     const serverAt = stages.findIndex((stage) => stage.$lookup?.from === 'game_servers');
     const pattern = stages.find((stage) => stage.$match?.['serverInfo.mapName'])?.$match?.['serverInfo.mapName'] as RegExp;
 
     expect(tribeModel.find.mock.calls.some((call) => 'game' in call[0])).toBe(false);
-    expect(serverAt).toBeLessThan(limitAt);
+    expect(serverAt).toBeLessThan(sortAt);
+    expect(sortAt).toBeLessThan(skipAt);
+    expect(skipAt).toBeLessThan(limitAt);
+    expect(stages[limitAt].$limit).toBe(SEARCH_PAGE_DEFAULT_LIMIT);
     expect(pattern.test('TheIsland')).toBe(true);
     expect(result[0].name).toBe('Alpha');
     expect(result[0].mapName).toBe('TheIsland');
   });
 
-  it('rejects a search that has no field', async () => {
-    await expect(service.search({ game: 'ark-ascended' })).rejects.toBeInstanceOf(BadRequestException);
-    expect(tribeModel.find).not.toHaveBeenCalled();
+  it('lists a game page when no search field is set', async () => {
+    mockSearch([]);
+
+    const result = await service.search({ game: 'ark-ascended' });
+
+    expect(tribeModel.find).toHaveBeenCalledWith({ game: 'ark-ascended' }, { tribeLogs: 0 });
     expect(tribeModel.aggregate).not.toHaveBeenCalled();
+    expect(tribeChains[0].sort).toHaveBeenCalledWith({ fileUpdated: -1, _id: -1 });
+    expect(tribeChains[0].skip).toHaveBeenCalledWith(0);
+    expect(tribeChains[0].limit).toHaveBeenCalledWith(SEARCH_PAGE_DEFAULT_LIMIT);
+    expect(result[0].members).toEqual([]);
+    expect(result[0].memberCount).toBe(0);
+  });
+
+  it('ors a typed name with tribe id and does not and them', async () => {
+    mockSearch([]);
+
+    await service.search({ game: 'ark-ascended', q: '9', offset: 25, limit: 10 });
+
+    const filter = tribeModel.find.mock.calls[0][0] as { name?: RegExp; tribeId?: number; $or: Array<Record<string, unknown>> };
+
+    expect(filter.name).toBeUndefined();
+    expect(filter.tribeId).toBeUndefined();
+    expect(filter.$or).toHaveLength(2);
+    expect((filter.$or[0].name as RegExp).test('9')).toBe(true);
+    expect(filter.$or[1]).toEqual({ tribeId: 9 });
+    expect(tribeChains[0].skip).toHaveBeenCalledWith(25);
+    expect(tribeChains[0].limit).toHaveBeenCalledWith(10);
+  });
+
+  it('ors only the tribe name when the term is not an id', async () => {
+    mockSearch([]);
+
+    await service.search({ game: 'ark-evolved', q: ' Alpha ' });
+
+    const filter = tribeModel.find.mock.calls[0][0] as { $or: Array<Record<string, unknown>> };
+
+    expect(filter.$or).toHaveLength(1);
+    expect((filter.$or[0].name as RegExp).test('alpha')).toBe(true);
   });
 
   it('loads one tribe by document id', async () => {
@@ -242,6 +297,7 @@ describe('TribesService', () => {
       mapName: 'TheIsland',
     });
     expect(result.members.map((member) => member.characterName)).toEqual(['Ada']);
+    expect(playerModel.aggregate).not.toHaveBeenCalled();
     expect(JSON.stringify(result)).not.toContain('secret log');
   });
 

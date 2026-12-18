@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
@@ -8,7 +8,7 @@ import { GameServerPlayer, GameServerPlayerDocument } from '../servers/schemas/g
 import { GameServerTribe, GameServerTribeDocument } from '../servers/schemas/game-server-tribe.schema';
 import { PlayerSearchQueryDto } from './dto/player-search-query.dto';
 import { PlayerLookup, PlayerLookupDocument, toPlayerLookup } from './player-lookup';
-import { buildPlayerSearchPipeline, playerSearchHasFilter } from './player-search';
+import { buildPlayerSearchPipeline } from './player-search';
 
 interface PlayerSearchRow extends PlayerLookupDocument {
   tribe: Array<{ _id?: unknown; name?: string }>;
@@ -36,10 +36,6 @@ export class PlayersService {
   }
 
   public async search(query: PlayerSearchQueryDto): Promise<PlayerLookup[]> {
-    if (!playerSearchHasFilter(query)) {
-      throw new BadRequestException('At least one player search field is required');
-    }
-
     const pipeline = buildPlayerSearchPipeline(
       {
         tribes: this.tribes.collection.collectionName,

@@ -4,20 +4,24 @@
   </div>
 </form>
 
-<ng-container *ngIf="(searchData | async)?.length > 0">
-  <div class="wire-container">
-    <supremegaming-player-table
-      [data]="(searchData | async)"
-      [showAvatar]="showAvatar"
-      [showCount]="showCount"
-      [columnsVisible]="columnsVisible"
-      [columnLabels]="columnLabels"
-      [playerDetailsRoute]="playerDetailsRoute"
-      [tribeDetailsRoute]="tribeDetailsRoute"
-    ></supremegaming-player-table>
-  </div>
-</ng-container>
+<div class="wire-container" *ngIf="showResults">
+  <p *ngIf="loading && rows.length === 0">Loading...</p>
+
+  <supremegaming-player-table
+    #results
+    *ngIf="rows.length > 0"
+    [data]="rows"
+    [virtualScroll]="true"
+    [showAvatar]="showAvatar"
+    [showCount]="showCount"
+    [columnsVisible]="columnsVisible"
+    [columnLabels]="columnLabels"
+    [playerDetailsRoute]="playerDetailsRoute"
+    [tribeDetailsRoute]="tribeDetailsRoute"
+    (nearEnd)="loadMore()"
+  ></supremegaming-player-table>
+</div>
 
 <div class="search-feedback">
-  <p *ngIf="(searchTerm | async)?.length > 0 && (searchData | async)?.length === 0">There's nothing here Jim...</p>
+  <p *ngIf="showEmpty">There's nothing here Jim...</p>
 </div>

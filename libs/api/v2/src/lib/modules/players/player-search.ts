@@ -1,6 +1,6 @@
 import { PipelineStage } from 'mongoose';
 
-import { containsPattern, LOOKUP_RESULT_LIMIT } from '../../search/game-data-search';
+import { containsPattern, SEARCH_TERM_LIMIT, searchPage } from '../../search/game-data-search';
 import { PlayerSearchQueryDto } from './dto/player-search-query.dto';
 
 export interface PlayerSearchCollections {
@@ -8,22 +8,40 @@ export interface PlayerSearchCollections {
   servers: string;
 }
 
-export function playerSearchHasFilter(query: PlayerSearchQueryDto): boolean {
-  return Boolean(
-    query.characterName ||
-      query.playerName ||
-      query.steamId ||
-      query.eosId ||
-      query.playerId !== undefined ||
-      query.tribe?.name ||
-      query.server?.mapName
-  );
+const PAGE_SORT = { fileUpdated: -1, _id: -1 } as const;
+
+export function playerTermClauses(term: string): Array<Record<string, unknown>> {
+  const trimmed = term.trim().slice(0, SEARCH_TERM_LIMIT);
+
+  if (!trimmed) {
+    return [];
+  }
+
+  const clauses: Array<Record<string, unknown>> = [
+    { characterName: containsPattern(trimmed) },
+    { playerName: containsPattern(trimmed) },
+  ];
+
+  if (/^\d{17}$/.test(trimmed)) {
+    clauses.push({ steamId: containsPattern(trimmed) });
+  }
+
+  if (/^[0-9a-fA-F]{32}$/.test(trimmed)) {
+    clauses.push({ eosId: containsPattern(trimmed) });
+  }
+
+  if (/^\d+$/.test(trimmed)) {
+    const playerId = Number(trimmed);
+
+    if (Number.isSafeInteger(playerId)) {
+      clauses.push({ playerId });
+    }
+  }
+
+  return clauses;
 }
 
-export function buildPlayerSearchPipeline(
-  collections: PlayerSearchCollections,
-  query: PlayerSearchQueryDto
-): PipelineStage[] {
+export function buildPlayerSearchPipeline(collections: PlayerSearchCollections, query: PlayerSearchQueryDto): PipelineStage[] {
   const match: Record<string, unknown> = {};
 
   if (query.game) {
@@ -50,6 +68,12 @@ export function buildPlayerSearchPipeline(
     match.playerId = query.playerId;
   }
 
+  const termClauses = query.q ? playerTermClauses(query.q) : [];
+
+  if (termClauses.length > 0) {
+    match.$or = termClauses;
+  }
+
   const stages: PipelineStage[] = [{ $match: match }];
   const tribeFilter = query.tribe?.name ? containsPattern(query.tribe.name) : undefined;
   const mapFilter = query.server?.mapName ? containsPattern(query.server.mapName) : undefined;
@@ -62,7 +86,9 @@ export function buildPlayerSearchPipeline(
     stages.push(serverLookup(collections.servers), { $match: { 'serverInfo.mapName': mapFilter } });
   }
 
-  stages.push({ $sort: { fileUpdated: -1 } }, { $limit: LOOKUP_RESULT_LIMIT });
+  const page = searchPage(query);
+
+  stages.push({ $sort: PAGE_SORT }, { $skip: page.offset }, { $limit: page.limit });
 
   if (!tribeFilter) {
     stages.push(tribeLookup(collections.tribes));

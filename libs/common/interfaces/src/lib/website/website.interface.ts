@@ -151,6 +151,7 @@ export interface TribeLookup {
   name?: string;
   ownerId?: number;
   fileUpdated?: string;
+  memberCount?: number;
   members: Array<PlayerLookup>;
 }
 

@@ -1,14 +1,18 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { forkJoin, Observable, of } from 'rxjs';
-import { map, pluck } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { pluck } from 'rxjs/operators';
 
 import { SupremeGamingEnvironment, GameServerTribesResponse, TribeLookup } from '@supremegaming/common/interfaces';
 import { EnvironmentService } from '@supremegaming/common/ngx';
 
-import { tribeSearchRequests, TribeSearchRequest } from './tribe-search-requests';
+const SEARCH_TERM_LIMIT = 80;
 
-const TRIBE_SEARCH_LIMIT = 50;
+interface TribeListQuery {
+  game: string;
+  q?: string;
+  offset?: number;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -23,16 +27,14 @@ export class TribesService {
     return this.http.get<TribeLookup>(`${this.v2Url}/${id}`);
   }
 
-  public searchTribes(game: string, term: string): Observable<Array<TribeLookup>> {
-    const requests = tribeSearchRequests(game, term);
+  public searchTribes(game: string, term: string, offset = 0): Observable<Array<TribeLookup>> {
+    const q = term.trim().slice(0, SEARCH_TERM_LIMIT);
 
-    if (requests.length === 0) {
-      return of([]);
-    }
-
-    return forkJoin(requests.map((request) => this.getTribes(request))).pipe(
-      map((groups) => mergeById(groups).slice(0, TRIBE_SEARCH_LIMIT))
-    );
+    return this.getTribes({
+      game,
+      q: q.length > 0 ? q : undefined,
+      offset: offset > 0 ? offset : undefined,
+    });
   }
 
   public searchTribesForGame(game: string, term: string) {
@@ -49,29 +51,19 @@ export class TribesService {
     return `${this.resourceUrl}/${game}/q`;
   }
 
-  private getTribes(query: TribeSearchRequest): Observable<Array<TribeLookup>> {
-    let params = new HttpParams();
-
-    for (const [key, value] of Object.entries(query)) {
-      if (value !== undefined) {
-        params = params.set(key, String(value));
-      }
-    }
-
-    return this.http.get<Array<TribeLookup>>(this.v2Url, { params });
+  private getTribes(query: TribeListQuery): Observable<Array<TribeLookup>> {
+    return this.http.get<Array<TribeLookup>>(this.v2Url, { params: toParams(query) });
   }
 }
 
-function mergeById(groups: Array<Array<TribeLookup>>): Array<TribeLookup> {
-  const tribes = new Map<string, TribeLookup>();
+function toParams(query: TribeListQuery): HttpParams {
+  let params = new HttpParams();
 
-  for (const group of groups) {
-    for (const tribe of group) {
-      if (!tribes.has(tribe.id)) {
-        tribes.set(tribe.id, tribe);
-      }
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined) {
+      params = params.set(key, String(value));
     }
   }
 
-  return [...tribes.values()];
+  return params;
 }

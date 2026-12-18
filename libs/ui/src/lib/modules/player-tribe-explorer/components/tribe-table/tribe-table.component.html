@@ -1,22 +1,47 @@
-<table>
-  <thead>
-    <tr>
-      <th *ngIf="showCount">#</th>
-      <th *ngFor="let title of columnLabels">{{ title }}</th>
-    </tr>
-  </thead>
+<ng-container *ngIf="virtualScroll; else plainTable">
+  <div class="virtual-table" [style.--columns]="columnTemplate">
+    <div class="virtual-header">
+      <span *ngIf="showCount">#</span>
+      <span *ngFor="let title of columnLabels">{{ title }}</span>
+    </div>
 
-  <tbody>
-    <tr *ngFor="let tribe of data; let i = index">
-      <td *ngIf="showCount"><span class="character-count">{{ i + 1 }}.</span></td>
+    <cdk-virtual-scroll-viewport [itemSize]="rowHeight" class="list-viewport" (scrolledIndexChange)="onScrolledIndex($event)">
+      <div *cdkVirtualFor="let tribe of data; let i = index" class="virtual-row">
+        <span *ngIf="showCount">{{ i + 1 }}.</span>
 
-      <td class="name-and-avatar" *ngIf="columnsVisible | includes : 'name'">
-        <a *ngIf="tribe.id" [routerLink]="[tribeDetailsRoute, tribe.id]" routerLinkActive="router-link-active">{{ tribe.name }}</a>
-      </td>
+        <span *ngIf="columnsVisible | includes : 'name'">
+          <a *ngIf="tribe.id" [routerLink]="[tribeDetailsRoute, tribe.id]">{{ tribe.name }}</a>
+        </span>
 
-      <td *ngIf="columnsVisible | includes : 'memberCount'">{{ tribe.members.length }}</td>
+        <span *ngIf="columnsVisible | includes : 'memberCount'">{{ tribe.memberCount ?? tribe.members.length }}</span>
 
-      <td *ngIf="columnsVisible | includes : 'mapName'">{{ tribe.mapName }}</td>
-    </tr>
-  </tbody>
-</table>
+        <span *ngIf="columnsVisible | includes : 'mapName'">{{ tribe.mapName }}</span>
+      </div>
+    </cdk-virtual-scroll-viewport>
+  </div>
+</ng-container>
+
+<ng-template #plainTable>
+  <table>
+    <thead>
+      <tr>
+        <th *ngIf="showCount">#</th>
+        <th *ngFor="let title of columnLabels">{{ title }}</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let tribe of data; let i = index">
+        <td *ngIf="showCount"><span class="character-count">{{ i + 1 }}.</span></td>
+
+        <td class="name-and-avatar" *ngIf="columnsVisible | includes : 'name'">
+          <a *ngIf="tribe.id" [routerLink]="[tribeDetailsRoute, tribe.id]" routerLinkActive="router-link-active">{{ tribe.name }}</a>
+        </td>
+
+        <td *ngIf="columnsVisible | includes : 'memberCount'">{{ tribe.memberCount ?? tribe.members.length }}</td>
+
+        <td *ngIf="columnsVisible | includes : 'mapName'">{{ tribe.mapName }}</td>
+      </tr>
+    </tbody>
+  </table>
+</ng-template>

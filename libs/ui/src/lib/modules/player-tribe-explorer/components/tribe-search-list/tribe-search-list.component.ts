@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { TribeLookup } from '@supremegaming/common/interfaces';
@@ -24,15 +25,17 @@ export class TribeSearchListComponent extends AbstractSearchListComponent<TribeL
     super(fb, router, route);
   }
 
-  public getData() {
-    const { search } = this.form.getRawValue();
-
+  public getPage(term: string, offset: number): Observable<Array<TribeLookup>> {
     if (this.game === 'atlas') {
+      if (term.trim() === '') {
+        return of([]);
+      }
+
       return this.ts
-        .searchTribesForGame(this.game, search)
+        .searchTribesForGame(this.game, term)
         .pipe(map((tribes) => tribes.map((tribe) => legacyTribeToLookup(tribe, this.game))));
     }
 
-    return this.ts.searchTribes(this.game, search);
+    return this.ts.searchTribes(this.game, term, offset);
   }
 }

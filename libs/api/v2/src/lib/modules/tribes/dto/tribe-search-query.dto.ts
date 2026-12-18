@@ -1,10 +1,11 @@
 import { Type } from 'class-transformer';
 import { IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
 
+import { SearchPageQueryDto } from '../../../search/search-page-query.dto';
 import { TrimString } from '../../../dto/transforms';
 import { ServerRelationFilterDto } from '../../players/dto/relation-filter.dto';
 
-export class TribeSearchQueryDto {
+export class TribeSearchQueryDto extends SearchPageQueryDto {
   @IsString()
   @IsNotEmpty()
   public game: string;

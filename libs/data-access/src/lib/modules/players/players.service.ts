@@ -1,14 +1,20 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { forkJoin, Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 
 import { EnvironmentService } from '@supremegaming/common/ngx';
 import { GameServerPlayer, GameServerPlayersResponse, PlayerLookup, SupremeGamingEnvironment } from '@supremegaming/common/interfaces';
 
-import { playerSearchRequests, PlayerSearchRequest } from './player-search-requests';
+const SEARCH_TERM_LIMIT = 80;
 
-const PLAYER_SEARCH_LIMIT = 50;
+interface PlayerListQuery {
+  game?: string;
+  q?: string;
+  steamId?: string;
+  offset?: number;
+  limit?: number;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -23,12 +29,18 @@ export class PlayersService {
     return this.http.get<PlayerLookup>(`${this.v2Url}/${id}`);
   }
 
-  public searchPlayers(game: string | undefined, term: string): Observable<Array<PlayerLookup>> {
-    return this.search(playerSearchRequests(game, term));
+  public searchPlayers(game: string | undefined, term: string, offset = 0): Observable<Array<PlayerLookup>> {
+    const q = term.trim().slice(0, SEARCH_TERM_LIMIT);
+
+    return this.getPlayers({
+      game,
+      q: q.length > 0 ? q : undefined,
+      offset: offset > 0 ? offset : undefined,
+    });
   }
 
   public searchPlayersBySteamId(game: string, steamId: string): Observable<Array<PlayerLookup>> {
-    return this.getPlayers({ game, steamId });
+    return this.getPlayers({ game, steamId, limit: 50 });
   }
 
   public searchPlayersForGame(game: string, term: string, sortByLastOnline?: boolean): Observable<Array<GameServerPlayer>> {
@@ -56,22 +68,12 @@ export class PlayersService {
     return `${this.resourceUrl}/${game}/q`;
   }
 
-  private search(requests: PlayerSearchRequest[]): Observable<Array<PlayerLookup>> {
-    if (requests.length === 0) {
-      return of([]);
-    }
-
-    return forkJoin(requests.map((request) => this.getPlayers(request))).pipe(
-      map((groups) => mergeById(groups).sort(byFileUpdated).slice(0, PLAYER_SEARCH_LIMIT))
-    );
-  }
-
-  private getPlayers(query: PlayerSearchRequest): Observable<Array<PlayerLookup>> {
+  private getPlayers(query: PlayerListQuery): Observable<Array<PlayerLookup>> {
     return this.http.get<Array<PlayerLookup>>(this.v2Url, { params: toParams(query) });
   }
 }
 
-function toParams(query: PlayerSearchRequest): HttpParams {
+function toParams(query: PlayerListQuery): HttpParams {
   let params = new HttpParams();
 
   for (const [key, value] of Object.entries(query)) {
@@ -81,22 +83,4 @@ function toParams(query: PlayerSearchRequest): HttpParams {
   }
 
   return params;
-}
-
-function mergeById(groups: Array<Array<PlayerLookup>>): Array<PlayerLookup> {
-  const players = new Map<string, PlayerLookup>();
-
-  for (const group of groups) {
-    for (const player of group) {
-      if (!players.has(player.id)) {
-        players.set(player.id, player);
-      }
-    }
-  }
-
-  return [...players.values()];
-}
-
-function byFileUpdated(left: PlayerLookup, right: PlayerLookup): number {
-  return (right.fileUpdated ?? '').localeCompare(left.fileUpdated ?? '');
 }

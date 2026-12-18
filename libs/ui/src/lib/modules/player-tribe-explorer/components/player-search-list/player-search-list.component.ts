@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { PlayerLookup } from '@supremegaming/common/interfaces';
@@ -24,15 +25,17 @@ export class PlayerSearchListComponent extends AbstractSearchListComponent<Playe
     super(fb, router, route);
   }
 
-  public getData() {
-    const { search } = this.form.getRawValue();
-
+  public getPage(term: string, offset: number): Observable<Array<PlayerLookup>> {
     if (this.game === 'atlas') {
+      if (term.trim() === '') {
+        return of([]);
+      }
+
       return this.ps
-        .searchPlayersForGame(this.game, search, true)
+        .searchPlayersForGame(this.game, term, true)
         .pipe(map((players) => players.map((player) => legacyPlayerToLookup(player, this.game))));
     }
 
-    return this.ps.searchPlayers(this.game, search);
+    return this.ps.searchPlayers(this.game, term, offset);
   }
 }

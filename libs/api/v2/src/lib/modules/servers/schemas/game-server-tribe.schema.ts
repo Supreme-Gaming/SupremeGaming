@@ -39,3 +39,4 @@ export class GameServerTribe {
 export type GameServerTribeDocument = HydratedDocument<GameServerTribe>;
 export const GameServerTribeSchema = SchemaFactory.createForClass(GameServerTribe);
 GameServerTribeSchema.index({ server: 1, tribeId: 1 }, { unique: true });
+GameServerTribeSchema.index({ game: 1, fileUpdated: -1, _id: -1 });

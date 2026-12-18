@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -14,7 +15,7 @@ import { TribeDetailsComponent } from './components/tribe-details/tribe-details.
 import { PlayerDetailsComponent } from './components/player-details/player-details.component';
 
 @NgModule({
-  imports: [CommonModule, ReactiveFormsModule, PipesModule, RouterModule],
+  imports: [CommonModule, ScrollingModule, ReactiveFormsModule, PipesModule, RouterModule],
   declarations: [
     OnlinePlayerListComponent,
     PlayerSearchListComponent,
