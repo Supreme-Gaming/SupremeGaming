@@ -19,3 +19,7 @@ export function ToStringId(): PropertyDecorator {
 export function ToIsoDate(): PropertyDecorator {
   return Transform(({ value }) => (value instanceof Date ? value.toISOString() : value));
 }
+
+export function TrimString(): PropertyDecorator {
+  return Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
+}

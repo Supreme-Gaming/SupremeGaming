@@ -9,26 +9,26 @@ const collectedAt = '2026-08-23T07:00:00.000Z';
 
 function player(id: number, name = `player-${id}`): GameDataPlayer {
   return {
-    PlayerName: name,
-    Level: 1,
-    TotalEngramPoints: 0,
-    CharacterName: name,
-    TribeId: false,
-    PlayerId: id,
-    FileCreated: collectedAt,
-    FileUpdated: collectedAt,
+    playerName: name,
+    level: 1,
+    totalEngramPoints: 0,
+    characterName: name,
+    tribeId: null,
+    playerId: id,
+    fileCreated: collectedAt,
+    fileUpdated: collectedAt,
   };
 }
 
 function tribe(id: number, log = `log-${id}`): GameDataTribe {
   return {
-    Name: `tribe-${id}`,
-    OwnerId: id,
-    Id: id,
-    TribeLogs: [log],
-    TribeMemberNames: [`member-${id}`],
-    FileCreated: collectedAt,
-    FileUpdated: collectedAt,
+    name: `tribe-${id}`,
+    ownerId: id,
+    tribeId: id,
+    tribeLogs: [log],
+    tribeMemberNames: [`member-${id}`],
+    fileCreated: collectedAt,
+    fileUpdated: collectedAt,
   };
 }
 

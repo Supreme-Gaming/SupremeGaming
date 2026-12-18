@@ -15,27 +15,27 @@ export class GameServerTribe {
   collectedAt: Date;
 
   @Prop()
-  Name: string;
+  name?: string;
 
   @Prop()
-  OwnerId: number;
+  ownerId?: number;
 
   @Prop({ required: true })
-  Id: number;
+  tribeId: number;
 
   @Prop({ type: [String], default: [] })
-  TribeLogs: string[];
+  tribeLogs: string[];
 
   @Prop({ type: [String], default: [] })
-  TribeMemberNames: string[];
+  tribeMemberNames: string[];
 
   @Prop()
-  FileCreated: string;
+  fileCreated?: string;
 
   @Prop()
-  FileUpdated: string;
+  fileUpdated?: string;
 }
 
 export type GameServerTribeDocument = HydratedDocument<GameServerTribe>;
 export const GameServerTribeSchema = SchemaFactory.createForClass(GameServerTribe);
-GameServerTribeSchema.index({ server: 1, Id: 1 }, { unique: true });
+GameServerTribeSchema.index({ server: 1, tribeId: 1 }, { unique: true });

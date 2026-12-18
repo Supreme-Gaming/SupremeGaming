@@ -1,8 +1,16 @@
 import { AGENT_GAME_TYPES, type GameDataPlayer, type GameDataSnapshot, type GameDataTribe } from '@supremegaming/agent/core';
 import ArkFiles from '@supremegaming/ark-files';
 
-type ArkPlayerRecord = Omit<Partial<GameDataPlayer>, 'SteamId'> & { Tribe?: unknown; SteamId?: string | number };
-type ArkTribeRecord = Partial<GameDataTribe> & { Players?: unknown };
+type ArkPlayerRecord = Omit<Partial<GameDataPlayer>, 'steamId' | 'tribeId'> & {
+  tribe?: unknown;
+  steamId?: string | number;
+  tribeId?: number | null;
+};
+
+type ArkTribeRecord = Omit<Partial<GameDataTribe>, 'tribeId'> & {
+  players?: unknown;
+  id?: number | null;
+};
 
 type ArkBinaryFormats = { ASE: string; ASA: string };
 
@@ -20,28 +28,28 @@ function loadArkFiles(): ArkFilesConstructor {
 
 export function flattenArkPlayer(player: ArkPlayerRecord): GameDataPlayer {
   return {
-    PlayerName: player.PlayerName ?? '',
-    Level: player.Level ?? 0,
-    TotalEngramPoints: player.TotalEngramPoints ?? 0,
-    CharacterName: player.CharacterName ?? '',
-    TribeId: player.TribeId ?? false,
-    EosId: player.EosId,
-    SteamId: player.SteamId != null ? String(player.SteamId) : undefined,
-    PlayerId: player.PlayerId ?? 0,
-    FileCreated: player.FileCreated ?? '',
-    FileUpdated: player.FileUpdated ?? '',
+    playerName: player.playerName ?? '',
+    level: player.level ?? 0,
+    totalEngramPoints: player.totalEngramPoints ?? 0,
+    characterName: player.characterName ?? '',
+    tribeId: player.tribeId ?? null,
+    eosId: player.eosId,
+    steamId: player.steamId != null ? String(player.steamId) : undefined,
+    playerId: player.playerId ?? 0,
+    fileCreated: player.fileCreated ?? '',
+    fileUpdated: player.fileUpdated ?? '',
   };
 }
 
 export function flattenArkTribe(tribe: ArkTribeRecord): GameDataTribe {
   return {
-    Name: tribe.Name ?? '',
-    OwnerId: tribe.OwnerId ?? 0,
-    Id: tribe.Id ?? 0,
-    TribeLogs: tribe.TribeLogs ?? [],
-    TribeMemberNames: tribe.TribeMemberNames ?? [],
-    FileCreated: tribe.FileCreated ?? '',
-    FileUpdated: tribe.FileUpdated ?? '',
+    name: tribe.name ?? '',
+    ownerId: tribe.ownerId ?? 0,
+    tribeId: tribe.id ?? 0,
+    tribeLogs: tribe.tribeLogs ?? [],
+    tribeMemberNames: tribe.tribeMemberNames ?? [],
+    fileCreated: tribe.fileCreated ?? '',
+    fileUpdated: tribe.fileUpdated ?? '',
   };
 }
 

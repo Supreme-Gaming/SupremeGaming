@@ -28,27 +28,27 @@ const { ArkBinaryFormats } = mockedArkFiles;
 
 describe('ark parser', () => {
   const tribe = {
-    Players: [{ PlayerName: 'cycle' }],
-    Name: 'Alpha',
-    OwnerId: 1,
-    Id: 9,
-    TribeLogs: ['log'],
-    TribeMemberNames: ['Ada'],
-    FileCreated: '2026-01-01T00:00:00.000Z',
-    FileUpdated: '2026-01-02T00:00:00.000Z',
+    players: [{ playerName: 'cycle' }],
+    name: 'Alpha',
+    ownerId: 1,
+    id: 9,
+    tribeLogs: ['log'],
+    tribeMemberNames: ['Ada'],
+    fileCreated: '2026-01-01T00:00:00.000Z',
+    fileUpdated: '2026-01-02T00:00:00.000Z',
   };
   const player = {
-    Tribe: tribe,
-    PlayerName: 'Ada',
-    Level: 80,
-    TotalEngramPoints: 12,
-    CharacterName: 'Ada',
-    TribeId: 9,
-    EosId: 'eos-1',
-    SteamId: 76561198000000000,
-    PlayerId: 1001,
-    FileCreated: '2026-01-01T00:00:00.000Z',
-    FileUpdated: '2026-01-02T00:00:00.000Z',
+    tribe,
+    playerName: 'Ada',
+    level: 80,
+    totalEngramPoints: 12,
+    characterName: 'Ada',
+    tribeId: 9,
+    eosId: 'eos-1',
+    steamId: 76561198000000000,
+    playerId: 1001,
+    fileCreated: '2026-01-01T00:00:00.000Z',
+    fileUpdated: '2026-01-02T00:00:00.000Z',
   };
 
   beforeEach(() => {
@@ -74,40 +74,40 @@ describe('ark parser', () => {
     expect(() => parseGameData('/opt/asa', 'minecraft')).toThrow("Unsupported game 'minecraft'");
   });
 
-  it('strips circular Tribe.Players / Player.Tribe graphs', () => {
+  it('strips circular tribe.players / player.tribe graphs', () => {
     const snapshot = parseGameData('/opt/asa', AGENT_GAME_TYPES.ARK_ASCENDED);
 
     expect(snapshot.game).toBe(AGENT_GAME_TYPES.ARK_ASCENDED);
     expect(snapshot.players).toHaveLength(1);
     expect(snapshot.tribes).toHaveLength(1);
-    expect(snapshot.players[0]).not.toHaveProperty('Tribe');
-    expect(snapshot.tribes[0]).not.toHaveProperty('Players');
+    expect(snapshot.players[0]).not.toHaveProperty('tribe');
+    expect(snapshot.tribes[0]).not.toHaveProperty('players');
     expect(snapshot.players[0]).toEqual({
-      PlayerName: 'Ada',
-      Level: 80,
-      TotalEngramPoints: 12,
-      CharacterName: 'Ada',
-      TribeId: 9,
-      EosId: 'eos-1',
-      SteamId: '76561198000000000',
-      PlayerId: 1001,
-      FileCreated: '2026-01-01T00:00:00.000Z',
-      FileUpdated: '2026-01-02T00:00:00.000Z',
+      playerName: 'Ada',
+      level: 80,
+      totalEngramPoints: 12,
+      characterName: 'Ada',
+      tribeId: 9,
+      eosId: 'eos-1',
+      steamId: '76561198000000000',
+      playerId: 1001,
+      fileCreated: '2026-01-01T00:00:00.000Z',
+      fileUpdated: '2026-01-02T00:00:00.000Z',
     });
     expect(snapshot.tribes[0]).toEqual({
-      Name: 'Alpha',
-      OwnerId: 1,
-      Id: 9,
-      TribeLogs: ['log'],
-      TribeMemberNames: ['Ada'],
-      FileCreated: '2026-01-01T00:00:00.000Z',
-      FileUpdated: '2026-01-02T00:00:00.000Z',
+      name: 'Alpha',
+      ownerId: 1,
+      tribeId: 9,
+      tribeLogs: ['log'],
+      tribeMemberNames: ['Ada'],
+      fileCreated: '2026-01-01T00:00:00.000Z',
+      fileUpdated: '2026-01-02T00:00:00.000Z',
     });
   });
 
-  it('omits nested cycles from flatten helpers and keeps SteamId as a string', () => {
-    expect(flattenArkPlayer(player)).not.toHaveProperty('Tribe');
-    expect(flattenArkPlayer(player).SteamId).toBe('76561198000000000');
-    expect(flattenArkTribe(tribe)).not.toHaveProperty('Players');
+  it('omits nested cycles from flatten helpers and keeps steamId as a string', () => {
+    expect(flattenArkPlayer(player)).not.toHaveProperty('tribe');
+    expect(flattenArkPlayer(player).steamId).toBe('76561198000000000');
+    expect(flattenArkTribe(tribe)).not.toHaveProperty('players');
   });
 });

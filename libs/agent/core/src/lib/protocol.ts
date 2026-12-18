@@ -100,29 +100,33 @@ export interface CancelJobPayload {
   serverId: string;
 }
 
-/** Flattened ARK player — no nested `Tribe` cycle. */
+/** Flattened ARK player — no nested `tribe` cycle. Field names match `@supremegaming/ark-files`. */
 export interface GameDataPlayer {
-  PlayerName: string;
-  Level: number;
-  TotalEngramPoints: number;
-  CharacterName: string;
-  TribeId: number | false;
-  EosId?: string;
-  SteamId?: string;
-  PlayerId: number;
-  FileCreated: string;
-  FileUpdated: string;
+  playerName: string;
+  level: number;
+  totalEngramPoints: number;
+  characterName: string;
+  tribeId: number | null;
+  eosId?: string;
+  steamId?: string;
+  playerId: number;
+  fileCreated: string;
+  fileUpdated: string;
 }
 
-/** Flattened ARK tribe — no nested `Players` cycle. */
+/**
+ * Flattened ARK tribe — no nested `players` cycle.
+ * Ark-files calls the in-game id `id`. Stored and lookup documents call it `tribeId`,
+ * because `id` on a lookup is the document id.
+ */
 export interface GameDataTribe {
-  Name: string;
-  OwnerId: number;
-  Id: number;
-  TribeLogs: string[];
-  TribeMemberNames: string[];
-  FileCreated: string;
-  FileUpdated: string;
+  name: string;
+  ownerId: number;
+  tribeId: number;
+  tribeLogs: string[];
+  tribeMemberNames: string[];
+  fileCreated: string;
+  fileUpdated: string;
 }
 
 export interface GameDataSnapshot {

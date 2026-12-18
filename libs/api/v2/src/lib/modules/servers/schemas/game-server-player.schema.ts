@@ -15,36 +15,36 @@ export class GameServerPlayer {
   collectedAt: Date;
 
   @Prop()
-  PlayerName: string;
+  playerName?: string;
 
   @Prop()
-  Level: number;
+  level?: number;
 
   @Prop()
-  TotalEngramPoints: number;
+  totalEngramPoints?: number;
 
   @Prop()
-  CharacterName: string;
+  characterName?: string;
 
-  @Prop({ type: mongoose.Schema.Types.Mixed })
-  TribeId: number | boolean;
+  @Prop({ type: Number, default: null })
+  tribeId: number | null;
 
   @Prop()
-  EosId: string;
+  eosId?: string;
 
   @Prop({ required: true })
-  PlayerId: number;
+  playerId: number;
 
   @Prop()
-  SteamId: string;
+  steamId?: string;
 
   @Prop()
-  FileCreated: string;
+  fileCreated?: string;
 
   @Prop()
-  FileUpdated: string;
+  fileUpdated?: string;
 }
 
 export type GameServerPlayerDocument = HydratedDocument<GameServerPlayer>;
 export const GameServerPlayerSchema = SchemaFactory.createForClass(GameServerPlayer);
-GameServerPlayerSchema.index({ server: 1, PlayerId: 1 }, { unique: true });
+GameServerPlayerSchema.index({ server: 1, playerId: 1 }, { unique: true });

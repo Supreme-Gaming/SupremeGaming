@@ -1,0 +1,282 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { getModelToken } from '@nestjs/mongoose';
+
+import { toDto } from '../../dto/to-dto';
+import { LOOKUP_RESULT_LIMIT } from '../../search/game-data-search';
+import { GameServer } from '../servers/schemas/game-server.schema';
+import { GameServerPlayer } from '../servers/schemas/game-server-player.schema';
+import { GameServerTribe } from '../servers/schemas/game-server-tribe.schema';
+import { PlayerLookupResponseDto } from './dto/player-lookup-response.dto';
+import { PlayersService } from './players.service';
+
+const serverId = '507f1f77bcf86cd799439011';
+const playerDocId = '507f1f77bcf86cd799439012';
+const collectedAt = '2026-08-23T07:00:00.000Z';
+
+function serverRecord() {
+  return {
+    _id: serverId,
+    port: 7777,
+    map_name: 'TheIsland',
+    game: 'ark-ascended',
+  };
+}
+
+function playerRecord(overrides: Record<string, unknown> = {}) {
+  return {
+    _id: playerDocId,
+    server: serverId,
+    game: 'ark-ascended',
+    playerId: 1001,
+    characterName: 'Ada',
+    playerName: 'AdaSteam',
+    level: 80,
+    steamId: '76561198000000000',
+    eosId: 'eos-1',
+    tribeId: 9,
+    fileUpdated: collectedAt,
+    ...overrides,
+  };
+}
+
+type Stage = {
+  $match?: Record<string, unknown>;
+  $lookup?: { from?: string; as?: string; localField?: string; foreignField?: string; pipeline?: Stage[] };
+  $sort?: Record<string, number>;
+  $limit?: number;
+};
+
+describe('PlayersService', () => {
+  const tribeModel = {
+    find: jest.fn(),
+    collection: { collectionName: 'tribes' },
+  };
+  const playerModel = { find: jest.fn(), findById: jest.fn(), aggregate: jest.fn() };
+  const serverModel = {
+    find: jest.fn(),
+    collection: { collectionName: 'game_servers' },
+  };
+
+  let service: PlayersService;
+
+  beforeEach(async () => {
+    jest.resetAllMocks();
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        PlayersService,
+        { provide: getModelToken(GameServer.name), useValue: serverModel },
+        { provide: getModelToken(GameServerPlayer.name), useValue: playerModel },
+        { provide: getModelToken(GameServerTribe.name), useValue: tribeModel },
+      ],
+    }).compile();
+
+    service = module.get(PlayersService);
+  });
+
+  function mockSearch(rows: unknown[]) {
+    playerModel.aggregate.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(rows),
+    });
+  }
+
+  function pipeline(): Stage[] {
+    return playerModel.aggregate.mock.calls[0][0] as Stage[];
+  }
+
+  it('joins the tribe name and map for a character name match in one pass', async () => {
+    mockSearch([
+      {
+        ...playerRecord(),
+        tribe: [{ name: 'Alpha' }],
+        serverInfo: [{ map_name: 'TheIsland', port: 7777 }],
+      },
+    ]);
+
+    const result = await service.search({ game: 'ark-ascended', characterName: 'Ada' });
+    const stages = pipeline();
+    const tribeLookup = stages.find((stage) => stage.$lookup?.from === 'tribes')?.$lookup;
+    const serverLookup = stages.find((stage) => stage.$lookup?.from === 'game_servers')?.$lookup;
+    const limitAt = stages.findIndex((stage) => stage.$limit !== undefined);
+    const tribeAt = stages.findIndex((stage) => stage.$lookup?.from === 'tribes');
+    const serverAt = stages.findIndex((stage) => stage.$lookup?.from === 'game_servers');
+    const characterName = stages[0].$match?.characterName as RegExp;
+
+    expect(playerModel.aggregate).toHaveBeenCalledTimes(1);
+    expect(playerModel.find).not.toHaveBeenCalled();
+    expect(tribeModel.find).not.toHaveBeenCalled();
+    expect(serverModel.find).not.toHaveBeenCalled();
+    expect(stages[0].$match?.game).toBe('ark-ascended');
+    expect(characterName.test('ada')).toBe(true);
+    expect(characterName.test('Bea')).toBe(false);
+    expect(tribeAt).toBeGreaterThan(limitAt);
+    expect(tribeLookup).toMatchObject({
+      let: { server: '$server', tribeId: '$tribeId' },
+      as: 'tribe',
+      pipeline: [
+        {
+          $match: {
+            $expr: {
+              $and: [{ $eq: ['$server', '$$server'] }, { $eq: ['$tribeId', '$$tribeId'] }],
+            },
+          },
+        },
+        { $project: { _id: 0, name: 1 } },
+        { $limit: 1 },
+      ],
+    });
+    expect(stages).toEqual(expect.arrayContaining([{ $sort: { fileUpdated: -1 } }, { $limit: LOOKUP_RESULT_LIMIT }]));
+    expect(serverAt).toBeGreaterThan(limitAt);
+    expect(serverLookup).toMatchObject({
+      localField: 'server',
+      foreignField: '_id',
+      as: 'serverInfo',
+    });
+    expect(result).toEqual([
+      {
+        id: playerDocId,
+        serverId,
+        game: 'ark-ascended',
+        mapName: 'TheIsland',
+        port: 7777,
+        playerId: 1001,
+        characterName: 'Ada',
+        playerName: 'AdaSteam',
+        level: 80,
+        steamId: '76561198000000000',
+        eosId: 'eos-1',
+        tribeId: 9,
+        tribeName: 'Alpha',
+        fileUpdated: collectedAt,
+      },
+    ]);
+    await expect(toDto(PlayerLookupResponseDto, result)).resolves.toHaveLength(1);
+  });
+
+  it('omits game when the query does not include it', async () => {
+    mockSearch([]);
+
+    await service.search({ characterName: 'Ada' });
+
+    expect(pipeline()[0].$match?.game).toBeUndefined();
+    expect(pipeline()[0].$match?.characterName).toEqual(expect.any(RegExp));
+  });
+
+  it('matches playerId on the player document', async () => {
+    mockSearch([]);
+
+    await service.search({ game: 'ark-ascended', playerId: 1001 });
+
+    expect(pipeline()[0].$match).toEqual({ game: 'ark-ascended', playerId: 1001 });
+    expect(pipeline().some((stage) => stage.$match?.['tribe.name'])).toBe(false);
+  });
+
+  it('inner-joins tribes only when tribe.name is set', async () => {
+    mockSearch([
+      {
+        ...playerRecord(),
+        tribe: [{ name: 'Alpha' }],
+        serverInfo: [serverRecord()],
+      },
+    ]);
+
+    const result = await service.search({ game: 'ark-ascended', tribe: { name: 'Alpha' } });
+    const stages = pipeline();
+    const limitAt = stages.findIndex((stage) => stage.$limit !== undefined);
+    const tribeAt = stages.findIndex((stage) => stage.$lookup?.from === 'tribes');
+    const serverAt = stages.findIndex((stage) => stage.$lookup?.from === 'game_servers');
+    const pattern = stages.find((stage) => stage.$match?.['tribe.name'])?.$match?.['tribe.name'] as RegExp;
+
+    expect(tribeAt).toBeLessThan(limitAt);
+    expect(serverAt).toBeGreaterThan(limitAt);
+    expect(stages.filter((stage) => stage.$lookup?.from === 'tribes')).toHaveLength(1);
+    expect(pattern.test('Alpha')).toBe(true);
+    expect(pattern.test('beta')).toBe(false);
+    expect(result[0].tribeName).toBe('Alpha');
+    expect(result[0].characterName).toBe('Ada');
+  });
+
+  it('inner-joins servers only when server.mapName is set', async () => {
+    mockSearch([]);
+
+    await service.search({ game: 'ark-ascended', characterName: 'Ada', server: { mapName: 'TheIsland' } });
+
+    const stages = pipeline();
+    const limitAt = stages.findIndex((stage) => stage.$limit !== undefined);
+    const tribeAt = stages.findIndex((stage) => stage.$lookup?.from === 'tribes');
+    const serverAt = stages.findIndex((stage) => stage.$lookup?.from === 'game_servers');
+    const pattern = stages.find((stage) => stage.$match?.['serverInfo.map_name'])?.$match?.['serverInfo.map_name'] as RegExp;
+
+    expect(stages[0].$match?.characterName).toEqual(expect.any(RegExp));
+    expect(serverAt).toBeLessThan(limitAt);
+    expect(tribeAt).toBeGreaterThan(limitAt);
+    expect(stages.filter((stage) => stage.$lookup?.from === 'game_servers')).toHaveLength(1);
+    expect(pattern.test('theisland')).toBe(true);
+    expect(pattern.test('Ragnarok')).toBe(false);
+  });
+
+  it('returns a null tribe when tribeId is null', async () => {
+    mockSearch([
+      {
+        ...playerRecord({ tribeId: null }),
+        tribe: [],
+        serverInfo: [serverRecord()],
+      },
+    ]);
+
+    const result = await service.search({ game: 'ark-ascended', characterName: 'Ada' });
+
+    expect(playerModel.aggregate).toHaveBeenCalledTimes(1);
+    expect(result[0].tribeId).toBeNull();
+    expect(result[0].tribeName).toBeNull();
+    expect(result[0].mapName).toBe('TheIsland');
+  });
+
+  it('escapes regex metacharacters in the search term', async () => {
+    mockSearch([]);
+
+    await service.search({ game: 'ark-ascended', characterName: 'a.b' });
+
+    const pattern = pipeline()[0].$match?.characterName as RegExp;
+
+    expect(pattern.test('a.b')).toBe(true);
+    expect(pattern.test('axb')).toBe(false);
+    expect(pattern.flags).toContain('i');
+    expect(pattern.test('A.B')).toBe(true);
+  });
+
+  it('rejects a search that has no field', async () => {
+    await expect(service.search({ game: 'ark-ascended' })).rejects.toBeInstanceOf(BadRequestException);
+    expect(playerModel.aggregate).not.toHaveBeenCalled();
+  });
+
+  it('loads one player by document id', async () => {
+    playerModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(playerRecord()) });
+    serverModel.find.mockReturnValue({ exec: jest.fn().mockResolvedValue([serverRecord()]) });
+    tribeModel.find.mockReturnValue({
+      exec: jest.fn().mockResolvedValue([{ server: serverId, tribeId: 9, name: 'Alpha' }]),
+    });
+
+    const result = await service.getById(playerDocId);
+
+    expect(playerModel.findById).toHaveBeenCalledWith(playerDocId);
+    expect(playerModel.aggregate).not.toHaveBeenCalled();
+    expect(result).toMatchObject({
+      id: playerDocId,
+      serverId,
+      playerId: 1001,
+      characterName: 'Ada',
+      tribeName: 'Alpha',
+      mapName: 'TheIsland',
+      port: 7777,
+    });
+  });
+
+  it('throws when the player does not exist', async () => {
+    playerModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
+
+    await expect(service.getById(playerDocId)).rejects.toBeInstanceOf(NotFoundException);
+    expect(serverModel.find).not.toHaveBeenCalled();
+  });
+});
