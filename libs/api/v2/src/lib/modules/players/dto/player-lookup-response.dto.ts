@@ -7,8 +7,9 @@ export class PlayerLookupResponseDto {
   public id: string;
 
   @Expose()
+  @IsOptional()
   @IsMongoId()
-  public serverId: string;
+  public serverId?: string;
 
   @Expose()
   @IsString()

@@ -31,6 +31,18 @@ export class GameServer {
 
   @Prop({ required: true })
   game: string;
+
+  @Prop()
+  clusterKey?: string;
+
+  @Prop()
+  atlasRedisHost?: string;
+
+  @Prop()
+  atlasRedisPort?: number;
+
+  @Prop()
+  atlasRedisPassword?: string;
 }
 
 export type GameServerDocument = HydratedDocument<GameServer>;

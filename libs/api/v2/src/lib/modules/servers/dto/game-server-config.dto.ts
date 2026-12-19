@@ -32,4 +32,22 @@ export class GameServerConfigDto {
   @IsOptional()
   @IsString()
   public mapName?: string;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  public clusterKey?: string;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  public atlasRedisHost?: string;
+
+  @Expose()
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  public atlasRedisPort?: number;
 }

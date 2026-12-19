@@ -2,7 +2,13 @@
 
 Host-process runtime (`@supremegaming/agent/host`): command dispatcher, BullMQ jobs, heartbeat, and credentials.
 
-The process shell is `apps/supreme-host-agent-node`. Shared protocol types live in [`@supremegaming/agent/core`](../core/README.md). Game-data parsers live in [`@supremegaming/agent/parsers`](../parsers/README.md).
+The process shell is `apps/supreme-host-agent-node`. Shared protocol types live in [`@supremegaming/agent/core`](../core/README.md). Game-data parsers live in [`@supremegaming/agent/parsers`](../parsers/README.md). Atlas Redis collection lives in [`@supremegaming/agent/atlas`](../atlas/README.md).
+
+## Atlas clusters
+
+Atlas game servers are not scraped from host disk. `JobManager` skips local collect schedulers for `game: 'atlas'`. Eligible Atlas servers need `shouldProcess`, `clusterKey`, `atlasRedisHost`, and `atlasRedisPort`.
+
+Every Atlas host can reach the BullMQ Redis used for coordination. Agents elect one scraper per `clusterKey` with lock `atlas-cluster-leader__{clusterKey}`. The leader runs queue `atlas-cluster-jobs__{clusterKey}`, collects from that cluster's Atlas Redis, and POSTs `/clusters/:clusterKey/game-data`. If the leader stops refreshing the lock, another cluster agent takes over. Non-leader agents still handle host commands such as `list-directory`.
 
 `AgentCredentialManager` stores `credentials.json` under `~/.sg-agent` unless the shell passes a directory. The Windows exe uses `%ProgramData%\SupremeGaming\agent`.
 

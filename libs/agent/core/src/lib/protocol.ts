@@ -13,6 +13,7 @@ export const AGENT_COMMAND_TYPES = {
 export const AGENT_GAME_TYPES = {
   ARK_ASCENDED: 'ark-ascended',
   ARK_EVOLVED: 'ark-evolved',
+  ATLAS: 'atlas',
 } as const;
 
 export const AGENT_JOB_TYPES = {
@@ -81,6 +82,10 @@ export interface AgentGameServerConfig {
   serverDirectory?: string;
   serverAltDir?: string;
   mapName?: string;
+  clusterKey?: string;
+  atlasRedisHost?: string;
+  atlasRedisPort?: number;
+  atlasRedisPassword?: string;
 }
 
 export interface AgentHostConfiguration {
@@ -100,38 +105,44 @@ export interface CancelJobPayload {
   serverId: string;
 }
 
-/** Flattened ARK player — no nested `tribe` cycle. Field names match `@supremegaming/ark-files`. */
+/**
+ * Flattened player snapshot. ARK field names match `@supremegaming/ark-files`.
+ * Atlas fills `characterName`, `playerId`, `tribeId`, and `fileUpdated` from `playerinfo`.
+ * `steamId` and `hostPort` are set when `PlayerDataId` joins a current grid; `hostPort` is not stored.
+ */
 export interface GameDataPlayer {
-  playerName: string;
-  level: number;
-  totalEngramPoints: number;
-  characterName: string;
+  playerName?: string;
+  level?: number;
+  totalEngramPoints?: number;
+  characterName?: string;
   tribeId: number | null;
   eosId?: string;
   steamId?: string;
   playerId: number;
-  fileCreated: string;
-  fileUpdated: string;
+  fileCreated?: string;
+  fileUpdated?: string;
+  hostPort?: string;
 }
 
 /**
- * Flattened ARK tribe — no nested `players` cycle.
+ * Flattened tribe snapshot — no nested `players` cycle.
  * Ark-files calls the in-game id `id`. Stored and lookup documents call it `tribeId`,
  * because `id` on a lookup is the document id.
  */
 export interface GameDataTribe {
-  name: string;
-  ownerId: number;
+  name?: string;
+  ownerId?: number;
   tribeId: number;
-  tribeLogs: string[];
-  tribeMemberNames: string[];
-  fileCreated: string;
-  fileUpdated: string;
+  tribeLogs?: string[];
+  tribeMemberNames?: string[];
+  fileCreated?: string;
+  fileUpdated?: string;
 }
 
 export interface GameDataSnapshot {
   game: string;
   collectedAt: string;
+  clusterKey?: string;
   players: GameDataPlayer[];
   tribes: GameDataTribe[];
 }

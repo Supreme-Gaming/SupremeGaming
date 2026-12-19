@@ -311,4 +311,46 @@ describe('TribesService', () => {
     await expect(service.getById(tribeDocId)).rejects.toBeInstanceOf(NotFoundException);
     expect(playerModel.find).not.toHaveBeenCalled();
   });
+
+  it('includes Atlas members on other grids in the same cluster', async () => {
+    const gridB3 = '507f1f77bcf86cd799439021';
+    const gridF6 = '507f1f77bcf86cd799439022';
+    const atlasTribe = {
+      _id: tribeDocId,
+      server: gridF6,
+      game: 'atlas',
+      tribeId: 9,
+      name: 'Company',
+      ownerId: 1001,
+      fileUpdated: collectedAt,
+    };
+    const b3Server = { _id: gridB3, port: 27000, mapName: 'B3', game: 'atlas', clusterKey: 'pve' };
+    const f6Server = { _id: gridF6, port: 27001, mapName: 'F6', game: 'atlas', clusterKey: 'pve' };
+    const memberOnB3 = playerRecord({
+      server: gridB3,
+      game: 'atlas',
+      characterName: 'Ada',
+    });
+
+    tribeModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(atlasTribe) });
+    serverModel.find.mockImplementation(() => queryChain([b3Server, f6Server]));
+    playerModel.find.mockImplementation(() => queryChain([memberOnB3]));
+    tribeModel.find.mockImplementation(() => queryChain([{ ...atlasTribe, name: 'Company' }]));
+
+    const result = await service.getById(tribeDocId);
+
+    expect(playerModel.find).toHaveBeenCalledWith({
+      $or: [
+        {
+          game: 'atlas',
+          tribeId: 9,
+          $or: [{ server: { $in: [gridB3, gridF6] } }, { server: null }, { server: { $exists: false } }],
+        },
+      ],
+    });
+    expect(result.members.map((member) => member.characterName)).toEqual(['Ada']);
+    expect(result.members[0].serverId).toBe(gridB3);
+    expect(result.mapName).toBe('F6');
+    expect(result.port).toBe(27001);
+  });
 });

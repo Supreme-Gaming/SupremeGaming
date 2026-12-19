@@ -1,15 +1,20 @@
 import { AGENT_GAME_TYPES, AGENT_JOB_TYPES, type AgentHostConfiguration } from '@supremegaming/agent/core';
 
 import { runArkParse } from './collect-game-data/ark';
-import { isCollectGameDataEligible, JobManager } from './manager';
+import { isAtlasCollectGameDataEligible, isCollectGameDataEligible, JobManager } from './manager';
 import { COLLECT_GAME_DATA_JOB, collectGameDataSchedulerId } from './queue';
 
 jest.mock('./collect-game-data/ark', () => ({
   runArkParse: jest.fn(),
 }));
 
+jest.mock('@supremegaming/agent/atlas', () => ({
+  collectAtlasGameData: jest.fn(),
+}));
+
 jest.mock('./upload', () => ({
   uploadGameDataSnapshot: jest.fn().mockResolvedValue(undefined),
+  uploadAtlasClusterSnapshot: jest.fn().mockResolvedValue(undefined),
 }));
 
 describe('isCollectGameDataEligible', () => {
@@ -30,6 +35,7 @@ describe('isCollectGameDataEligible', () => {
 
   it('rejects servers that are the wrong game, disabled, or missing a directory', () => {
     expect(isCollectGameDataEligible({ ...base, game: 'ark' })).toBe(false);
+    expect(isCollectGameDataEligible({ ...base, game: AGENT_GAME_TYPES.ATLAS })).toBe(false);
     expect(isCollectGameDataEligible({ ...base, shouldProcess: false })).toBe(false);
     expect(isCollectGameDataEligible({ ...base, serverDirectory: undefined })).toBe(false);
     expect(isCollectGameDataEligible({ ...base, serverDirectory: '' })).toBe(false);
@@ -281,6 +287,86 @@ describe('JobManager.processJob', () => {
       message: "Game server 'gs-eligible' is not set to process",
     });
     expect(queue.add).not.toHaveBeenCalled();
+  });
+});
+
+describe('JobManager Atlas clusters', () => {
+  const atlasServer: AgentHostConfiguration['servers'][number] = {
+    _id: 'gs-atlas',
+    host: 'host-1',
+    port: 57500,
+    rconport: 57501,
+    game: AGENT_GAME_TYPES.ATLAS,
+    shouldProcess: true,
+    clusterKey: 'supreme-atlas',
+    atlasRedisHost: 'atlas-redis',
+    atlasRedisPort: 6379,
+    mapName: 'A1',
+  };
+
+  const queue = {
+    getJobSchedulers: jest.fn().mockResolvedValue([]),
+    removeJobScheduler: jest.fn(),
+    upsertJobScheduler: jest.fn(),
+    add: jest.fn(),
+  };
+
+  const leaderStore = {
+    tryAcquire: jest.fn(),
+    refresh: jest.fn(),
+    release: jest.fn().mockResolvedValue(undefined),
+    close: jest.fn().mockResolvedValue(undefined),
+  };
+
+  const clusterQueue = {
+    add: jest.fn(),
+    close: jest.fn().mockResolvedValue(undefined),
+    getJobs: jest.fn().mockResolvedValue([]),
+    upsertJobScheduler: jest.fn().mockResolvedValue(undefined),
+  };
+
+  let manager: JobManager;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    queue.getJobSchedulers.mockResolvedValue([]);
+    leaderStore.tryAcquire.mockResolvedValue(true);
+    manager = new JobManager({
+      queue: queue as never,
+      apiUrl: 'http://localhost:3333/api',
+      getAccessToken: () => 'token',
+      intervalMs: 60_000,
+      agentId: 'agent-1',
+      redis: { host: 'localhost', port: 6379 },
+      leaderStore,
+      createClusterQueue: () => clusterQueue as never,
+      createClusterQueueEvents: () => ({ close: jest.fn().mockResolvedValue(undefined) } as never),
+      createClusterWorker: () => ({ close: jest.fn().mockResolvedValue(undefined) } as never),
+    });
+    jest.spyOn(console, 'log').mockImplementation();
+  });
+
+  afterEach(async () => {
+    await manager.close();
+    (console.log as jest.Mock).mockRestore?.();
+  });
+
+  it('does not treat Atlas servers as local disk scrape targets', () => {
+    expect(isCollectGameDataEligible(atlasServer)).toBe(false);
+    expect(isAtlasCollectGameDataEligible(atlasServer)).toBe(true);
+    expect(isAtlasCollectGameDataEligible({ ...atlasServer, clusterKey: undefined })).toBe(false);
+  });
+
+  it('does not upsert a local collect scheduler for an Atlas grid server', async () => {
+    await manager.applyConfiguration({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [atlasServer],
+    });
+
+    expect(queue.upsertJobScheduler).not.toHaveBeenCalled();
+    expect(leaderStore.tryAcquire).toHaveBeenCalledWith('supreme-atlas', 'agent-1', 15_000);
+    expect(clusterQueue.upsertJobScheduler).toHaveBeenCalled();
   });
 });
 

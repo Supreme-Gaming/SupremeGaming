@@ -10,12 +10,18 @@ import {
 type GameDataRecord = GameDataPlayer | GameDataTribe;
 
 function emptyBatch(snapshot: GameDataSnapshot): GameDataSnapshot {
-  return {
+  const batch: GameDataSnapshot = {
     game: snapshot.game,
     collectedAt: snapshot.collectedAt,
     players: [],
     tribes: [],
   };
+
+  if (snapshot.clusterKey) {
+    batch.clusterKey = snapshot.clusterKey;
+  }
+
+  return batch;
 }
 
 /** UTF-8 size of one JSON array element, including the separating comma when it is not first. */
@@ -46,8 +52,7 @@ export function planGameDataUploads(
 
   const commit = () => {
     batches.push({
-      game: snapshot.game,
-      collectedAt: snapshot.collectedAt,
+      ...emptyBatch(snapshot),
       players,
       tribes,
     });
@@ -106,6 +111,26 @@ export function planGameDataUploads(
   return batches;
 }
 
+export async function uploadAtlasClusterSnapshot(
+  apiUrl: string,
+  accessToken: string,
+  clusterKey: string,
+  snapshot: GameDataSnapshot,
+  limitBytes = GAME_DATA_UPLOAD_LIMIT_BYTES
+): Promise<void> {
+  const batches = planGameDataUploads(snapshot, limitBytes);
+
+  for (let index = 0; index < batches.length; index++) {
+    const batch = batches[index];
+
+    if (batches.length > 1) {
+      console.log(`[agent] Uploading Atlas cluster batch ${index + 1}/${batches.length} for ${clusterKey}`);
+    }
+
+    await postGameDataBatch(accessToken, `${apiUrl}/clusters/${clusterKey}/game-data`, batch);
+  }
+}
+
 export async function uploadGameDataSnapshot(
   apiUrl: string,
   accessToken: string,
@@ -122,18 +147,13 @@ export async function uploadGameDataSnapshot(
       console.log(`[agent] Uploading game data batch ${index + 1}/${batches.length} for server ${serverId}`);
     }
 
-    await postGameDataBatch(apiUrl, accessToken, serverId, batch);
+    await postGameDataBatch(accessToken, `${apiUrl}/servers/${serverId}/game-data`, batch);
   }
 }
 
-async function postGameDataBatch(
-  apiUrl: string,
-  accessToken: string,
-  serverId: string,
-  batch: GameDataSnapshot
-): Promise<void> {
+async function postGameDataBatch(accessToken: string, url: string, batch: GameDataSnapshot): Promise<void> {
   try {
-    await axios.post(`${apiUrl}/servers/${serverId}/game-data`, batch, {
+    await axios.post(url, batch, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',

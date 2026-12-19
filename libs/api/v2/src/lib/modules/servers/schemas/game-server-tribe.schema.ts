@@ -5,8 +5,8 @@ import { GameServer } from './game-server.schema';
 
 @Schema({ timestamps: true, collection: 'tribes' })
 export class GameServerTribe {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: GameServer.name, required: true })
-  server: mongoose.Types.ObjectId;
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: GameServer.name, default: null })
+  server: mongoose.Types.ObjectId | null;
 
   @Prop({ required: true })
   game: string;

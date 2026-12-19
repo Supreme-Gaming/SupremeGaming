@@ -53,4 +53,15 @@ describe('PlayersService', () => {
     expect(request.request.params.has('limit')).toBe(false);
     request.flush([]);
   });
+
+  it('searches atlas players on the v2 players collection', () => {
+    service.searchPlayers('atlas', ' Pathfinder ', 25).subscribe();
+
+    const request = http.expectOne((call) => call.url === 'http://api/players');
+
+    expect(request.request.params.get('game')).toBe('atlas');
+    expect(request.request.params.get('q')).toBe('Pathfinder');
+    expect(request.request.params.get('offset')).toBe('25');
+    request.flush([]);
+  });
 });

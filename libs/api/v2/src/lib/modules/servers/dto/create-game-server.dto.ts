@@ -18,4 +18,8 @@ export class CreateGameServerDto extends GameServerConfigDto {
   @IsOptional()
   @IsString()
   public serverAltDir?: string;
+
+  @IsOptional()
+  @IsString()
+  public atlasRedisPassword?: string;
 }

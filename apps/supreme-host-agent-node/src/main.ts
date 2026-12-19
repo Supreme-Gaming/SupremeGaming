@@ -64,6 +64,8 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
     apiUrl,
     getAccessToken: () => credManager.getAccessToken(),
     intervalMs: gameDataIntervalMs(),
+    agentId,
+    redis: redisConnection,
   });
 
   const socketTarget = socketConnectionTarget(apiUrl);
