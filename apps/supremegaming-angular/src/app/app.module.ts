@@ -4,7 +4,8 @@ import { HttpClientModule } from '@angular/common/http';
 
 import * as WebFont from 'webfontloader';
 
-import { EnvironmentModule, metadata } from '@supremegaming/common/ngx';
+import { AuthModule } from '@supremegaming/common/ngx/auth';
+import { EnvironmentModule, metadata } from '@supremegaming/common/ngx/core';
 import { UiSkeletonModule } from '@supremegaming/ui';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -28,6 +29,7 @@ WebFont.load({
     UiSkeletonModule,
     HttpClientModule,
     EnvironmentModule.forRoot({ ...environment, metadata }),
+    AuthModule.forRoot(),
     HttpClientModule,
   ],
   declarations: [AppComponent],

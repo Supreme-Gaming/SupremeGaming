@@ -241,7 +241,19 @@
           </div>
         </li>
 
-        <li><a href="http://">Login</a></li>
+        <li *ngIf="!session">
+          <a [href]="steamLoginHref">Login</a>
+        </li>
+        <li *ngIf="session" class="dropdown">
+          <a>{{ session.displayName }} <span class="material-icons">keyboard_arrow_down</span></a>
+          <div class="sub-menu">
+            <ul>
+              <li>
+                <a href="" (click)="logout($event)">Logout</a>
+              </li>
+            </ul>
+          </div>
+        </li>
       </ul>
     </nav>
   </div>

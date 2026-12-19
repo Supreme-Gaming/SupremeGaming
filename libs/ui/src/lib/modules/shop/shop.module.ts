@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 
-import { PipesModule } from '@supremegaming/common/ngx';
+import { PipesModule } from '@supremegaming/common/ngx/core';
 
 import { UIFormsModule } from '../forms/forms.module';
 import { DonationMethodSelectionComponent } from './components/donation-method-selection/donation-method-selection.component';

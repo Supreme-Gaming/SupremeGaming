@@ -23,9 +23,16 @@ const options: AuthModuleOptions = {
     refreshCookie: 'sg_refresh',
     cookieSecure: false,
     accessCookiePath: '/api',
-    refreshCookiePath: '/api/auth',
+    authCookiePath: '/api/auth',
     refreshTtlMs: 60_000,
     successRedirect: 'http://localhost:3333/admin',
+    returnCookie: 'sg_auth_return',
+    returnTtlMs: 600_000,
+    returnOrigins: ['http://localhost:4200'],
+  },
+  redis: {
+    host: 'localhost',
+    port: 6379,
   },
 };
 
@@ -33,7 +40,10 @@ function hash(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-function createService(users: Array<{ id: string; active?: boolean; permissions?: string[] }> = []) {
+function createService(
+  users: Array<{ id: string; active?: boolean; permissions?: string[] }> = [],
+  links: Array<{ user: string; provider: string; steamName?: string }> = []
+) {
   const records: any[] = [];
   const jwtService = {
     sign: jest.fn().mockReturnValue('signed-token'),
@@ -41,6 +51,12 @@ function createService(users: Array<{ id: string; active?: boolean; permissions?
   };
   const userModel = {
     findById: jest.fn(async (id: string) => users.find((user) => user.id === id) ?? null),
+  };
+  const userLinkModel = {
+    findOne: jest.fn(
+      async (query: { user: string; provider: string }) =>
+        links.find((link) => link.user === query.user && link.provider === query.provider) ?? null
+    ),
   };
   const refreshTokenModel = {
     create: jest.fn(async (data: Record<string, unknown>) => {
@@ -64,9 +80,15 @@ function createService(users: Array<{ id: string; active?: boolean; permissions?
       }
     }),
   };
-  const service = new AuthService(jwtService as unknown as JwtService, userModel as any, refreshTokenModel as any, options);
+  const service = new AuthService(
+    jwtService as unknown as JwtService,
+    userModel as any,
+    refreshTokenModel as any,
+    userLinkModel as any,
+    options
+  );
 
-  return { service, jwtService, records, userModel };
+  return { service, jwtService, records, userModel, userLinkModel };
 }
 
 describe('AuthService', () => {
@@ -183,5 +205,21 @@ describe('AuthService', () => {
     );
     expect(response.clearCookie).toHaveBeenCalledWith('sg_access', expect.objectContaining({ path: '/api' }));
     expect(response.clearCookie).toHaveBeenCalledWith('sg_refresh', expect.objectContaining({ path: '/api/auth' }));
+  });
+
+  it('returns the steam link display name for the session user', async () => {
+    const { service } = createService([], [{ user: 'user-1', provider: 'steam', steamName: 'Edgar' }]);
+
+    await expect(service.sessionInfo({ id: 'user-1', permissions: ['commands'] })).resolves.toEqual({
+      id: 'user-1',
+      permissions: ['commands'],
+      displayName: 'Edgar',
+    });
+  });
+
+  it('rejects session info when the user has no steam link', async () => {
+    const { service } = createService();
+
+    await expect(service.sessionInfo({ id: 'user-1', permissions: [] })).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

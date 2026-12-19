@@ -2,9 +2,12 @@ import { AuthModuleOptions } from '../modules/auth/types/types';
 
 export const ACCESS_COOKIE = 'sg_access';
 export const REFRESH_COOKIE = 'sg_refresh';
+export const RETURN_COOKIE = 'sg_auth_return';
 
 const DEFAULT_ACCESS_TTL = '15m';
 const DEFAULT_REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const DEFAULT_RETURN_TTL_MS = 5 * 60 * 1000;
+const DEFAULT_REDIS_PORT = 6379;
 
 export function readCookie(req: { headers?: { cookie?: string } } | undefined, name: string): string | null {
   const header = req?.headers?.cookie;
@@ -50,19 +53,27 @@ export function userAuthOptions(): AuthModuleOptions {
   const apiKey = process.env.STEAM_API_KEY;
   const realm = process.env.STEAM_REALM;
   const returnURL = process.env.STEAM_RETURN_URL;
+  const redisHost = process.env.REDIS_HOST;
   const prefix = (process.env.API_GLOBAL_PREFIX || 'api').replace(/^\/+|\/+$/g, '');
   const refreshTtlMs = Number.parseInt(process.env.USER_REFRESH_TTL_MS || String(DEFAULT_REFRESH_TTL_MS), 10);
+  const redisPort = Number.parseInt(process.env.REDIS_PORT || String(DEFAULT_REDIS_PORT), 10);
   const successRedirect = process.env.AUTH_SUCCESS_REDIRECT || undefined;
+  const returnOrigins = configuredReturnOrigins();
 
-  if (!secret || !apiKey || !realm || !returnURL) {
+  if (!secret || !apiKey || !realm || !returnURL || !redisHost) {
     const missing = [
       !secret ? 'USER_JWT_SECRET' : null,
       !apiKey ? 'STEAM_API_KEY' : null,
       !realm ? 'STEAM_REALM' : null,
       !returnURL ? 'STEAM_RETURN_URL' : null,
+      !redisHost ? 'REDIS_HOST' : null,
     ].filter((name): name is string => Boolean(name));
 
     throw new Error(`Missing required user auth environment variable(s): ${missing.join(', ')}`);
+  }
+
+  if (!Number.isFinite(redisPort)) {
+    throw new Error('REDIS_PORT must be a number');
   }
 
   return {
@@ -87,9 +98,45 @@ export function userAuthOptions(): AuthModuleOptions {
       refreshCookie: REFRESH_COOKIE,
       cookieSecure: process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production',
       accessCookiePath: `/${prefix}`,
-      refreshCookiePath: `/${prefix}/auth`,
+      authCookiePath: `/${prefix}/auth`,
       refreshTtlMs: Number.isFinite(refreshTtlMs) ? refreshTtlMs : DEFAULT_REFRESH_TTL_MS,
       successRedirect,
+      returnCookie: RETURN_COOKIE,
+      returnTtlMs: DEFAULT_RETURN_TTL_MS,
+      returnOrigins,
+    },
+    redis: {
+      host: redisHost,
+      port: redisPort,
     },
   };
+}
+
+function configuredReturnOrigins(): string[] {
+  const raw = process.env.AUTH_RETURN_ORIGINS || '';
+  const origins: string[] = [];
+
+  for (const part of raw.split(',')) {
+    const value = part.trim();
+
+    if (!value) {
+      continue;
+    }
+
+    let url: URL;
+
+    try {
+      url = new URL(value);
+    } catch {
+      throw new Error(`AUTH_RETURN_ORIGINS contains an invalid origin: ${value}`);
+    }
+
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      throw new Error(`AUTH_RETURN_ORIGINS contains an invalid origin: ${value}`);
+    }
+
+    origins.push(url.origin);
+  }
+
+  return origins;
 }

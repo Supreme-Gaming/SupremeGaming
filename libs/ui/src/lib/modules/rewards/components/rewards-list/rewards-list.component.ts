@@ -12,7 +12,7 @@ import {
   toArray,
 } from 'rxjs/operators';
 
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 import {
   ShopRewards,
   Game,

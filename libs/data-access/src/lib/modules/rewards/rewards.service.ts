@@ -9,7 +9,7 @@ import {
   SourceShopRewards,
   SupremeGamingEnvironment,
 } from '@supremegaming/common/interfaces';
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 import { map } from 'rxjs/operators';
 
 @Injectable({

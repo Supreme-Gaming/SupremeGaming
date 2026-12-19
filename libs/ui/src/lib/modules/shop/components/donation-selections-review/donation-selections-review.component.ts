@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { loadScript, PayPalNamespace, PurchaseItem } from '@paypal/paypal-js';
 
 import { PlayerLookup, SupremeGamingEnvironment } from '@supremegaming/common/interfaces';
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
 import { ICartItem } from '../../interfaces/shop.interfaces';
 
