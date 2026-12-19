@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { SessionService } from './session.service';
 
-const REFRESH_SKEW_MS = 60_000;
+const REFRESH_LIFETIME_FACTOR = 0.8;
 const REFRESH_LOCK = 'sg-auth-refresh';
 const REFRESH_CHANNEL = 'sg-auth-refresh';
 
@@ -16,6 +16,7 @@ type SessionStatus = 'unknown' | 'anonymous' | 'authenticated';
 export class SessionLifecycle {
   private status: SessionStatus = 'unknown';
   private exp: number | null = null;
+  private issuedAt: number | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private inFlight: Promise<number> | null = null;
   private readonly channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(REFRESH_CHANNEL);
@@ -62,15 +63,18 @@ export class SessionLifecycle {
   public endSession(): void {
     this.status = 'anonymous';
     this.exp = null;
+    this.issuedAt = null;
     this.clearTimer();
   }
 
   private refreshIfDue(): void {
-    if (this.status !== 'authenticated' || this.exp === null) {
+    if (this.status !== 'authenticated') {
       return;
     }
 
-    if (this.exp * 1000 - Date.now() <= REFRESH_SKEW_MS) {
+    const refreshAt = this.refreshAt();
+
+    if (refreshAt !== null && Date.now() >= refreshAt) {
       this.refresh().catch(() => undefined);
     }
   }
@@ -109,6 +113,7 @@ export class SessionLifecycle {
   private accept(exp: number): void {
     this.status = 'authenticated';
     this.exp = exp;
+    this.issuedAt = Date.now();
     this.schedule();
   }
 
@@ -119,7 +124,7 @@ export class SessionLifecycle {
       return;
     }
 
-    const delay = Math.max(0, this.exp * 1000 - Date.now() - REFRESH_SKEW_MS);
+    const delay = this.getRefreshDelay();
 
     this.timer = setTimeout(() => {
       this.refresh().catch(() => undefined);
@@ -131,5 +136,26 @@ export class SessionLifecycle {
       clearTimeout(this.timer);
       this.timer = null;
     }
+  }
+
+  /** Time at which 80% of this access token's lifetime has elapsed. */
+  private refreshAt(): number | null {
+    if (this.exp === null || this.issuedAt === null) {
+      return null;
+    }
+
+    const lifetime = this.exp * 1000 - this.issuedAt;
+
+    return this.issuedAt + lifetime * REFRESH_LIFETIME_FACTOR;
+  }
+
+  private getRefreshDelay(): number {
+    const refreshAt = this.refreshAt();
+
+    if (refreshAt === null) {
+      return 0;
+    }
+
+    return Math.max(0, refreshAt - Date.now());
   }
 }

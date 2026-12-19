@@ -90,10 +90,34 @@ describe('SessionLifecycle', () => {
 
     expect(sessions.refresh).toHaveBeenCalledTimes(1);
 
-    jest.advanceTimersByTime(14 * 60 * 1000 - 1);
+    jest.advanceTimersByTime(12 * 60 * 1000 - 1);
     expect(sessions.refresh).toHaveBeenCalledTimes(1);
 
     jest.advanceTimersByTime(1);
+    await Promise.resolve();
+
+    expect(sessions.refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it('refreshes when the tab becomes visible only after 80% of the lifetime', async () => {
+    const exp = Math.floor(Date.now() / 1000) + 15 * 60;
+
+    sessions.refresh.mockReturnValue(of({ exp }));
+
+    await lifecycle.bootstrap();
+
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    expect(sessions.refresh).toHaveBeenCalledTimes(1);
+
+    jest.setSystemTime(Date.now() + 12 * 60 * 1000 - 1);
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    expect(sessions.refresh).toHaveBeenCalledTimes(1);
+
+    jest.setSystemTime(Date.now() + 1);
+    document.dispatchEvent(new Event('visibilitychange'));
     await Promise.resolve();
 
     expect(sessions.refresh).toHaveBeenCalledTimes(2);
