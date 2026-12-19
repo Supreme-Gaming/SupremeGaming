@@ -16,6 +16,7 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
+      "@supremegaming/agent/atlas": ["libs/agent/atlas/src/index.ts"],
       "@supremegaming/agent/core": ["libs/agent/core/src/index.ts"],
       "@supremegaming/agent/host": ["libs/agent/host/src/index.ts"],
       "@supremegaming/agent/parsers": ["libs/agent/parsers/src/index.ts"],
