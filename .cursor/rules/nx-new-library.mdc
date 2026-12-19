@@ -17,6 +17,7 @@ Extend a library when the change is more of a responsibility it already exports.
 - Another presentational feature belongs in `ui` or `pages/public`.
 - Another v2 endpoint module belongs in `api/v2`.
 - A pipe, environment helper, or metadata helper belongs in `common-ngx-core` (`libs/common/ngx/core`, `@supremegaming/common/ngx/core`).
+- Front-end auth belongs in `common-ngx-auth` (`libs/common/ngx/auth`, `@supremegaming/common/ngx/auth`): the session client, Steam login URL, refresh, auth interceptor, and session bootstrap. It does not belong in `data-access`.
 - A shared Nest DTO or Nest module belongs in `common-nest`.
 - Another bot capability belongs beside the libraries in `libs/discord/`.
 - Another standalone tool belongs beside the libraries in `libs/utilities/`.
@@ -28,7 +29,7 @@ Recommend a new library when the work is its own responsibility, with its own pu
 State the recommendation in the answer. Include the project name, the directory under `libs/`, and the `@supremegaming/` import path. Derive them from the `paths` in `tsconfig.base.json`:
 
 - `libs/<group>/<name>` is project `<group>-<name>`, imported as `@supremegaming/<group>/<name>`.
-- A concern beside `libs/common/ngx` follows that shape. Angular session lifecycle (refresh, auth interceptor, session bootstrap) is not `common-ngx-core` (environment, meta, pipes) and not `data-access` (resource HTTP). Recommend project `common-ngx-auth`, directory `libs/common/ngx/auth`, import `@supremegaming/common/ngx/auth`.
+- Front-end auth is project `common-ngx-auth`, directory `libs/common/ngx/auth`, import `@supremegaming/common/ngx/auth`. That includes the session client, Steam login URL, refresh, auth interceptor, and session bootstrap. It is not `common-ngx-core` (environment, meta, pipes) and not `data-access` (resource HTTP).
 
 Ask for a name only when that pattern does not pick one directory, or two existing libraries could own the work.
 

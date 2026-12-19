@@ -68,4 +68,10 @@ describe('SessionService', () => {
     expect(request.request.withCredentials).toBe(true);
     request.flush(null);
   });
+
+  it('builds the steam login URL for the page to return to', () => {
+    const page = 'http://localhost:4200/games?tab=ark';
+
+    expect(service.steamLoginHref(page)).toBe(`http://api/auth/steam?returnTo=${encodeURIComponent(page)}`);
+  });
 });

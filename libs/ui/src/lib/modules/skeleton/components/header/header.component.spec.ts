@@ -3,19 +3,19 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 
-import { EnvironmentService } from '@supremegaming/common/ngx/core';
-import { SessionService, UserSession } from '@supremegaming/data-access';
+import { SessionService, UserSession } from '@supremegaming/common/ngx/auth';
 
 import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
   let fixture: ComponentFixture<HeaderComponent>;
-  let sessions: { current: jest.Mock; logout: jest.Mock };
+  let sessions: { current: jest.Mock; logout: jest.Mock; steamLoginHref: jest.Mock };
 
   beforeEach(async () => {
     sessions = {
       current: jest.fn(() => of(null)),
       logout: jest.fn(() => of(undefined)),
+      steamLoginHref: jest.fn((page: string) => `http://api/auth/steam?returnTo=${encodeURIComponent(page)}`),
     };
 
     TestBed.resetTestingModule();
@@ -23,12 +23,6 @@ describe('HeaderComponent', () => {
       imports: [CommonModule, RouterTestingModule],
       declarations: [HeaderComponent],
       providers: [
-        {
-          provide: EnvironmentService,
-          useValue: {
-            value: () => 'http://api',
-          },
-        },
         {
           provide: SessionService,
           useValue: sessions,
