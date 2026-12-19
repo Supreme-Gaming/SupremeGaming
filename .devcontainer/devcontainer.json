@@ -10,6 +10,10 @@
     "ghcr.io/devcontainers/features/common-utils:2": {
       "installOhMyZsh": true,
       "installOhMyZshConfig": true
+    },
+    "ghcr.io/devcontainers-extra/features/zsh-plugins:0": {
+      "plugins": "git zsh-autosuggestions",
+      "omzPlugins": "https://github.com/zsh-users/zsh-autosuggestions.git"
     }
   },
   // Use 'forwardPorts' to make a list of ports inside the container available locally.
