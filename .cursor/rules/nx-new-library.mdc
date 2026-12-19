@@ -28,7 +28,7 @@ Recommend a new library when the work is its own responsibility, with its own pu
 State the recommendation in the answer. Include the project name, the directory under `libs/`, and the `@supremegaming/` import path. Derive them from the `paths` in `tsconfig.base.json`:
 
 - `libs/<group>/<name>` is project `<group>-<name>`, imported as `@supremegaming/<group>/<name>`.
-- A concern beside `libs/common/ngx` follows that shape. Angular session lifecycle (refresh, auth interceptor, session bootstrap) is not `common-ngx` (environment, meta, pipes) and not `data-access` (resource HTTP). Recommend project `common-ngx-auth`, directory `libs/common/ngx-auth`, import `@supremegaming/common/ngx-auth`.
+- A concern beside `libs/common/ngx` follows that shape. Angular session lifecycle (refresh, auth interceptor, session bootstrap) is not `common-ngx-core` (environment, meta, pipes) and not `data-access` (resource HTTP). Recommend project `common-ngx-auth`, directory `libs/common/ngx/auth`, import `@supremegaming/common/ngx/auth`.
 
 Ask for a name only when that pattern does not pick one directory, or two existing libraries could own the work.
 
