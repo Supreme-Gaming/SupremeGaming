@@ -28,13 +28,7 @@ export class PlayerDetailsComponent extends AbstractResourceTableComponent<Playe
 
   public ngOnInit(): void {
     this.player = this.playerId.pipe(
-      switchMap((id) => {
-        if (this.game === 'atlas') {
-          return this.ps.searchPlayersForGame(this.game, id).pipe(map((players) => players[0] ?? null));
-        }
-
-        return this.ps.getPlayer(id);
-      }),
+      switchMap((id) => this.ps.getPlayer(id)),
       shareReplay()
     );
 
@@ -42,12 +36,6 @@ export class PlayerDetailsComponent extends AbstractResourceTableComponent<Playe
       switchMap((player) => {
         if (!player?.steamId) {
           return of([]);
-        }
-
-        if (this.game === 'atlas') {
-          return this.ps
-            .searchPlayersForGame(this.game, player.steamId, true)
-            .pipe(map((players) => players.filter((item) => item.id !== player.id)));
         }
 
         return this.ps

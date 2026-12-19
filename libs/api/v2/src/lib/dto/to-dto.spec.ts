@@ -76,6 +76,10 @@ describe('toDto', () => {
       rconpass: 'hunter2',
       shouldProcess: true,
       serverDirectory: '/opt/ark',
+      clusterKey: 'pve',
+      atlasRedisHost: 'atlas-redis',
+      atlasRedisPort: 6379,
+      atlasRedisPassword: 'redis-secret',
       createdAt: new Date('2026-01-01T00:00:00.000Z'),
     });
 
@@ -86,11 +90,16 @@ describe('toDto', () => {
       rconport: 27020,
       game: 'ark',
       mapName: 'TheIsland',
+      clusterKey: 'pve',
       createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: undefined,
     });
     expect(result).not.toHaveProperty('rconpass');
     expect(result).not.toHaveProperty('shouldProcess');
     expect(result).not.toHaveProperty('serverDirectory');
+    expect(result).not.toHaveProperty('atlasRedisHost');
+    expect(result).not.toHaveProperty('atlasRedisPort');
+    expect(result).not.toHaveProperty('atlasRedisPassword');
   });
 
   it('can skip validation', async () => {

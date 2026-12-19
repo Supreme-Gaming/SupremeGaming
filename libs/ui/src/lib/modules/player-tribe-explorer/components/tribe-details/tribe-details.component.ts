@@ -29,13 +29,7 @@ export class TribeDetailsComponent extends AbstractResourceTableComponent<TribeL
 
   public ngOnInit(): void {
     this.tribe = this.tribeId.pipe(
-      switchMap((id) => {
-        if (this.game === 'atlas') {
-          return this.ts.searchTribesForGame(this.game, id).pipe(map((tribes) => tribes[0] ?? null));
-        }
-
-        return this.ts.getTribe(id);
-      }),
+      switchMap((id) => this.ts.getTribe(id)),
       shareReplay()
     );
 

@@ -114,20 +114,16 @@ describe('PlayersService', () => {
     expect(characterName.test('Bea')).toBe(false);
     expect(tribeAt).toBeGreaterThan(limitAt);
     expect(tribeLookup).toMatchObject({
-      let: { server: '$server', tribeId: '$tribeId' },
+      let: { playerServer: '$server', tribeId: '$tribeId', game: '$game' },
       as: 'tribe',
-      pipeline: [
-        {
-          $match: {
-            $expr: {
-              $and: [{ $eq: ['$server', '$$server'] }, { $eq: ['$tribeId', '$$tribeId'] }],
-            },
-          },
-        },
+    });
+    expect(tribeLookup?.pipeline).toEqual(
+      expect.arrayContaining([
+        { $match: { $expr: { $eq: ['$tribeId', '$$tribeId'] } } },
         { $project: { _id: 1, name: 1 } },
         { $limit: 1 },
-      ],
-    });
+      ])
+    );
     expect(stages).toEqual(
       expect.arrayContaining([{ $sort: { fileUpdated: -1, _id: -1 } }, { $skip: 0 }, { $limit: SEARCH_PAGE_DEFAULT_LIMIT }])
     );
@@ -349,5 +345,86 @@ describe('PlayersService', () => {
 
     await expect(service.getById(playerDocId)).rejects.toBeInstanceOf(NotFoundException);
     expect(serverModel.find).not.toHaveBeenCalled();
+  });
+
+  it('finds an Atlas tribe name when the player and tribe servers differ', async () => {
+    const gridB3 = '507f1f77bcf86cd799439021';
+    const gridF6 = '507f1f77bcf86cd799439022';
+    const atlasPlayer = playerRecord({
+      server: gridB3,
+      game: 'atlas',
+      clusterKey: 'pve',
+      tribeId: 9,
+    });
+    const b3Server = { _id: gridB3, port: 27000, mapName: 'B3', game: 'atlas', clusterKey: 'pve' };
+    const f6Server = { _id: gridF6, port: 27001, mapName: 'F6', game: 'atlas', clusterKey: 'pve' };
+
+    playerModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(atlasPlayer) });
+    serverModel.find
+      .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue([b3Server]) })
+      .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue([b3Server, f6Server]) });
+    tribeModel.find.mockReturnValue({
+      exec: jest.fn().mockResolvedValue([
+        { _id: tribeDocId, server: gridF6, tribeId: 9, name: 'Company', game: 'atlas', clusterKey: 'pve' },
+      ]),
+    });
+
+    const result = await service.getById(playerDocId);
+
+    expect(tribeModel.find).toHaveBeenCalledWith(
+      {
+        $or: [
+          {
+            game: 'atlas',
+            clusterKey: 'pve',
+            tribeId: 9,
+          },
+        ],
+      },
+      { tribeLogs: 0 }
+    );
+    expect(result).toMatchObject({
+      id: playerDocId,
+      serverId: gridB3,
+      game: 'atlas',
+      tribeName: 'Company',
+      tribeDocumentId: tribeDocId,
+      mapName: 'B3',
+      port: 27000,
+    });
+  });
+
+  it('joins an Atlas tribe for a player with no current grid', async () => {
+    const atlasPlayer = playerRecord({
+      server: null,
+      game: 'atlas',
+      clusterKey: 'pve',
+      tribeId: 9,
+    });
+
+    playerModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(atlasPlayer) });
+    tribeModel.find.mockReturnValue({
+      exec: jest.fn().mockResolvedValue([
+        { _id: tribeDocId, server: null, tribeId: 9, name: 'Company', game: 'atlas', clusterKey: 'pve' },
+      ]),
+    });
+
+    const result = await service.getById(playerDocId);
+
+    expect(serverModel.find).not.toHaveBeenCalledWith({ game: 'atlas' });
+    expect(tribeModel.find).toHaveBeenCalledWith(
+      {
+        $or: [{ game: 'atlas', clusterKey: 'pve', tribeId: 9 }],
+      },
+      { tribeLogs: 0 }
+    );
+    expect(result).toMatchObject({
+      id: playerDocId,
+      game: 'atlas',
+      tribeName: 'Company',
+      tribeDocumentId: tribeDocId,
+    });
+    expect(result.serverId).toBeUndefined();
+    expect(result.mapName).toBeUndefined();
   });
 });

@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
+import { atlasRowClusterKey, ATLAS_GAME, hasStoredServer, isAtlasGame } from '../servers/atlas-cluster';
 import { GameServer, GameServerDocument } from '../servers/schemas/game-server.schema';
 import { GameServerPlayer, GameServerPlayerDocument } from '../servers/schemas/game-server-player.schema';
 import {
@@ -57,23 +58,58 @@ export class PlayersService {
       return [];
     }
 
-    const serverIds = [...new Set(players.map((player) => String(player.server)))];
-    const tribeMatches = players.flatMap((player) =>
-      player.tribeId != null ? [{ server: player.server, tribeId: player.tribeId }] : []
-    );
-
-    const [servers, tribes] = await Promise.all([
-      this.servers.find({ _id: { $in: serverIds } }).exec(),
-      tribeMatches.length > 0 ? this.tribes.find({ $or: tribeMatches }, TRIBE_WITHOUT_LOGS).exec() : Promise.resolve([]),
-    ]);
-
+    const serverIds = [
+      ...new Set(players.filter((player) => hasStoredServer(player.server)).map((player) => String(player.server))),
+    ];
+    const servers = serverIds.length > 0 ? await this.servers.find({ _id: { $in: serverIds } }).exec() : [];
     const serversById = new Map(servers.map((server) => [String(server._id), server]));
-    const tribesByKey = new Map(tribes.map((tribe) => [tribeKey(tribe.server, tribe.tribeId), tribe]));
+    const tribeMatches: Array<Record<string, unknown>> = [];
+
+    for (const player of players) {
+      if (player.tribeId == null) {
+        continue;
+      }
+
+      if (isAtlasGame(player.game)) {
+        const clusterKey = atlasRowClusterKey(player, serversById);
+
+        if (clusterKey) {
+          tribeMatches.push({ game: ATLAS_GAME, clusterKey, tribeId: player.tribeId });
+        }
+
+        continue;
+      }
+
+      tribeMatches.push({ server: player.server, tribeId: player.tribeId });
+    }
+
+    const tribes = tribeMatches.length > 0 ? await this.tribes.find({ $or: tribeMatches }, TRIBE_WITHOUT_LOGS).exec() : [];
 
     return players.map((player) => {
-      const tribe = player.tribeId == null ? undefined : tribesByKey.get(tribeKey(player.server, player.tribeId));
+      const server = hasStoredServer(player.server) ? serversById.get(String(player.server)) : undefined;
+      const tribe = player.tribeId == null ? undefined : tribeForPlayer(player, serversById, tribes);
 
-      return toPlayerLookup(player, serversById.get(String(player.server)), tribe);
+      return toPlayerLookup(player, server, tribe);
     });
   }
+}
+
+function tribeForPlayer(
+  player: GameServerPlayerDocument,
+  serversById: Map<string, GameServerDocument>,
+  tribes: GameServerTribeDocument[]
+): GameServerTribeDocument | undefined {
+  if (isAtlasGame(player.game)) {
+    const clusterKey = atlasRowClusterKey(player, serversById);
+
+    if (!clusterKey) {
+      return undefined;
+    }
+
+    return tribes.find(
+      (tribe) => tribe.tribeId === player.tribeId && atlasRowClusterKey(tribe, serversById) === clusterKey
+    );
+  }
+
+  return tribes.find((tribe) => tribeKey(tribe.server, tribe.tribeId) === tribeKey(player.server, player.tribeId ?? 0));
 }

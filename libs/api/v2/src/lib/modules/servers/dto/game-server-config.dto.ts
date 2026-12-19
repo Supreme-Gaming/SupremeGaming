@@ -1,5 +1,5 @@
 import { Expose, Type } from 'class-transformer';
-import { IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
 
 import { ToStringId } from '@supremegaming/common/nest';
 
@@ -32,4 +32,10 @@ export class GameServerConfigDto {
   @IsOptional()
   @IsString()
   public mapName?: string;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  @Matches(/^[^:]+$/, { message: 'clusterKey cannot contain :' })
+  public clusterKey?: string;
 }

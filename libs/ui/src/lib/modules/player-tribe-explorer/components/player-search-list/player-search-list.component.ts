@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
@@ -24,14 +24,6 @@ export class PlayerSearchListComponent extends AbstractSearchListComponent<Playe
   }
 
   public getPage(term: string, offset: number): Observable<Array<PlayerLookup>> {
-    if (this.game === 'atlas') {
-      if (term.trim() === '') {
-        return of([]);
-      }
-
-      return this.ps.searchPlayersForGame(this.game, term, true);
-    }
-
     return this.ps.searchPlayers(this.game, term, offset);
   }
 }

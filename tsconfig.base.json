@@ -16,6 +16,7 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
+      "@supremegaming/agent/atlas": ["libs/agent/atlas/src/index.ts"],
       "@supremegaming/agent/core": ["libs/agent/core/src/index.ts"],
       "@supremegaming/agent/host": ["libs/agent/host/src/index.ts"],
       "@supremegaming/agent/parsers": ["libs/agent/parsers/src/index.ts"],
@@ -42,7 +43,9 @@
       "@supremegaming/ui": ["libs/ui/src/index.ts"],
       "@supremegaming/utilities/database": ["libs/utilities/database/src/index.ts"],
       "@supremegaming/utilities/ini-notifier": ["libs/utilities/ini-notifier/src/index.ts"],
-      "@supremegaming/utilities/rcon": ["libs/utilities/rcon/src/index.ts"]
+      "@supremegaming/utilities/mongo": ["libs/utilities/mongo/src/index.ts"],
+      "@supremegaming/utilities/rcon": ["libs/utilities/rcon/src/index.ts"],
+      "@supremegaming/utilities/redis": ["libs/utilities/redis/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

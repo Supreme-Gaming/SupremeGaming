@@ -125,7 +125,7 @@ export interface GameServerTribe {
 
 export interface PlayerLookup {
   id: string;
-  serverId: string;
+  serverId?: string;
   game: string;
   mapName?: string;
   port?: number;
@@ -143,7 +143,7 @@ export interface PlayerLookup {
 
 export interface TribeLookup {
   id: string;
-  serverId: string;
+  serverId?: string;
   game: string;
   mapName?: string;
   port?: number;

@@ -64,6 +64,8 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
     apiUrl,
     getAccessToken: () => credManager.getAccessToken(),
     intervalMs: gameDataIntervalMs(),
+    agentId,
+    redis: redisConnection,
   });
 
   const socketTarget = socketConnectionTarget(apiUrl);
@@ -138,6 +140,8 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
       jobsWorker = null;
       console.log('[agent] Game-data jobs worker stopped');
     }
+
+    await jobManager.close();
   });
 
   socket.on('connect_error', (err) => {
