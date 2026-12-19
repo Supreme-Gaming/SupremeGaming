@@ -2,7 +2,7 @@ import { Redis } from 'ioredis';
 
 import { AGENT_GAME_TYPES, type GameDataPlayer, type GameDataSnapshot, type GameDataTribe } from '@supremegaming/agent/core';
 
-import { scanHash, scanKeys, type AtlasRedisClient } from './redis-scan';
+import { scanHash, scanKeys, scanList, type AtlasRedisClient } from './redis-scan';
 
 export interface AtlasRedisConfig {
   host: string;
@@ -151,6 +151,7 @@ async function collectTribes(redis: AtlasRedisClient, tribeKeys: string[]): Prom
     const tribe: GameDataTribe = {
       tribeId,
       name: hash.TribeName,
+      tribeLogs: await scanList(redis, `tribedata.logs:${tribeId}`),
     };
 
     const ownerId = parseIntegerId(hash.TribeOwnerPlayerDataID);

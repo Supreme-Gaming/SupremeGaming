@@ -1,11 +1,13 @@
-import { scanHash, scanKeys, type AtlasRedisClient } from './redis-scan';
+import { scanHash, scanKeys, scanList, type AtlasRedisClient } from './redis-scan';
 
 function redisWithPages(pages: {
   scan?: Array<[string, string[]]>;
   hscan?: Record<string, Array<[string, string[]]>>;
+  lrange?: Record<string, string[][]>;
 }): AtlasRedisClient {
   const scanPages = [...(pages.scan ?? [])];
   const hscanPages = Object.fromEntries(Object.entries(pages.hscan ?? {}).map(([key, value]) => [key, [...value]]));
+  const lrangePages = Object.fromEntries(Object.entries(pages.lrange ?? {}).map(([key, value]) => [key, [...value]]));
 
   return {
     scan: jest.fn(async () => {
@@ -27,6 +29,15 @@ function redisWithPages(pages: {
       return page;
     }),
     get: jest.fn(),
+    lrange: jest.fn(async (key: string) => {
+      const page = lrangePages[key]?.shift();
+
+      if (!page) {
+        throw new Error(`unexpected LRANGE for ${key}`);
+      }
+
+      return page;
+    }),
     quit: jest.fn(),
   };
 }
@@ -62,5 +73,20 @@ describe('scanHash', () => {
       PlayerName: 'Ada',
       TribeID: '9',
     });
+  });
+});
+
+describe('scanList', () => {
+  it('reads every LRANGE page until a short page', async () => {
+    const firstPage = Array.from({ length: 100 }, (_, index) => `log-${index}`);
+    const redis = redisWithPages({
+      lrange: {
+        'tribedata.logs:9': [firstPage, ['log-100']],
+      },
+    });
+
+    await expect(scanList(redis, 'tribedata.logs:9')).resolves.toEqual([...firstPage, 'log-100']);
+    expect(redis.lrange).toHaveBeenNthCalledWith(1, 'tribedata.logs:9', 0, 99);
+    expect(redis.lrange).toHaveBeenNthCalledWith(2, 'tribedata.logs:9', 100, 199);
   });
 });

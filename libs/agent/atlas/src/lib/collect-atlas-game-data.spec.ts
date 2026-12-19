@@ -42,6 +42,10 @@ describe('collectAtlasGameData', () => {
         tribeId: 9,
         name: 'Black Flag',
         ownerId: 1001,
+        tribeLogs: [
+          '{"tid":9,"ts":2,"gt":"Day 1","cat":"TL_JOIN","text":"Ada joined"}',
+          '{"tid":9,"ts":1,"gt":"Day 1","cat":"TL_CREATE","text":"Ada founded"}',
+        ],
       },
     ]);
     expect(redis.quitCalls).toBe(1);
@@ -76,6 +80,34 @@ describe('collectAtlasGameData', () => {
 
     expect(playerHashScans.length).toBeGreaterThan(1);
     expect(playerHashScans.at(-1)?.nextCursor).toBe('0');
+  });
+
+  it('reads every tribe log across LRANGE pages and stores an empty list when logs are missing', async () => {
+    const logs = Array.from({ length: 150 }, (_, index) => `log-${index}`);
+    redis.setList('tribedata.logs:9', logs);
+    redis.setHash('tribedata:12', {
+      TribeID: '12',
+      TribeName: 'No Logs',
+    });
+
+    const snapshot = await collectAtlasGameData(config, 'cluster-a');
+    const logReads = redis.lrangeCalls.filter((call) => call.key === 'tribedata.logs:9');
+
+    expect(logReads).toEqual([
+      { key: 'tribedata.logs:9', start: 0, stop: 99, count: 100 },
+      { key: 'tribedata.logs:9', start: 100, stop: 199, count: 50 },
+    ]);
+    expect(snapshot.tribes.find((tribe) => tribe.tribeId === 9)).toEqual({
+      tribeId: 9,
+      name: 'Black Flag',
+      ownerId: 1001,
+      tribeLogs: logs,
+    });
+    expect(snapshot.tribes.find((tribe) => tribe.tribeId === 12)).toEqual({
+      tribeId: 12,
+      name: 'No Logs',
+      tribeLogs: [],
+    });
   });
 
   it('keeps a player without hostPort when CurrentServerId does not match a cluster server', async () => {
@@ -241,4 +273,8 @@ function seedHappyPath(redis: FakeRedis): void {
     TribeAdmins: '[1001]',
     ClaimFlagPaintingId: '77',
   });
+  redis.setList('tribedata.logs:9', [
+    '{"tid":9,"ts":2,"gt":"Day 1","cat":"TL_JOIN","text":"Ada joined"}',
+    '{"tid":9,"ts":1,"gt":"Day 1","cat":"TL_CREATE","text":"Ada founded"}',
+  ]);
 }

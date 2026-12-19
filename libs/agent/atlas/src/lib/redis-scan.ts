@@ -10,6 +10,7 @@ export interface AtlasRedisClient {
   ): Promise<[string, string[]]>;
   hscan(key: string, cursor: string | number, countToken: 'COUNT', count: number): Promise<[string, string[]]>;
   get(key: string): Promise<string | null>;
+  lrange(key: string, start: number, stop: number): Promise<string[]>;
   quit(): Promise<unknown>;
 }
 
@@ -28,6 +29,23 @@ export async function scanKeys(redis: AtlasRedisClient, pattern: string): Promis
   } while (cursor !== '0');
 
   return keys;
+}
+
+/**
+ * Walk LRANGE until a short page so every list entry is read.
+ */
+export async function scanList(redis: AtlasRedisClient, key: string): Promise<string[]> {
+  const values: string[] = [];
+
+  for (let start = 0; ; start += SCAN_COUNT_HINT) {
+    const page = await redis.lrange(key, start, start + SCAN_COUNT_HINT - 1);
+
+    values.push(...page);
+
+    if (page.length < SCAN_COUNT_HINT) {
+      return values;
+    }
+  }
 }
 
 /**

@@ -11,16 +11,26 @@ interface HscanCall {
   nextCursor: string;
 }
 
+interface LrangeCall {
+  key: string;
+  start: number;
+  stop: number;
+  count: number;
+}
+
 /**
  * In-memory Redis stand-in that paginates SCAN and HSCAN independently of COUNT.
+ * LRANGE returns the requested range, matching Redis.
  */
 export class FakeRedis {
   public readonly scanCalls: ScanCall[] = [];
   public readonly hscanCalls: HscanCall[] = [];
+  public readonly lrangeCalls: LrangeCall[] = [];
   public quitCalls = 0;
 
   private readonly strings = new Map<string, string>();
   private readonly hashes = new Map<string, Record<string, string>>();
+  private readonly lists = new Map<string, string[]>();
   private readonly scanPageSize: number;
   private readonly hscanPageSize: number;
 
@@ -35,6 +45,10 @@ export class FakeRedis {
 
   public setHash(key: string, value: Record<string, string>): void {
     this.hashes.set(key, { ...value });
+  }
+
+  public setList(key: string, value: string[]): void {
+    this.lists.set(key, [...value]);
   }
 
   public async scan(cursor: string | number, matchToken: 'MATCH', pattern: string): Promise<[string, string[]]> {
@@ -79,6 +93,21 @@ export class FakeRedis {
     return this.strings.get(key) ?? null;
   }
 
+  public async lrange(key: string, start: number, stop: number): Promise<string[]> {
+    const values = this.lists.get(key) ?? [];
+    const end = stop < 0 ? values.length + stop : stop;
+    const page = values.slice(start, end + 1);
+
+    this.lrangeCalls.push({
+      key,
+      start,
+      stop,
+      count: page.length,
+    });
+
+    return page;
+  }
+
   public async quit(): Promise<'OK'> {
     this.quitCalls += 1;
 
@@ -86,7 +115,7 @@ export class FakeRedis {
   }
 
   private allKeys(): string[] {
-    return [...this.strings.keys(), ...this.hashes.keys()].sort();
+    return [...this.strings.keys(), ...this.hashes.keys(), ...this.lists.keys()].sort();
   }
 }
 

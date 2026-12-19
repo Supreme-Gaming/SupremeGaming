@@ -193,6 +193,7 @@ describe('GameDataService', () => {
           name: 'Company',
           ownerId: 1001,
           tribeId: 9,
+          tribeLogs: ['{"tid":9,"text":"Ada joined"}'],
           fileUpdated: collectedAt,
         },
       ],
@@ -412,6 +413,7 @@ describe('GameDataService', () => {
               $set: expect.objectContaining({
                 server: gridF6,
                 tribeId: 9,
+                tribeLogs: ['{"tid":9,"text":"Ada joined"}'],
                 fileUpdated: collectedAt,
               }),
             },
