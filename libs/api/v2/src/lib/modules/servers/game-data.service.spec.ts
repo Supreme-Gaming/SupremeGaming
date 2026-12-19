@@ -1,4 +1,4 @@
-import { ForbiddenException, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Logger, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 
@@ -150,6 +150,21 @@ describe('GameDataService', () => {
     expect(tribeModel.deleteMany).not.toHaveBeenCalled();
   });
 
+  it('rejects an Atlas snapshot on the per-server ingest path', async () => {
+    gsModel.findById.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({ _id: serverId, host: hostId, game: 'atlas' }),
+    });
+    hsModel.findById.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({ _id: hostId, agentId: 'agent-1', key: 'agent-1' }),
+    });
+
+    await expect(
+      service.ingestGameData(serverId, 'agent-1', { ...snapshot, game: 'atlas' })
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(playerModel.bulkWrite).not.toHaveBeenCalled();
+    expect(tribeModel.bulkWrite).not.toHaveBeenCalled();
+  });
+
   it('upserts only the records included in this batch', async () => {
     gsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue({ _id: serverId, host: hostId }) });
     hsModel.findById.mockReturnValue({
@@ -267,11 +282,17 @@ describe('GameDataService', () => {
         tribes: 1,
       });
 
+      expect(playerModel.find).toHaveBeenCalledWith({
+        game: 'atlas',
+        clusterKey,
+        playerId: { $in: [1001] },
+      });
       expect(playerModel.bulkWrite).toHaveBeenCalledWith([
         expect.objectContaining({
           insertOne: {
             document: expect.objectContaining({
               server: gridB3,
+              clusterKey,
               playerId: 1001,
               fileUpdated: collectedAt,
             }),
@@ -306,6 +327,7 @@ describe('GameDataService', () => {
             update: {
               $set: expect.objectContaining({
                 server: gridF6,
+                clusterKey,
                 playerId: 1001,
               }),
             },
@@ -356,6 +378,7 @@ describe('GameDataService', () => {
           insertOne: {
             document: expect.objectContaining({
               server: null,
+              clusterKey,
               playerId: 1002,
               characterName: 'Bea',
             }),
@@ -382,6 +405,7 @@ describe('GameDataService', () => {
           insertOne: {
             document: expect.objectContaining({
               server: null,
+              clusterKey,
               tribeId: 9,
               ownerId: 1001,
             }),
@@ -421,6 +445,31 @@ describe('GameDataService', () => {
         }),
       ]);
       expect(tribeModel.deleteMany).not.toHaveBeenCalled();
+    });
+
+    it('matches existing Atlas rows by clusterKey so another cluster cannot claim them', async () => {
+      mockClusterAuth();
+      mockClusterReads();
+      playerModel.bulkWrite.mockResolvedValue({});
+      tribeModel.bulkWrite.mockResolvedValue({});
+
+      await service.ingestClusterGameData(clusterKey, 'agent-1', atlasSnapshot);
+
+      expect(playerModel.find).toHaveBeenCalledWith({
+        game: 'atlas',
+        clusterKey,
+        playerId: { $in: [1001] },
+      });
+      expect(tribeModel.find).toHaveBeenCalledWith({
+        game: 'atlas',
+        clusterKey,
+        tribeId: { $in: [9] },
+      });
+      expect(playerModel.find).not.toHaveBeenCalledWith(
+        expect.objectContaining({
+          $or: expect.arrayContaining([{ server: null }]),
+        })
+      );
     });
   });
 });

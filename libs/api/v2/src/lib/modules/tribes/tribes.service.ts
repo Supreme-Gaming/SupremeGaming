@@ -5,14 +5,7 @@ import { Model, PipelineStage } from 'mongoose';
 import { containsPattern, searchPage } from '../../search/search';
 import { PlayersService } from '../players/players.service';
 import { PlayerLookup } from '../players/player-lookup';
-import {
-  atlasClusterScopeFilter,
-  atlasClusterServerIds,
-  ATLAS_GAME,
-  clusterServerIdsByKey,
-  hasStoredServer,
-  isAtlasGame,
-} from '../servers/atlas-cluster';
+import { atlasRowClusterKey, ATLAS_GAME, hasStoredServer, isAtlasGame } from '../servers/atlas-cluster';
 import { GameServer, GameServerDocument } from '../servers/schemas/game-server.schema';
 import { GameServerPlayer, GameServerPlayerDocument } from '../servers/schemas/game-server-player.schema';
 import {
@@ -37,7 +30,6 @@ export interface TribeLookup extends Pick<GameServerTribe, 'game' | 'tribeId' | 
 
 interface ClusterScope {
   serversById: Map<string, GameServerDocument>;
-  idsByCluster: Map<string, unknown[]>;
 }
 
 @Injectable()
@@ -138,7 +130,7 @@ export class TribesService {
 
       return {
         ...this.tribeFields(tribe, server),
-        memberCount: this.atlasOrArkMemberCount(tribe, scope, counts),
+        memberCount: counts.get(this.memberCountKey(tribe, scope)) ?? 0,
         members: [],
       };
     });
@@ -152,12 +144,15 @@ export class TribesService {
       })
       .exec();
     const lookups = await this.playerLookups.lookupsFor(members);
+    const lookupsById = new Map(lookups.map((lookup) => [lookup.id, lookup]));
     const serversById = scope.serversById;
 
     return tribes.map((tribe) => {
       const server = hasStoredServer(tribe.server) ? serversById.get(String(tribe.server)) : undefined;
-      const tribeMembers = lookups
+      const tribeMembers = members
         .filter((member) => this.memberBelongsToTribe(member, tribe, scope))
+        .map((member) => lookupsById.get(String(member._id)))
+        .filter((member): member is PlayerLookup => member != null)
         .sort((left, right) => (right.fileUpdated ?? '').localeCompare(left.fileUpdated ?? ''));
 
       return {
@@ -196,19 +191,10 @@ export class TribesService {
           },
         },
         {
-          $lookup: {
-            from: this.servers.collection.collectionName,
-            localField: 'server',
-            foreignField: '_id',
-            pipeline: [{ $project: { clusterKey: 1 } }],
-            as: 'serverInfo',
-          },
-        },
-        {
           $group: {
             _id: {
               tribeId: '$tribeId',
-              clusterKey: { $arrayElemAt: ['$serverInfo.clusterKey', 0] },
+              clusterKey: '$clusterKey',
             },
             count: { $sum: 1 },
           },
@@ -220,81 +206,46 @@ export class TribesService {
   }
 
   private async clusterScope(tribes: GameServerTribeDocument[]): Promise<ClusterScope> {
-    const serversById = await this.serversById(tribes);
-    const atlasTribes = tribes.filter((tribe) => isAtlasGame(tribe.game));
-    const atlasClusterKeys = [
-      ...new Set(
-        atlasTribes
-          .map((tribe) => (hasStoredServer(tribe.server) ? serversById.get(String(tribe.server))?.clusterKey : undefined))
-          .filter((clusterKey): clusterKey is string => Boolean(clusterKey))
-      ),
-    ];
-    const hasUnplacedAtlasTribe = atlasTribes.some((tribe) => !hasStoredServer(tribe.server));
-    const clusterServers =
-      atlasClusterKeys.length > 0
-        ? await this.servers.find({ game: ATLAS_GAME, clusterKey: { $in: atlasClusterKeys } }).exec()
-        : hasUnplacedAtlasTribe
-          ? await this.servers.find({ game: ATLAS_GAME }).exec()
-          : [];
-
-    for (const server of clusterServers) {
-      serversById.set(String(server._id), server);
-    }
-
     return {
-      serversById,
-      idsByCluster: clusterServerIdsByKey(clusterServers),
+      serversById: await this.serversById(tribes),
     };
   }
 
   private memberMatch(tribe: GameServerTribeDocument, scope: ClusterScope): Record<string, unknown> {
-    const clusterIds = atlasClusterIdsForTribe(tribe, scope);
-
-    if (clusterIds) {
-      return { game: ATLAS_GAME, tribeId: tribe.tribeId, ...atlasClusterScopeFilter(clusterIds) };
-    }
-
     if (isAtlasGame(tribe.game)) {
-      return { game: ATLAS_GAME, tribeId: tribe.tribeId };
+      const clusterKey = atlasRowClusterKey(tribe, scope.serversById);
+
+      if (!clusterKey) {
+        return { game: ATLAS_GAME, tribeId: tribe.tribeId, clusterKey: { $in: [] } };
+      }
+
+      return { game: ATLAS_GAME, clusterKey, tribeId: tribe.tribeId };
     }
 
     return { game: tribe.game, server: tribe.server, tribeId: tribe.tribeId };
   }
 
-  private memberBelongsToTribe(member: PlayerLookup, tribe: GameServerTribeDocument, scope: ClusterScope): boolean {
+  private memberBelongsToTribe(
+    member: GameServerPlayerDocument,
+    tribe: GameServerTribeDocument,
+    scope: ClusterScope
+  ): boolean {
     if (member.tribeId !== tribe.tribeId) {
       return false;
     }
 
-    const clusterIds = atlasClusterIdsForTribe(tribe, scope);
-
-    if (clusterIds) {
-      return !member.serverId || clusterIds.map(String).includes(member.serverId);
-    }
-
     if (isAtlasGame(tribe.game)) {
-      return member.game === ATLAS_GAME;
+      const tribeClusterKey = atlasRowClusterKey(tribe, scope.serversById);
+      const memberClusterKey = atlasRowClusterKey(member, scope.serversById);
+
+      return Boolean(tribeClusterKey) && memberClusterKey === tribeClusterKey;
     }
 
-    return member.serverId === String(tribe.server);
-  }
-
-  private atlasOrArkMemberCount(
-    tribe: GameServerTribeDocument,
-    scope: ClusterScope,
-    counts: Map<string, number>
-  ): number {
-    const placed = counts.get(this.memberCountKey(tribe, scope)) ?? 0;
-
-    if (!isAtlasGame(tribe.game) || this.memberCountKey(tribe, scope).startsWith(':')) {
-      return placed;
-    }
-
-    return placed + (counts.get(`:${tribe.tribeId}`) ?? 0);
+    return String(member.server) === String(tribe.server);
   }
 
   private memberCountKey(tribe: GameServerTribeDocument, scope: ClusterScope): string {
-    const clusterKey = hasStoredServer(tribe.server) ? scope.serversById.get(String(tribe.server))?.clusterKey : undefined;
+    const clusterKey = atlasRowClusterKey(tribe, scope.serversById);
 
     if (isAtlasGame(tribe.game) && clusterKey) {
       return `${clusterKey}:${tribe.tribeId}`;
@@ -332,30 +283,6 @@ export class TribesService {
       fileUpdated: tribe.fileUpdated,
     };
   }
-}
-
-function atlasClusterIdsForTribe(tribe: GameServerTribeDocument, scope: ClusterScope): unknown[] | undefined {
-  const clusterIds = atlasClusterServerIds(
-    tribe.game,
-    hasStoredServer(tribe.server) ? scope.serversById.get(String(tribe.server)) : undefined,
-    scope.idsByCluster
-  );
-
-  if (clusterIds) {
-    return clusterIds;
-  }
-
-  if (!isAtlasGame(tribe.game) || hasStoredServer(tribe.server) || scope.idsByCluster.size === 0) {
-    return undefined;
-  }
-
-  const clusterKeys = [...scope.idsByCluster.keys()];
-
-  if (clusterKeys.length === 1) {
-    return scope.idsByCluster.get(clusterKeys[0]);
-  }
-
-  return [...scope.serversById.keys()];
 }
 
 interface MemberCountRow {

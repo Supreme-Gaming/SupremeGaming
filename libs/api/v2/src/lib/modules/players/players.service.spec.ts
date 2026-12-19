@@ -353,6 +353,7 @@ describe('PlayersService', () => {
     const atlasPlayer = playerRecord({
       server: gridB3,
       game: 'atlas',
+      clusterKey: 'pve',
       tribeId: 9,
     });
     const b3Server = { _id: gridB3, port: 27000, mapName: 'B3', game: 'atlas', clusterKey: 'pve' };
@@ -363,7 +364,9 @@ describe('PlayersService', () => {
       .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue([b3Server]) })
       .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue([b3Server, f6Server]) });
     tribeModel.find.mockReturnValue({
-      exec: jest.fn().mockResolvedValue([{ _id: tribeDocId, server: gridF6, tribeId: 9, name: 'Company', game: 'atlas' }]),
+      exec: jest.fn().mockResolvedValue([
+        { _id: tribeDocId, server: gridF6, tribeId: 9, name: 'Company', game: 'atlas', clusterKey: 'pve' },
+      ]),
     });
 
     const result = await service.getById(playerDocId);
@@ -373,8 +376,8 @@ describe('PlayersService', () => {
         $or: [
           {
             game: 'atlas',
+            clusterKey: 'pve',
             tribeId: 9,
-            $or: [{ server: { $in: [gridB3, gridF6] } }, { server: null }, { server: { $exists: false } }],
           },
         ],
       },
@@ -392,23 +395,29 @@ describe('PlayersService', () => {
   });
 
   it('joins an Atlas tribe for a player with no current grid', async () => {
-    const gridB3 = '507f1f77bcf86cd799439021';
     const atlasPlayer = playerRecord({
       server: null,
       game: 'atlas',
+      clusterKey: 'pve',
       tribeId: 9,
     });
-    const b3Server = { _id: gridB3, port: 27000, mapName: 'B3', game: 'atlas', clusterKey: 'pve' };
 
     playerModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(atlasPlayer) });
-    serverModel.find.mockReturnValue({ exec: jest.fn().mockResolvedValue([b3Server]) });
     tribeModel.find.mockReturnValue({
-      exec: jest.fn().mockResolvedValue([{ _id: tribeDocId, server: null, tribeId: 9, name: 'Company', game: 'atlas' }]),
+      exec: jest.fn().mockResolvedValue([
+        { _id: tribeDocId, server: null, tribeId: 9, name: 'Company', game: 'atlas', clusterKey: 'pve' },
+      ]),
     });
 
     const result = await service.getById(playerDocId);
 
-    expect(serverModel.find).toHaveBeenCalledWith({ game: 'atlas' });
+    expect(serverModel.find).not.toHaveBeenCalledWith({ game: 'atlas' });
+    expect(tribeModel.find).toHaveBeenCalledWith(
+      {
+        $or: [{ game: 'atlas', clusterKey: 'pve', tribeId: 9 }],
+      },
+      { tribeLogs: 0 }
+    );
     expect(result).toMatchObject({
       id: playerDocId,
       game: 'atlas',

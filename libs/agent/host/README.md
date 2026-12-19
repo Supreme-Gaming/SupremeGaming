@@ -8,7 +8,7 @@ The process shell is `apps/supreme-host-agent-node`. Shared protocol types live 
 
 Atlas game servers are not scraped from host disk. `JobManager` skips local collect schedulers for `game: 'atlas'`. Eligible Atlas servers need `shouldProcess`, `clusterKey`, `atlasRedisHost`, and `atlasRedisPort`.
 
-Every Atlas host can reach the BullMQ Redis used for coordination. Agents elect one scraper per `clusterKey` with lock `atlas-cluster-leader__{clusterKey}`. The leader runs queue `atlas-cluster-jobs__{clusterKey}`, collects from that cluster's Atlas Redis, and POSTs `/clusters/:clusterKey/game-data`. If the leader stops refreshing the lock, another cluster agent takes over. Non-leader agents still handle host commands such as `list-directory`.
+Every Atlas host can reach the BullMQ Redis used for coordination. Agents elect one scraper per `clusterKey` with lock `atlas-cluster-leader__{clusterKey}`. The leader runs queue `atlas-cluster-jobs__{clusterKey}`, collects from that cluster's Atlas Redis, and POSTs `/clusters/:clusterKey/game-data`. If the leader stops refreshing the lock, another cluster agent takes over. Non-leader agents still handle host commands such as `list-directory`. A `clusterKey` that contains `:` is ineligible. Cancelling an on-demand Atlas collect rejects the waiter. When this host drops a cluster it led, it removes the cluster job scheduler.
 
 `AgentCredentialManager` stores `credentials.json` under `~/.sg-agent` unless the shell passes a directory. The Windows exe uses `%ProgramData%\SupremeGaming\agent`.
 

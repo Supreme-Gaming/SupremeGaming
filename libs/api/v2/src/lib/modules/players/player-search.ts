@@ -83,7 +83,7 @@ export function buildPlayerSearchPipeline(
   const mapFilter = query.server?.mapName ? containsPattern(query.server.mapName) : undefined;
 
   if (tribeFilter) {
-    stages.push(tribeLookup(collections.tribes, collections.servers), { $match: { 'tribe.name': tribeFilter } });
+    stages.push(tribeLookup(collections.tribes), { $match: { 'tribe.name': tribeFilter } });
   }
 
   if (mapFilter) {
@@ -95,7 +95,7 @@ export function buildPlayerSearchPipeline(
   stages.push({ $sort: PAGE_SORT }, { $skip: page.offset }, { $limit: page.limit });
 
   if (!tribeFilter) {
-    stages.push(tribeLookup(collections.tribes, collections.servers));
+    stages.push(tribeLookup(collections.tribes));
   }
 
   if (!mapFilter) {
@@ -105,53 +105,15 @@ export function buildPlayerSearchPipeline(
   return stages;
 }
 
-function tribeLookup(from: string, serversFrom: string): PipelineStage {
+function tribeLookup(from: string): PipelineStage {
   return {
     $lookup: {
       from,
-      let: { playerServer: '$server', tribeId: '$tribeId', game: '$game' },
+      let: { playerServer: '$server', tribeId: '$tribeId', game: '$game', clusterKey: '$clusterKey' },
       pipeline: [
         {
           $match: {
             $expr: { $eq: ['$tribeId', '$$tribeId'] },
-          },
-        },
-        {
-          $lookup: {
-            from: serversFrom,
-            let: { playerServerId: '$$playerServer' },
-            pipeline: [
-              { $match: { $expr: { $eq: ['$_id', '$$playerServerId'] } } },
-              { $project: { clusterKey: 1 } },
-              { $limit: 1 },
-            ],
-            as: 'playerServerInfo',
-          },
-        },
-        {
-          $lookup: {
-            from: serversFrom,
-            let: {
-              clusterKey: { $arrayElemAt: ['$playerServerInfo.clusterKey', 0] },
-              game: '$$game',
-            },
-            pipeline: [
-              {
-                $match: {
-                  $expr: {
-                    $and: [
-                      { $eq: ['$$game', ATLAS_GAME] },
-                      { $eq: ['$game', ATLAS_GAME] },
-                      { $eq: ['$clusterKey', '$$clusterKey'] },
-                      { $ne: ['$$clusterKey', null] },
-                      { $ne: ['$$clusterKey', ''] },
-                    ],
-                  },
-                },
-              },
-              { $project: { _id: 1 } },
-            ],
-            as: 'clusterServers',
           },
         },
         {
@@ -160,17 +122,10 @@ function tribeLookup(from: string, serversFrom: string): PipelineStage {
               $cond: [
                 { $eq: ['$$game', ATLAS_GAME] },
                 {
-                  $or: [
-                    { $eq: ['$server', null] },
-                    {
-                      $and: [
-                        { $gt: [{ $size: '$clusterServers' }, 0] },
-                        { $in: ['$server', '$clusterServers._id'] },
-                      ],
-                    },
-                    {
-                      $and: [{ $eq: [{ $size: '$clusterServers' }, 0] }, { $eq: ['$game', ATLAS_GAME] }],
-                    },
+                  $and: [
+                    { $eq: ['$clusterKey', '$$clusterKey'] },
+                    { $ne: ['$$clusterKey', null] },
+                    { $ne: ['$$clusterKey', ''] },
                   ],
                 },
                 { $eq: ['$server', '$$playerServer'] },

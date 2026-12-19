@@ -1,8 +1,11 @@
 import { Redis } from 'ioredis';
 
 import { AGENT_GAME_TYPES, type GameDataPlayer, type GameDataSnapshot, type GameDataTribe } from '@supremegaming/agent/core';
+import { scanHash, scanKeys, scanList, type RedisScanClient } from '@supremegaming/utilities/redis';
 
-import { scanHash, scanKeys, scanList, type AtlasRedisClient } from './redis-scan';
+import { mapPool } from './map-pool';
+
+const ATLAS_READ_CONCURRENCY = 16;
 
 export interface AtlasRedisConfig {
   host: string;
@@ -35,7 +38,7 @@ function assertAtlasRedisConfig(config: AtlasRedisConfig): void {
   }
 }
 
-async function collectFromRedis(redis: AtlasRedisClient, clusterKey: string): Promise<GameDataSnapshot> {
+async function collectFromRedis(redis: RedisScanClient, clusterKey: string): Promise<GameDataSnapshot> {
   const [playerKeys, clusterKeys, tribeKeys] = await Promise.all([
     scanKeys(redis, 'playerinfo:*'),
     scanKeys(redis, 'cluster:*'),
@@ -43,8 +46,10 @@ async function collectFromRedis(redis: AtlasRedisClient, clusterKey: string): Pr
   ]);
 
   const clusterServers = await loadClusterServers(redis, clusterKeys);
-  const players = await collectPlayers(redis, playerKeys, clusterServers);
-  const tribes = await collectTribes(redis, tribeKeys);
+  const [players, tribes] = await Promise.all([
+    collectPlayers(redis, playerKeys, clusterServers),
+    collectTribes(redis, tribeKeys),
+  ]);
 
   return {
     game: AGENT_GAME_TYPES.ATLAS,
@@ -55,12 +60,11 @@ async function collectFromRedis(redis: AtlasRedisClient, clusterKey: string): Pr
   };
 }
 
-async function loadClusterServers(redis: AtlasRedisClient, clusterKeys: string[]): Promise<Map<string, string>> {
+async function loadClusterServers(redis: RedisScanClient, clusterKeys: string[]): Promise<Map<string, string>> {
   const servers = new Map<string, string>();
+  const hashes = await mapPool(clusterKeys, ATLAS_READ_CONCURRENCY, (key) => scanHash(redis, key));
 
-  for (const key of clusterKeys) {
-    const hash = await scanHash(redis, key);
-
+  for (const hash of hashes) {
     if (!hash.ServerId || hash.Port == null || hash.Port === '') {
       continue;
     }
@@ -72,31 +76,25 @@ async function loadClusterServers(redis: AtlasRedisClient, clusterKeys: string[]
 }
 
 async function collectPlayers(
-  redis: AtlasRedisClient,
+  redis: RedisScanClient,
   playerKeys: string[],
   clusterServers: Map<string, string>
 ): Promise<GameDataPlayer[]> {
-  const players: GameDataPlayer[] = [];
-
-  for (const key of playerKeys) {
+  const mapped = await mapPool(playerKeys, ATLAS_READ_CONCURRENCY, async (key) => {
     const info = await scanHash(redis, key);
 
     if (Object.keys(info).length === 0) {
-      continue;
+      return undefined;
     }
 
-    const player = await mapPlayer(redis, info, clusterServers);
+    return mapPlayer(redis, info, clusterServers);
+  });
 
-    if (player) {
-      players.push(player);
-    }
-  }
-
-  return players;
+  return mapped.filter((player): player is GameDataPlayer => player != null);
 }
 
 async function mapPlayer(
-  redis: AtlasRedisClient,
+  redis: RedisScanClient,
   info: Record<string, string>,
   clusterServers: Map<string, string>
 ): Promise<GameDataPlayer | undefined> {
@@ -137,15 +135,13 @@ async function mapPlayer(
   return player;
 }
 
-async function collectTribes(redis: AtlasRedisClient, tribeKeys: string[]): Promise<GameDataTribe[]> {
-  const tribes: GameDataTribe[] = [];
-
-  for (const key of tribeKeys) {
+async function collectTribes(redis: RedisScanClient, tribeKeys: string[]): Promise<GameDataTribe[]> {
+  const mapped = await mapPool(tribeKeys, ATLAS_READ_CONCURRENCY, async (key) => {
     const hash = await scanHash(redis, key);
     const tribeId = parseIntegerId(hash.TribeID);
 
     if (tribeId == null || tribeId <= 0) {
-      continue;
+      return undefined;
     }
 
     const tribe: GameDataTribe = {
@@ -160,10 +156,10 @@ async function collectTribes(redis: AtlasRedisClient, tribeKeys: string[]): Prom
       tribe.ownerId = ownerId;
     }
 
-    tribes.push(tribe);
-  }
+    return tribe;
+  });
 
-  return tribes;
+  return mapped.filter((tribe): tribe is GameDataTribe => tribe != null);
 }
 
 function parsePlayerTribeId(value: string | undefined): number | null {

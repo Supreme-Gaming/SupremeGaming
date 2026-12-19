@@ -1,6 +1,6 @@
 const SCAN_COUNT_HINT = 100;
 
-export interface AtlasRedisClient {
+export interface RedisScanClient {
   scan(
     cursor: string | number,
     matchToken: 'MATCH',
@@ -17,7 +17,7 @@ export interface AtlasRedisClient {
 /**
  * Walk SCAN until the cursor returns to 0. COUNT is a hint, and empty MATCH pages still continue.
  */
-export async function scanKeys(redis: AtlasRedisClient, pattern: string): Promise<string[]> {
+export async function scanKeys(redis: RedisScanClient, pattern: string): Promise<string[]> {
   const keys: string[] = [];
   let cursor = '0';
 
@@ -34,7 +34,7 @@ export async function scanKeys(redis: AtlasRedisClient, pattern: string): Promis
 /**
  * Walk LRANGE until a short page so every list entry is read.
  */
-export async function scanList(redis: AtlasRedisClient, key: string): Promise<string[]> {
+export async function scanList(redis: RedisScanClient, key: string): Promise<string[]> {
   const values: string[] = [];
 
   for (let start = 0; ; start += SCAN_COUNT_HINT) {
@@ -51,7 +51,7 @@ export async function scanList(redis: AtlasRedisClient, key: string): Promise<st
 /**
  * Walk HSCAN until the cursor returns to 0 so every hash field is read.
  */
-export async function scanHash(redis: AtlasRedisClient, key: string): Promise<Record<string, string>> {
+export async function scanHash(redis: RedisScanClient, key: string): Promise<Record<string, string>> {
   const fields: Record<string, string> = {};
   let cursor = '0';
 

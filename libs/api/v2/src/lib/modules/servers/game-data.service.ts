@@ -4,7 +4,7 @@ import { AnyBulkWriteOperation, Model, Types } from 'mongoose';
 
 import { hostAcceptsAgent } from '../hosts/host-identity';
 import { HostServer, HostServerDocument } from '../hosts/schemas/host-server.schema';
-import { ATLAS_GAME, atlasClusterScopeFilter, hasStoredServer } from './atlas-cluster';
+import { ATLAS_GAME, hasStoredServer, isAtlasGame } from './atlas-cluster';
 import { IngestGameDataDto, IngestGameDataPlayerDto, IngestGameDataTribeDto } from './dto/ingest-game-data.dto';
 import { GameServer, GameServerDocument } from './schemas/game-server.schema';
 import { GameServerPlayer, GameServerPlayerDocument } from './schemas/game-server-player.schema';
@@ -32,6 +32,10 @@ export class GameDataService {
 
     if (!hostAcceptsAgent(host, agentId)) {
       throw new ForbiddenException('Agent does not own this game server');
+    }
+
+    if (isAtlasGame(server.game) || isAtlasGame(snapshot.game)) {
+      throw new BadRequestException('Atlas snapshots must be posted to /clusters/:clusterKey/game-data');
     }
 
     const collectedAt = new Date(snapshot.collectedAt);
@@ -113,7 +117,6 @@ export class GameDataService {
     await this.assertClusterAgent(clusterServers, agentId);
 
     const collectedAt = new Date(snapshot.collectedAt);
-    const clusterServerIds = clusterServers.map((server) => server._id as Types.ObjectId);
     const resolvedPlayers = this.resolveClusterPlayers(clusterKey, snapshot.players, clusterServers);
     const existingPlayers =
       resolvedPlayers.length === 0
@@ -121,8 +124,8 @@ export class GameDataService {
         : await this.playerModel
             .find({
               game: ATLAS_GAME,
+              clusterKey,
               playerId: { $in: resolvedPlayers.map(({ player }) => player.playerId) },
-              ...atlasClusterScopeFilter(clusterServerIds),
             })
             .exec();
     const existingPlayersById = indexExistingById(existingPlayers, (player) => player.playerId);
@@ -131,6 +134,7 @@ export class GameDataService {
       const existing = existingPlayersById.get(player.playerId);
       const fields = {
         server: server?._id ?? existing?.server ?? null,
+        clusterKey,
         game: ATLAS_GAME,
         collectedAt,
         playerName: player.playerName,
@@ -165,7 +169,7 @@ export class GameDataService {
       await this.playerModel.bulkWrite(playerOps);
     }
 
-    const tribeOps = await this.clusterTribeOps(clusterServerIds, snapshot.tribes, collectedAt);
+    const tribeOps = await this.clusterTribeOps(clusterKey, snapshot.tribes, collectedAt);
 
     if (tribeOps.length > 0) {
       await this.tribeModel.bulkWrite(tribeOps);
@@ -230,23 +234,17 @@ export class GameDataService {
     return clusterServers.find((server) => server.port === portNumber || String(server.port) === hostPort);
   }
 
-  private async clusterTribeOps(
-    clusterServerIds: Types.ObjectId[],
-    tribes: IngestGameDataTribeDto[],
-    collectedAt: Date
-  ) {
+  private async clusterTribeOps(clusterKey: string, tribes: IngestGameDataTribeDto[], collectedAt: Date) {
     if (tribes.length === 0) {
       return [];
     }
 
-    const clusterPlayers = await this.playerModel
-      .find({ game: ATLAS_GAME, ...atlasClusterScopeFilter(clusterServerIds) })
-      .exec();
+    const clusterPlayers = await this.playerModel.find({ game: ATLAS_GAME, clusterKey }).exec();
     const existingTribes = await this.tribeModel
       .find({
         game: ATLAS_GAME,
+        clusterKey,
         tribeId: { $in: tribes.map((tribe) => tribe.tribeId) },
-        ...atlasClusterScopeFilter(clusterServerIds),
       })
       .exec();
     const existingTribesById = indexExistingById(existingTribes, (tribe) => tribe.tribeId);
@@ -263,6 +261,7 @@ export class GameDataService {
       const placed = placedOwner ?? placedMember;
       const fields = {
         server: placed?.server ?? existing?.server ?? null,
+        clusterKey,
         game: ATLAS_GAME,
         collectedAt,
         name: tribe.name,

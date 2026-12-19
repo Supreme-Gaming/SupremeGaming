@@ -1,7 +1,8 @@
 import { Redis } from 'ioredis';
 
+import { FakeRedis } from '@supremegaming/utilities/redis';
+
 import { collectAtlasGameData, type AtlasRedisConfig } from './collect-atlas-game-data';
-import { FakeRedis } from './fake-redis';
 
 jest.mock('ioredis', () => ({
   Redis: jest.fn(),
@@ -234,6 +235,25 @@ describe('collectAtlasGameData', () => {
 
     expect(snapshot.players[0].tribeId).toBeNull();
     expect(snapshot.players[0].fileUpdated).toBeUndefined();
+  });
+
+  it('reads independent Redis keys concurrently', async () => {
+    redis = new FakeRedis({ scanPageSize: 10, hscanPageSize: 20, delayMs: 20 });
+    redisMock.mockImplementation(() => redis);
+    seedHappyPath(redis);
+    redis.setHash('playerinfo:1002', {
+      PlayerId: '1002',
+      PlayerName: 'Bea',
+      TribeID: '9',
+    });
+    redis.setHash('tribedata:10', {
+      TribeID: '10',
+      TribeName: 'Second',
+    });
+
+    await collectAtlasGameData(config, 'cluster-a');
+
+    expect(redis.maxInFlight).toBeGreaterThan(1);
   });
 
   it('throws when Redis host or port is missing', async () => {

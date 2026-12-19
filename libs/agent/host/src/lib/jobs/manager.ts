@@ -133,6 +133,14 @@ function atlasCollectEligibility(server: AgentGameServerConfig): AtlasCollectEli
     };
   }
 
+  if (server.clusterKey.includes(':')) {
+    return {
+      eligible: false,
+      code: 'missing_cluster',
+      message: `Game server '${String(server._id)}' clusterKey cannot contain ':'`,
+    };
+  }
+
   if (typeof server.atlasRedisHost !== 'string' || server.atlasRedisHost.length === 0) {
     return {
       eligible: false,
@@ -176,6 +184,7 @@ export class JobManager {
     { resolve: (result: CollectGameDataJobResult) => void; reject: (err: unknown) => void }
   >();
   private readonly atlasClusters = new Map<string, AtlasClusterRuntime>();
+  private readonly atlasWaiters = new Map<string, { clusterKey: string; reject: (err: unknown) => void }>();
   private emitCommandProgress?: (progress: AgentCommandProgress) => void;
   private readonly intervalMs: number;
   private leaderStore: AtlasLeaderStore | null = null;
@@ -438,8 +447,18 @@ export class JobManager {
       },
       { jobId: `${COLLECT_GAME_DATA_JOB}-${eligibility.clusterKey}-ondemand-${randomUUID()}` }
     );
+    const jobId = String(job.id);
 
-    return (await job.waitUntilFinished(runtime.events)) as CollectGameDataJobResult;
+    try {
+      return await Promise.race([
+        job.waitUntilFinished(runtime.events, this.intervalMs) as Promise<CollectGameDataJobResult>,
+        new Promise<CollectGameDataJobResult>((_, reject) => {
+          this.atlasWaiters.set(jobId, { clusterKey: eligibility.clusterKey, reject });
+        }),
+      ]);
+    } finally {
+      this.atlasWaiters.delete(jobId);
+    }
   }
 
   private async cancelAtlasCollectGameData(server: AgentGameServerConfig): Promise<void> {
@@ -463,6 +482,20 @@ export class JobManager {
       }
 
       await job.remove();
+    }
+
+    for (const [jobId, waiter] of this.atlasWaiters) {
+      if (waiter.clusterKey !== eligibility.clusterKey) {
+        continue;
+      }
+
+      waiter.reject(
+        new AgentCommandError(
+          'cancelled',
+          `collect-game-data for Atlas cluster '${eligibility.clusterKey}' was cancelled`
+        )
+      );
+      this.atlasWaiters.delete(jobId);
     }
   }
 
@@ -523,6 +556,11 @@ export class JobManager {
     }
 
     clearInterval(runtime.timer);
+
+    if (runtime.leader) {
+      await runtime.queue.removeJobScheduler(atlasClusterSchedulerId(clusterKey));
+    }
+
     await this.relinquishAtlasLeadership(runtime);
     await runtime.events.close();
     await runtime.queue.close();

@@ -4,7 +4,15 @@ import { GameServerPlayer } from '../servers/schemas/game-server-player.schema';
 
 export type StoredPlayerFields = Pick<
   GameServerPlayer,
-  'game' | 'playerId' | 'characterName' | 'playerName' | 'level' | 'steamId' | 'eosId' | 'tribeId' | 'fileUpdated'
+  | 'game'
+  | 'playerId'
+  | 'characterName'
+  | 'playerName'
+  | 'level'
+  | 'steamId'
+  | 'eosId'
+  | 'tribeId'
+  | 'fileUpdated'
 >;
 
 export interface PlayerTribeSummary {
@@ -24,6 +32,7 @@ export interface PlayerLookup extends StoredPlayerFields {
 export interface PlayerLookupDocument extends StoredPlayerFields {
   _id: unknown;
   server: unknown;
+  clusterKey?: string;
 }
 
 export function toPlayerLookup(

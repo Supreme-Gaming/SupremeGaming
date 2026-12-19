@@ -1,5 +1,16 @@
-import { RedisAtlasLeaderStore } from './atlas-cluster';
+import Redis from 'ioredis';
+
+import { createAtlasLeaderStore, RedisAtlasLeaderStore } from './atlas-cluster';
 import { atlasClusterLeaderKey, atlasClusterQueueName } from './queue';
+
+jest.mock('ioredis', () => ({
+  __esModule: true,
+  default: jest.fn().mockImplementation(() => ({
+    set: jest.fn(),
+    eval: jest.fn(),
+    quit: jest.fn(),
+  })),
+}));
 
 describe('atlasClusterQueueName', () => {
   it('rejects cluster keys that contain a colon', () => {
@@ -45,5 +56,13 @@ describe('RedisAtlasLeaderStore', () => {
     redis.eval.mockResolvedValue(0);
 
     await expect(store.tryAcquire('supreme-atlas', 'agent-2', 15_000)).resolves.toBe(false);
+  });
+});
+
+describe('createAtlasLeaderStore', () => {
+  it('opens the leader client with the full BullMQ Redis connection', () => {
+    createAtlasLeaderStore({ host: 'redis.internal', port: 6380, password: 'secret' });
+
+    expect(Redis).toHaveBeenCalledWith({ host: 'redis.internal', port: 6380, password: 'secret' });
   });
 });

@@ -1,10 +1,10 @@
-import { scanHash, scanKeys, scanList, type AtlasRedisClient } from './redis-scan';
+import { scanHash, scanKeys, scanList, type RedisScanClient } from './redis-scan';
 
 function redisWithPages(pages: {
   scan?: Array<[string, string[]]>;
   hscan?: Record<string, Array<[string, string[]]>>;
   lrange?: Record<string, string[][]>;
-}): AtlasRedisClient {
+}): RedisScanClient {
   const scanPages = [...(pages.scan ?? [])];
   const hscanPages = Object.fromEntries(Object.entries(pages.hscan ?? {}).map(([key, value]) => [key, [...value]]));
   const lrangePages = Object.fromEntries(Object.entries(pages.lrange ?? {}).map(([key, value]) => [key, [...value]]));

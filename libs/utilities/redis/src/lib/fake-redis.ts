@@ -27,16 +27,20 @@ export class FakeRedis {
   public readonly hscanCalls: HscanCall[] = [];
   public readonly lrangeCalls: LrangeCall[] = [];
   public quitCalls = 0;
+  public maxInFlight = 0;
 
+  private inFlight = 0;
   private readonly strings = new Map<string, string>();
   private readonly hashes = new Map<string, Record<string, string>>();
   private readonly lists = new Map<string, string[]>();
   private readonly scanPageSize: number;
   private readonly hscanPageSize: number;
+  private readonly delayMs: number;
 
-  public constructor(options?: { scanPageSize?: number; hscanPageSize?: number }) {
+  public constructor(options?: { scanPageSize?: number; hscanPageSize?: number; delayMs?: number }) {
     this.scanPageSize = options?.scanPageSize ?? 1;
     this.hscanPageSize = options?.hscanPageSize ?? 2;
+    this.delayMs = options?.delayMs ?? 0;
   }
 
   public setString(key: string, value: string): void {
@@ -74,6 +78,7 @@ export class FakeRedis {
   }
 
   public async hscan(key: string, cursor: string | number): Promise<[string, string[]]> {
+    await this.trackDelay();
     const entries = flattenHash(this.hashes.get(key) ?? {});
     const start = Number(cursor);
     const page = entries.slice(start, start + this.hscanPageSize);
@@ -86,14 +91,21 @@ export class FakeRedis {
       nextCursor,
     });
 
+    this.releaseDelay();
+
     return [nextCursor, page];
   }
 
   public async get(key: string): Promise<string | null> {
-    return this.strings.get(key) ?? null;
+    await this.trackDelay();
+    const value = this.strings.get(key) ?? null;
+    this.releaseDelay();
+
+    return value;
   }
 
   public async lrange(key: string, start: number, stop: number): Promise<string[]> {
+    await this.trackDelay();
     const values = this.lists.get(key) ?? [];
     const end = stop < 0 ? values.length + stop : stop;
     const page = values.slice(start, end + 1);
@@ -104,6 +116,8 @@ export class FakeRedis {
       stop,
       count: page.length,
     });
+
+    this.releaseDelay();
 
     return page;
   }
@@ -116,6 +130,19 @@ export class FakeRedis {
 
   private allKeys(): string[] {
     return [...this.strings.keys(), ...this.hashes.keys(), ...this.lists.keys()].sort();
+  }
+
+  private async trackDelay(): Promise<void> {
+    this.inFlight += 1;
+    this.maxInFlight = Math.max(this.maxInFlight, this.inFlight);
+
+    if (this.delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, this.delayMs));
+    }
+  }
+
+  private releaseDelay(): void {
+    this.inFlight -= 1;
   }
 }
 

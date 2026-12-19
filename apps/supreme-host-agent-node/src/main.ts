@@ -140,6 +140,8 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
       jobsWorker = null;
       console.log('[agent] Game-data jobs worker stopped');
     }
+
+    await jobManager.close();
   });
 
   socket.on('connect_error', (err) => {

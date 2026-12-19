@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
 
 export class UpdateGameServerDto {
   @IsOptional()
@@ -48,6 +48,7 @@ export class UpdateGameServerDto {
 
   @IsOptional()
   @IsString()
+  @Matches(/^[^:]+$/, { message: 'clusterKey cannot contain :' })
   public clusterKey?: string;
 
   @IsOptional()

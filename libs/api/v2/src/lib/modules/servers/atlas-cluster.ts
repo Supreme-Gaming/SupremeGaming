@@ -6,41 +6,19 @@ export function isAtlasGame(game: string | undefined): boolean {
   return game === ATLAS_GAME;
 }
 
-export function clusterServerIdsByKey(servers: Array<{ _id: unknown; clusterKey?: string }>): Map<string, unknown[]> {
-  const idsByKey = new Map<string, unknown[]>();
-
-  for (const server of servers) {
-    if (!server.clusterKey) {
-      continue;
-    }
-
-    const ids = idsByKey.get(server.clusterKey) ?? [];
-
-    ids.push(server._id);
-    idsByKey.set(server.clusterKey, ids);
+export function atlasRowClusterKey(
+  row: { clusterKey?: string; server?: unknown },
+  serversById: Map<string, { clusterKey?: string }>
+): string | undefined {
+  if (row.clusterKey) {
+    return row.clusterKey;
   }
 
-  return idsByKey;
-}
-
-export function atlasClusterServerIds(
-  game: string | undefined,
-  server: { clusterKey?: string } | undefined,
-  idsByKey: Map<string, unknown[]>
-): unknown[] | undefined {
-  if (!isAtlasGame(game) || !server?.clusterKey) {
+  if (!hasStoredServer(row.server)) {
     return undefined;
   }
 
-  const ids = idsByKey.get(server.clusterKey);
-
-  return ids && ids.length > 0 ? ids : undefined;
-}
-
-export function atlasClusterScopeFilter(clusterServerIds: unknown[]): Record<string, unknown> {
-  return {
-    $or: [{ server: { $in: clusterServerIds } }, { server: null }, { server: { $exists: false } }],
-  };
+  return serversById.get(String(row.server))?.clusterKey;
 }
 
 export function hasStoredServer(server: unknown): boolean {

@@ -2,14 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import {
-  atlasClusterScopeFilter,
-  atlasClusterServerIds,
-  ATLAS_GAME,
-  clusterServerIdsByKey,
-  hasStoredServer,
-  isAtlasGame,
-} from '../servers/atlas-cluster';
+import { atlasRowClusterKey, ATLAS_GAME, hasStoredServer, isAtlasGame } from '../servers/atlas-cluster';
 import { GameServer, GameServerDocument } from '../servers/schemas/game-server.schema';
 import { GameServerPlayer, GameServerPlayerDocument } from '../servers/schemas/game-server-player.schema';
 import {
@@ -70,22 +63,6 @@ export class PlayersService {
     ];
     const servers = serverIds.length > 0 ? await this.servers.find({ _id: { $in: serverIds } }).exec() : [];
     const serversById = new Map(servers.map((server) => [String(server._id), server]));
-    const atlasPlayers = players.filter((player) => isAtlasGame(player.game));
-    const atlasClusterKeys = [
-      ...new Set(
-        atlasPlayers
-          .map((player) => serversById.get(String(player.server))?.clusterKey)
-          .filter((clusterKey): clusterKey is string => Boolean(clusterKey))
-      ),
-    ];
-    const hasUnplacedAtlasPlayer = atlasPlayers.some((player) => !hasStoredServer(player.server));
-    const clusterServers =
-      atlasClusterKeys.length > 0
-        ? await this.servers.find({ game: ATLAS_GAME, clusterKey: { $in: atlasClusterKeys } }).exec()
-        : hasUnplacedAtlasPlayer
-          ? await this.servers.find({ game: ATLAS_GAME }).exec()
-          : [];
-    const idsByCluster = clusterServerIdsByKey(clusterServers);
     const tribeMatches: Array<Record<string, unknown>> = [];
 
     for (const player of players) {
@@ -93,15 +70,13 @@ export class PlayersService {
         continue;
       }
 
-      const clusterIds = atlasClusterIdsForPlayer(player, serversById, idsByCluster, clusterServers);
-
-      if (clusterIds) {
-        tribeMatches.push({ game: ATLAS_GAME, tribeId: player.tribeId, ...atlasClusterScopeFilter(clusterIds) });
-        continue;
-      }
-
       if (isAtlasGame(player.game)) {
-        tribeMatches.push({ game: ATLAS_GAME, tribeId: player.tribeId });
+        const clusterKey = atlasRowClusterKey(player, serversById);
+
+        if (clusterKey) {
+          tribeMatches.push({ game: ATLAS_GAME, clusterKey, tribeId: player.tribeId });
+        }
+
         continue;
       }
 
@@ -112,63 +87,28 @@ export class PlayersService {
 
     return players.map((player) => {
       const server = hasStoredServer(player.server) ? serversById.get(String(player.server)) : undefined;
-      const tribe =
-        player.tribeId == null ? undefined : tribeForPlayer(player, serversById, tribes, idsByCluster, clusterServers);
+      const tribe = player.tribeId == null ? undefined : tribeForPlayer(player, serversById, tribes);
 
       return toPlayerLookup(player, server, tribe);
     });
   }
 }
 
-function atlasClusterIdsForPlayer(
-  player: GameServerPlayerDocument,
-  serversById: Map<string, GameServerDocument>,
-  idsByCluster: Map<string, unknown[]>,
-  clusterServers: GameServerDocument[]
-): unknown[] | undefined {
-  const clusterIds = atlasClusterServerIds(
-    player.game,
-    hasStoredServer(player.server) ? serversById.get(String(player.server)) : undefined,
-    idsByCluster
-  );
-
-  if (clusterIds) {
-    return clusterIds;
-  }
-
-  if (!isAtlasGame(player.game) || hasStoredServer(player.server) || clusterServers.length === 0) {
-    return undefined;
-  }
-
-  const clusterKeys = [...idsByCluster.keys()];
-
-  if (clusterKeys.length === 1) {
-    return idsByCluster.get(clusterKeys[0]);
-  }
-
-  return clusterServers.map((server) => server._id);
-}
-
 function tribeForPlayer(
   player: GameServerPlayerDocument,
   serversById: Map<string, GameServerDocument>,
-  tribes: GameServerTribeDocument[],
-  idsByCluster: Map<string, unknown[]>,
-  clusterServers: GameServerDocument[]
+  tribes: GameServerTribeDocument[]
 ): GameServerTribeDocument | undefined {
-  const clusterIds = atlasClusterIdsForPlayer(player, serversById, idsByCluster, clusterServers);
+  if (isAtlasGame(player.game)) {
+    const clusterKey = atlasRowClusterKey(player, serversById);
 
-  if (clusterIds) {
-    const clusterIdSet = new Set(clusterIds.map(String));
+    if (!clusterKey) {
+      return undefined;
+    }
 
     return tribes.find(
-      (tribe) =>
-        tribe.tribeId === player.tribeId && (!hasStoredServer(tribe.server) || clusterIdSet.has(String(tribe.server)))
+      (tribe) => tribe.tribeId === player.tribeId && atlasRowClusterKey(tribe, serversById) === clusterKey
     );
-  }
-
-  if (isAtlasGame(player.game)) {
-    return tribes.find((tribe) => tribe.game === ATLAS_GAME && tribe.tribeId === player.tribeId);
   }
 
   return tribes.find((tribe) => tribeKey(tribe.server, tribe.tribeId) === tribeKey(player.server, player.tribeId ?? 0));

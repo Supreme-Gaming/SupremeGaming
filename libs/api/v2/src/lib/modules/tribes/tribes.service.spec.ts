@@ -319,6 +319,7 @@ describe('TribesService', () => {
       _id: tribeDocId,
       server: gridF6,
       game: 'atlas',
+      clusterKey: 'pve',
       tribeId: 9,
       name: 'Company',
       ownerId: 1001,
@@ -329,6 +330,7 @@ describe('TribesService', () => {
     const memberOnB3 = playerRecord({
       server: gridB3,
       game: 'atlas',
+      clusterKey: 'pve',
       characterName: 'Ada',
     });
 
@@ -343,8 +345,8 @@ describe('TribesService', () => {
       $or: [
         {
           game: 'atlas',
+          clusterKey: 'pve',
           tribeId: 9,
-          $or: [{ server: { $in: [gridB3, gridF6] } }, { server: null }, { server: { $exists: false } }],
         },
       ],
     });

@@ -62,9 +62,7 @@ export function createAtlasLeaderStore(connection: ConnectionOptions): RedisAtla
     throw new Error('Atlas cluster election requires a Redis host');
   }
 
-  const port = 'port' in connection && typeof connection.port === 'number' ? connection.port : 6379;
-
-  return new RedisAtlasLeaderStore(new Redis({ host: connection.host, port }));
+  return new RedisAtlasLeaderStore(new Redis(connection));
 }
 
 export function createAtlasClusterQueue(connection: ConnectionOptions, clusterKey: string): Queue<AtlasClusterJobData> {
