@@ -1,7 +1,7 @@
 export interface IDonationGame {
   name: string;
   iconPath: string;
-  value: string;
+  game: string;
 }
 
 export interface IDonationPackage {

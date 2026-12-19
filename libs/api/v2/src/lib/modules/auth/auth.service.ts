@@ -1,14 +1,21 @@
 import { createHash, randomBytes } from 'crypto';
 
-import { ForbiddenException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
 import { readCookie } from '../../config/user-auth.config';
 import { AdministrationUser, AdministrationUserDocument } from './schemas/administration-user.schema';
+import { UserLink, UserLinkDocument } from './schemas/user-link.schema';
 import { UserRefreshToken, UserRefreshTokenDocument } from './schemas/user-refresh-token.schema';
 import { AuthModuleOptions, OPTIONS } from './types/types';
+
+export interface SessionInfo {
+  id: string;
+  permissions: string[];
+  displayName?: string;
+}
 
 export interface IssuedSession {
   accessToken: string;
@@ -37,12 +44,29 @@ interface SessionUser {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly jwtService: JwtService,
     @InjectModel(AdministrationUser.name) private readonly userModel: Model<AdministrationUserDocument>,
     @InjectModel(UserRefreshToken.name) private readonly refreshTokenModel: Model<UserRefreshTokenDocument>,
+    @InjectModel(UserLink.name) private readonly userLinkModel: Model<UserLinkDocument>,
     @Inject(OPTIONS) private readonly options: AuthModuleOptions
   ) {}
+
+  public async sessionInfo(user: { id: string; permissions?: string[] }): Promise<SessionInfo> {
+    const link = await this.userLinkModel.findOne({ user: user.id, provider: 'steam' });
+
+    if (!link) {
+      throw new UnauthorizedException('Steam link was not found');
+    }
+
+    return {
+      id: user.id,
+      permissions: user.permissions ?? [],
+      displayName: link.steamName,
+    };
+  }
 
   public async issueSession(user: SessionUser): Promise<IssuedSession> {
     if (user.active === false) {
@@ -110,7 +134,13 @@ export class AuthService {
   }
 
   public successRedirect(): string | undefined {
-    return this.options.session.successRedirect || undefined;
+    const redirect = this.options.session.successRedirect || this.options.session.returnOrigins[0] || undefined;
+
+    if (!redirect) {
+      this.logger.warn('No auth success redirect is configured');
+    }
+
+    return redirect;
   }
 
   public writeSessionCookies(response: SessionResponse, session: IssuedSession): void {
@@ -124,13 +154,13 @@ export class AuthService {
     response.cookie(
       this.options.session.refreshCookie,
       session.refreshToken,
-      this.cookieOptions(this.options.session.refreshCookiePath, this.options.session.refreshTtlMs)
+      this.cookieOptions(this.options.session.authCookiePath, this.options.session.refreshTtlMs)
     );
   }
 
   public clearSessionCookies(response: SessionResponse): void {
     response.clearCookie(this.options.session.accessCookie, this.cookieOptions(this.options.session.accessCookiePath));
-    response.clearCookie(this.options.session.refreshCookie, this.cookieOptions(this.options.session.refreshCookiePath));
+    response.clearCookie(this.options.session.refreshCookie, this.cookieOptions(this.options.session.authCookiePath));
   }
 
   private async issueRefreshToken(userId: string): Promise<string> {

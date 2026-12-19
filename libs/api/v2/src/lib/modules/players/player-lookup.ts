@@ -6,12 +6,18 @@ export type StoredPlayerFields = Pick<
   'game' | 'playerId' | 'characterName' | 'playerName' | 'level' | 'steamId' | 'eosId' | 'tribeId' | 'fileUpdated'
 >;
 
+export interface PlayerTribeSummary {
+  _id?: unknown;
+  name?: string;
+}
+
 export interface PlayerLookup extends StoredPlayerFields {
   id: string;
   serverId: string;
   mapName?: string;
   port?: number;
   tribeName: string | null;
+  tribeDocumentId: string | null;
 }
 
 export interface PlayerLookupDocument extends StoredPlayerFields {
@@ -22,7 +28,7 @@ export interface PlayerLookupDocument extends StoredPlayerFields {
 export function toPlayerLookup(
   player: PlayerLookupDocument,
   server: Pick<GameServer, 'mapName' | 'port'> | undefined,
-  tribeName: string | undefined
+  tribe: PlayerTribeSummary | undefined
 ): PlayerLookup {
   return {
     id: String(player._id),
@@ -37,7 +43,8 @@ export function toPlayerLookup(
     steamId: player.steamId,
     eosId: player.eosId,
     tribeId: player.tribeId,
-    tribeName: tribeName ?? null,
+    tribeName: tribe?.name ?? null,
+    tribeDocumentId: tribe?._id == null ? null : String(tribe._id),
     fileUpdated: player.fileUpdated,
   };
 }

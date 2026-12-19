@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 
-import { GameServerPlayer } from '@supremegaming/common/interfaces';
+import { PlayerLookup } from '@supremegaming/common/interfaces';
 
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
 
@@ -9,7 +9,7 @@ import { AbstractResourceTableComponent } from '../abstract-resource-table/abstr
   templateUrl: './player-table.component.html',
   styleUrls: ['./player-table.component.scss'],
 })
-export class PlayerTableComponent extends AbstractResourceTableComponent<GameServerPlayer> {
+export class PlayerTableComponent extends AbstractResourceTableComponent<PlayerLookup> {
   @Input()
   public columnsVisible: Array<string>;
 }

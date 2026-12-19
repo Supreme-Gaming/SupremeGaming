@@ -22,7 +22,7 @@
           <div class="search-results" tabindex="0">
             <div class="search-result" *ngFor="let result of results" (click)="selectRecipient(result)">
               <div class="search-result__name">
-                {{ result.CharacterName }} ({{result.TribeName}} &mdash; {{result.PlayMap}})
+                {{ result.characterName }} ({{ result.tribeName }} &mdash; {{ result.mapName }})
               </div>
             </div>
           </div>

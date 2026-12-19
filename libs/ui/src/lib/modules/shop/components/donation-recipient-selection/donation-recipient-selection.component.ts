@@ -12,7 +12,7 @@ import {
   tap,
 } from 'rxjs/operators';
 
-import { GameServerPlayer } from '@supremegaming/common/interfaces';
+import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
 
 @Component({
@@ -32,7 +32,7 @@ export class DonationRecipientSelectionComponent implements OnInit {
   public clearSearchOnInvalidation = false;
 
   @Output()
-  public selectedRecipient: EventEmitter<GameServerPlayer> = new EventEmitter();
+  public selectedRecipient: EventEmitter<PlayerLookup> = new EventEmitter();
 
   @ViewChild('searchContainer', { static: true })
   public searchContainer: ElementRef;
@@ -42,7 +42,7 @@ export class DonationRecipientSelectionComponent implements OnInit {
 
   public searchTerm: FormControl = new FormControl('');
 
-  public searchResults: Observable<Array<GameServerPlayer>>;
+  public searchResults: Observable<Array<PlayerLookup>>;
 
   public focused: Observable<boolean>;
   public lastSet: BehaviorSubject<string> = new BehaviorSubject(null);
@@ -79,8 +79,8 @@ export class DonationRecipientSelectionComponent implements OnInit {
         withLatestFrom(this.lastSet),
         switchMap(([nowTerm, lastTerm]) =>
           iif(
-            () => nowTerm.length > 0 && nowTerm !== lastTerm,
-            this.ps.searchPlayersForGame(this.game, nowTerm).pipe(map((players) => players.slice(0, 10))),
+            () => Boolean(this.game) && nowTerm.length > 0 && nowTerm !== lastTerm,
+            this.ps.searchPlayers(this.game, nowTerm).pipe(map((players) => players.slice(0, 10))),
             of([])
           )
         ),
@@ -147,8 +147,8 @@ export class DonationRecipientSelectionComponent implements OnInit {
     );
   }
 
-  public selectRecipient(player: GameServerPlayer) {
-    const v = `${player.CharacterName} (${player.TribeName}) - ${player.PlayMap}`;
+  public selectRecipient(player: PlayerLookup) {
+    const v = `${player.characterName} (${player.tribeName}) - ${player.mapName}`;
 
     this.lastSet.next(v);
     this.searchTerm.patchValue(v);

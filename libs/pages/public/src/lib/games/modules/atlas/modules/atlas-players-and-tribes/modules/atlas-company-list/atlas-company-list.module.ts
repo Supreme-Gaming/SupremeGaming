@@ -10,6 +10,7 @@ const routes: Routes = [
   {
     path: '',
     component: AtlasCompanyListComponent,
+    data: { reuse: true },
   },
 ];
 

@@ -1,7 +1,7 @@
 <supremegaming-player-search-list
-  game="ark"
+  [game]="game"
   placeholder="Type to search Ark players by character name, steam name, steam id, player id, etc."
-  [columnsVisible]="['CharacterName', 'Level', 'TribeName', 'PlayMap', 'FileUpdated']"
+  [columnsVisible]="['characterName', 'level', 'tribeName', 'mapName', 'fileUpdated']"
   [columnLabels]="['Survivor Name', 'Level', 'Tribe Name', 'Map', 'Last Online']"
   [playerDetailsRoute]="'./'"
   [tribeDetailsRoute]="'../tribes'"

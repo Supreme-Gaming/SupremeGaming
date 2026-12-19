@@ -1,13 +1,14 @@
 import { Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { Response } from 'express';
 
+import { AuthReturnStore } from './auth-return.store';
 import { AuthService } from './auth.service';
 import { JwtGuard } from './guards/jwt/jwt.guard';
 import { SteamGuard } from './guards/steam/steam.guard';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService, private readonly returns: AuthReturnStore) {}
 
   @UseGuards(SteamGuard)
   @Get('steam')
@@ -22,7 +23,7 @@ export class AuthController {
 
     this.authService.writeSessionCookies(response, session);
 
-    const redirect = this.authService.successRedirect();
+    const redirect = (await this.returns.takeReturnTo(request, response)) || this.authService.successRedirect();
 
     if (redirect) {
       response.redirect(redirect);
@@ -49,7 +50,7 @@ export class AuthController {
 
   @UseGuards(JwtGuard)
   @Get('steam/info')
-  public async getInfo(@Req() req) {
-    return req.user;
+  public async getInfo(@Req() request: { user: { id: string; permissions?: string[] } }) {
+    return this.authService.sessionInfo(request.user);
   }
 }

@@ -1,7 +1,8 @@
 <supremegaming-online-player-list
+  game="atlas"
   [servers]="servers | async"
   [showAvatar]="false"
-  [columnsVisible]="['CharacterName', 'TribeName', 'PlayMap']"
+  [columnsVisible]="['characterName', 'tribeName', 'mapName']"
   [columnLabels]="['Pathfinder Name', 'Company', 'Grid']"
   [playerDetailsRoute]="'./pathfinders'"
   [tribeDetailsRoute]="'./companies'"

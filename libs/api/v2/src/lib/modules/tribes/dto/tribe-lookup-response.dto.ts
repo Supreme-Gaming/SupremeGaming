@@ -1,5 +1,5 @@
 import { Expose, Type } from 'class-transformer';
-import { IsArray, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Min, ValidateNested } from 'class-validator';
 
 import { PlayerLookupResponseDto } from '../../players/dto/player-lookup-response.dto';
 
@@ -45,6 +45,12 @@ export class TribeLookupResponseDto {
   @IsOptional()
   @IsString()
   public fileUpdated?: string;
+
+  @Expose()
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  public memberCount?: number;
 
   @Expose()
   @Type(() => PlayerLookupResponseDto)

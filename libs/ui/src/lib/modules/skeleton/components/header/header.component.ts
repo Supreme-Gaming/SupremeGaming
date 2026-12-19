@@ -1,8 +1,34 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+
+import { SessionService, UserSession } from '@supremegaming/common/ngx/auth';
 
 @Component({
   selector: 'supremegaming-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
 })
-export class HeaderComponent {}
+export class HeaderComponent implements OnInit {
+  public session: UserSession | null = null;
+
+  constructor(private readonly sessions: SessionService) {}
+
+  public ngOnInit(): void {
+    this.sessions.current().subscribe((session) => {
+      this.session = session;
+    });
+  }
+
+  public get steamLoginHref(): string {
+    const page = `${window.location.origin}${window.location.pathname}${window.location.search}`;
+
+    return this.sessions.steamLoginHref(page);
+  }
+
+  public logout(event: Event): void {
+    event.preventDefault();
+
+    this.sessions.logout().subscribe(() => {
+      this.session = null;
+    });
+  }
+}

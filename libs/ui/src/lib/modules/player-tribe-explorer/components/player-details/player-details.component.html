@@ -1,55 +1,46 @@
 <div class="overview">
   <ng-container *ngIf="(player | async) as pl">
     <div class="character-fragment">
-      <div *ngIf="game === 'ark'" class="avatar">
-        <img [src]="pl.AvatarUrl" alt="Avatar image" />
-      </div>
-
       <div class="details">
         <div class="row">
           <div class="name">
-            <h2>{{pl.CharacterName}}</h2>
+            <h2>{{ pl.characterName }}</h2>
           </div>
         </div>
 
         <div>
           <div class="tribe-membership">
-            <div *ngIf="game === 'ark'" [ngSwitch]="pl.TribeGuid !== null">
-              <div *ngSwitchCase="true">
-                <span class="player-attribute">Tribe: </span
-                ><a [routerLink]="[tribeDetailsRoute, pl.TribeGuid]">{{pl.TribeName}}</a>
+            <div *ngIf="game === 'atlas'; else tribeMembership">
+              <div *ngIf="pl.tribeDocumentId; else noCompany">
+                <span class="player-attribute">Company: </span>
+                <a [routerLink]="[tribeDetailsRoute, pl.tribeDocumentId]">{{ pl.tribeName }}</a>
               </div>
-              <div *ngSwitchDefault><span class="player-attribute">Tribe: </span>Not in any tribe</div>
+              <ng-template #noCompany><span class="player-attribute">Company: </span>Not in any company</ng-template>
             </div>
 
-            <div *ngIf="game === 'atlas'" [ngSwitch]="pl.TribeId !== null">
-              <div *ngSwitchCase="true">
-                <span class="player-attribute">Company: </span
-                ><a [routerLink]="[tribeDetailsRoute, pl.TribeId]">{{pl.TribeName}}</a>
+            <ng-template #tribeMembership>
+              <div *ngIf="pl.tribeDocumentId; else noTribe">
+                <span class="player-attribute">Tribe: </span>
+                <a [routerLink]="[tribeDetailsRoute, pl.tribeDocumentId]">{{ pl.tribeName }}</a>
               </div>
-              <div *ngSwitchDefault><span class="player-attribute">Company: </span>Not in any company</div>
-            </div>
+              <ng-template #noTribe><span class="player-attribute">Tribe: </span>Not in any tribe</ng-template>
+            </ng-template>
           </div>
 
-          <p *ngIf="pl.SteamName">
-            <span class="player-attribute">Owner</span>: <a [href]="pl.ProfileUrl" target="_blank">{{pl.SteamName}}</a>
+          <p *ngIf="pl.playerName"><span class="player-attribute">Owner</span>: {{ pl.playerName }}</p>
+
+          <p *ngIf="pl.level"><span class="player-attribute">Level: </span>{{ pl.level }}</p>
+
+          <p>
+            <span class="player-attribute">{{ game === 'atlas' ? 'Grid' : 'Map' }}: </span>{{ pl.mapName }}
           </p>
 
-          <p *ngIf="pl.Level"><span class="player-attribute">Level: </span>{{pl.Level}}</p>
-
-          <p *ngIf="game === 'ark'"><span class="player-attribute">Map: </span>{{pl.PlayMap}}</p>
-          <p *ngIf="game === 'atlas'"><span class="player-attribute">Grid: </span>{{pl.PlayMap}}</p>
-
-          <p *ngIf="pl.FileUpdated">
-            <span class="player-attribute">Last Online</span>: {{pl.FileUpdated | date : 'short'}}
-          </p>
-
-          <p *ngIf="pl.LastOnline"><span class="player-attribute">Last Online</span>: {{pl.LastOnline | date : 'short'}}</p>
+          <p *ngIf="pl.fileUpdated"><span class="player-attribute">Last Online</span>: {{ pl.fileUpdated | date : 'short' }}</p>
         </div>
 
         <div class="metadata">
-          <p class="player-attribute-metadata">Steam ID: <code>{{pl.SteamId }}</code></p>
-          <p class="player-attribute-metadata">Player ID: <code>{{pl.Id }}</code></p>
+          <p class="player-attribute-metadata" *ngIf="pl.steamId">Steam ID: <code>{{ pl.steamId }}</code></p>
+          <p class="player-attribute-metadata">Player ID: <code>{{ pl.playerId }}</code></p>
         </div>
       </div>
     </div>

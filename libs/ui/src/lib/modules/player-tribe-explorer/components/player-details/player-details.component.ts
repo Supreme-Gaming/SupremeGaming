@@ -1,8 +1,8 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { GameServerPlayer } from '@supremegaming/common/interfaces';
-import { from, Observable } from 'rxjs';
-import { filter, map, shareReplay, switchMap, toArray, withLatestFrom } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { map, shareReplay, switchMap } from 'rxjs/operators';
 
+import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
 
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
@@ -12,48 +12,47 @@ import { AbstractResourceTableComponent } from '../abstract-resource-table/abstr
   templateUrl: './player-details.component.html',
   styleUrls: ['./player-details.component.scss'],
 })
-export class PlayerDetailsComponent extends AbstractResourceTableComponent<GameServerPlayer> implements OnInit {
+export class PlayerDetailsComponent extends AbstractResourceTableComponent<PlayerLookup> implements OnInit {
   @Input()
-  public playerGuid: Observable<string>;
+  public playerId: Observable<string>;
 
   @Input()
   public game: string;
 
-  public player: Observable<GameServerPlayer>;
-  public entities: Observable<Array<GameServerPlayer>>;
+  public player: Observable<PlayerLookup | null>;
+  public entities: Observable<Array<PlayerLookup>>;
 
   constructor(private readonly ps: PlayersService) {
     super();
   }
 
   public ngOnInit(): void {
-    this.player = this.playerGuid.pipe(
-      switchMap((guid) => {
-        return this.ps.searchPlayersForGame(this.game, guid).pipe(
-          map((results) => {
-            const [player] = results;
-            return player;
-          })
-        );
+    this.player = this.playerId.pipe(
+      switchMap((id) => {
+        if (this.game === 'atlas') {
+          return this.ps.searchPlayersForGame(this.game, id).pipe(map((players) => players[0] ?? null));
+        }
+
+        return this.ps.getPlayer(id);
       }),
       shareReplay()
     );
 
     this.entities = this.player.pipe(
-      switchMap((pl) => {
-        // Filtering of the players needs to happen off the http stream because
-        // this.player is a long-lived observable and does not emit
-        return this.ps.searchPlayersForGame(this.game, pl.SteamId, true).pipe(
-          switchMap((players) => {
-            return from(players);
-          }),
-          withLatestFrom(this.playerGuid),
-          filter(([player, guid]) => {
-            return player.Guid !== guid;
-          }),
-          map(([player]) => player),
-          toArray()
-        );
+      switchMap((player) => {
+        if (!player?.steamId) {
+          return of([]);
+        }
+
+        if (this.game === 'atlas') {
+          return this.ps
+            .searchPlayersForGame(this.game, player.steamId, true)
+            .pipe(map((players) => players.filter((item) => item.id !== player.id)));
+        }
+
+        return this.ps
+          .searchPlayersBySteamId(this.game, player.steamId)
+          .pipe(map((players) => players.filter((item) => item.id !== player.id)));
       }),
       shareReplay()
     );

@@ -3,8 +3,8 @@ import { Router } from '@angular/router';
 
 import { loadScript, PayPalNamespace, PurchaseItem } from '@paypal/paypal-js';
 
-import { GameServerPlayer, SupremeGamingEnvironment } from '@supremegaming/common/interfaces';
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { PlayerLookup, SupremeGamingEnvironment } from '@supremegaming/common/interfaces';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
 import { ICartItem } from '../../interfaces/shop.interfaces';
 
@@ -18,7 +18,7 @@ export class DonationSelectionsReviewComponent implements OnInit, OnChanges {
   public cart: Array<ICartItem>;
 
   @Input()
-  public recipient: GameServerPlayer;
+  public recipient: PlayerLookup;
 
   @ViewChild('PayPalButtonContainer', { static: true })
   private _ppElement: ElementRef;
@@ -102,7 +102,7 @@ export class DonationSelectionsReviewComponent implements OnInit, OnChanges {
             sku: '99',
           },
           {
-            name: `Map:${this.recipient.PlayMap}`,
+            name: `Map:${this.recipient.mapName}`,
             quantity: '1',
             unit_amount: {
               value: '0',
@@ -112,7 +112,7 @@ export class DonationSelectionsReviewComponent implements OnInit, OnChanges {
             sku: '-4',
           },
           {
-            name: `Tribe Name:${this.recipient.TribeName}`,
+            name: `Tribe Name:${this.recipient.tribeName}`,
             quantity: '1',
             unit_amount: {
               value: '0',
@@ -122,7 +122,7 @@ export class DonationSelectionsReviewComponent implements OnInit, OnChanges {
             sku: '-3',
           },
           {
-            name: `Tribe Guid:${this.recipient.TribeGuid}`,
+            name: `Tribe Id:${this.recipient.tribeDocumentId}`,
             quantity: '1',
             unit_amount: {
               value: '0',
@@ -132,7 +132,7 @@ export class DonationSelectionsReviewComponent implements OnInit, OnChanges {
             sku: '-2',
           },
           {
-            name: `Player Guid:${this.recipient.Guid}`,
+            name: `Player Id:${this.recipient.id}`,
             quantity: '1',
             unit_amount: {
               value: '0',
@@ -142,7 +142,7 @@ export class DonationSelectionsReviewComponent implements OnInit, OnChanges {
             sku: '-1',
           },
           {
-            name: `IGN:${this.recipient.CharacterName}`,
+            name: `IGN:${this.recipient.characterName}`,
             quantity: '1',
             unit_amount: {
               value: '0',

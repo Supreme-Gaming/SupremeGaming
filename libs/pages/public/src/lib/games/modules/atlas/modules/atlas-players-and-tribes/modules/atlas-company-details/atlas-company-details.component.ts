@@ -9,11 +9,11 @@ import { pluck } from 'rxjs/operators';
   styleUrls: ['./atlas-company-details.component.scss'],
 })
 export class AtlasCompanyDetailsComponent implements OnInit {
-  public tribeGuid: Observable<string>;
+  public tribeId: Observable<string>;
 
   constructor(public route: ActivatedRoute) {}
 
   public ngOnInit(): void {
-    this.tribeGuid = this.route.params.pipe(pluck('guid'));
+    this.tribeId = this.route.params.pipe(pluck('id'));
   }
 }

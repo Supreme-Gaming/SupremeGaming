@@ -19,8 +19,15 @@ const options: AuthModuleOptions = {
     refreshCookie: 'sg_refresh',
     cookieSecure: false,
     accessCookiePath: '/api',
-    refreshCookiePath: '/api/auth',
+    authCookiePath: '/api/auth',
     refreshTtlMs: 1000,
+    returnCookie: 'sg_auth_return',
+    returnTtlMs: 600_000,
+    returnOrigins: [],
+  },
+  redis: {
+    host: 'localhost',
+    port: 6379,
   },
 };
 

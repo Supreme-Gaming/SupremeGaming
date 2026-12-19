@@ -3,17 +3,22 @@ import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 import { pluck } from 'rxjs/operators';
 
+import { explorerGame } from '../../explorer-game';
+
 @Component({
   selector: 'supremegaming-ark-player-details',
   templateUrl: './ark-player-details.component.html',
   styleUrls: ['./ark-player-details.component.scss'],
 })
 export class ArkPlayerDetailsComponent implements OnInit {
-  public playerGuid: Observable<string>;
+  public game: string;
+  public playerId: Observable<string>;
 
-  constructor(private readonly route: ActivatedRoute) {}
+  constructor(private readonly route: ActivatedRoute) {
+    this.game = explorerGame(route);
+  }
 
   public ngOnInit() {
-    this.playerGuid = this.route.params.pipe(pluck('guid'));
+    this.playerId = this.route.params.pipe(pluck('id'));
   }
 }

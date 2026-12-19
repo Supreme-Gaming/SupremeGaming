@@ -123,6 +123,38 @@ export interface GameServerTribe {
   TribeName: string;
 }
 
+export interface PlayerLookup {
+  id: string;
+  serverId: string;
+  game: string;
+  mapName?: string;
+  port?: number;
+  playerId: number;
+  characterName?: string;
+  playerName?: string;
+  level?: number;
+  steamId?: string;
+  eosId?: string;
+  tribeId: number | null;
+  tribeName: string | null;
+  tribeDocumentId: string | null;
+  fileUpdated?: string;
+}
+
+export interface TribeLookup {
+  id: string;
+  serverId: string;
+  game: string;
+  mapName?: string;
+  port?: number;
+  tribeId: number;
+  name?: string;
+  ownerId?: number;
+  fileUpdated?: string;
+  memberCount?: number;
+  members: Array<PlayerLookup>;
+}
+
 export interface ArkSupplyDropTable {
   items: Array<ArkSupplyDropTableCrate>;
 }

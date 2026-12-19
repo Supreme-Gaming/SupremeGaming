@@ -95,7 +95,7 @@ Query fields use the same names as the stored player and tribe documents. A dott
 
 Several fields are combined with AND. `tribe.name=Alpha` and `server.mapName=TheIsland` are nested query keys.
 
-A player row includes `mapName` and `port` from its game server and `tribeName` from the tribe on that server. A player with no tribe stores `tribeId: null`, and the response `tribeName` is null. Tribe `ownerId` is the member `playerId` of the owner. The in-game tribe id from ark-files (`id`) is stored as `tribeId`; lookup `id` is the document id.
+A player row includes `mapName` and `port` from its game server and `tribeName` from the tribe on that server. `tribeDocumentId` is that tribe's document id, or null when the player has no tribe. A player with no tribe stores `tribeId: null`, and the response `tribeName` is null. Tribe `ownerId` is the member `playerId` of the owner. The in-game tribe id from ark-files (`id`) is stored as `tribeId`; lookup `id` is the document id.
 
 ## Running unit tests
 

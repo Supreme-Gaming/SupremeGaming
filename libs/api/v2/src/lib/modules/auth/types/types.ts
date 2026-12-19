@@ -14,9 +14,16 @@ export interface AuthModuleOptions {
     refreshCookie: string;
     cookieSecure: boolean;
     accessCookiePath: string;
-    refreshCookiePath: string;
+    authCookiePath: string;
     refreshTtlMs: number;
     successRedirect?: string;
+    returnCookie: string;
+    returnTtlMs: number;
+    returnOrigins: string[];
+  };
+  redis: {
+    host: string;
+    port: number;
   };
 }
 

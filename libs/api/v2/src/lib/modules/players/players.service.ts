@@ -1,17 +1,21 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import { tribeKey, TRIBE_WITHOUT_LOGS } from '../../search/game-data-search';
 import { GameServer, GameServerDocument } from '../servers/schemas/game-server.schema';
 import { GameServerPlayer, GameServerPlayerDocument } from '../servers/schemas/game-server-player.schema';
-import { GameServerTribe, GameServerTribeDocument } from '../servers/schemas/game-server-tribe.schema';
+import {
+  GameServerTribe,
+  GameServerTribeDocument,
+  TRIBE_WITHOUT_LOGS,
+  tribeKey,
+} from '../servers/schemas/game-server-tribe.schema';
 import { PlayerSearchQueryDto } from './dto/player-search-query.dto';
 import { PlayerLookup, PlayerLookupDocument, toPlayerLookup } from './player-lookup';
-import { buildPlayerSearchPipeline, playerSearchHasFilter } from './player-search';
+import { buildPlayerSearchPipeline } from './player-search';
 
 interface PlayerSearchRow extends PlayerLookupDocument {
-  tribe: Array<{ name?: string }>;
+  tribe: Array<{ _id?: unknown; name?: string }>;
   serverInfo: Array<Pick<GameServer, 'mapName' | 'port'>>;
 }
 
@@ -36,10 +40,6 @@ export class PlayersService {
   }
 
   public async search(query: PlayerSearchQueryDto): Promise<PlayerLookup[]> {
-    if (!playerSearchHasFilter(query)) {
-      throw new BadRequestException('At least one player search field is required');
-    }
-
     const pipeline = buildPlayerSearchPipeline(
       {
         tribes: this.tribes.collection.collectionName,
@@ -49,7 +49,7 @@ export class PlayersService {
     );
     const rows = await this.players.aggregate<PlayerSearchRow>(pipeline).exec();
 
-    return rows.map((row) => toPlayerLookup(row, row.serverInfo[0], row.tribe[0]?.name));
+    return rows.map((row) => toPlayerLookup(row, row.serverInfo[0], row.tribe[0]));
   }
 
   public async lookupsFor(players: GameServerPlayerDocument[]): Promise<PlayerLookup[]> {
@@ -73,7 +73,7 @@ export class PlayersService {
     return players.map((player) => {
       const tribe = player.tribeId == null ? undefined : tribesByKey.get(tribeKey(player.server, player.tribeId));
 
-      return toPlayerLookup(player, serversById.get(String(player.server)), tribe?.name);
+      return toPlayerLookup(player, serversById.get(String(player.server)), tribe);
     });
   }
 }

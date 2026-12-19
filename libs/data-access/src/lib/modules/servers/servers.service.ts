@@ -6,11 +6,13 @@ import { catchError, filter, map, startWith, switchMap, timeout, toArray } from 
 import {
   GameServer,
   GameServerPlayersResponse,
-  GameServerPlayer,
   GameServerStatus,
+  PlayerLookup,
   SupremeGamingEnvironment,
 } from '@supremegaming/common/interfaces';
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
+
+import { legacyOnlinePlayerToLookup } from '../../utilities/legacy-lookup/legacy-lookup';
 
 @Injectable({
   providedIn: 'root',
@@ -70,11 +72,11 @@ export class ServersService {
     );
   }
 
-  public getOnlinePlayers(server: GameServer): Observable<Array<GameServerPlayer>> {
+  public getOnlinePlayers(server: GameServer): Observable<Array<PlayerLookup>> {
     return this.http.get<GameServerPlayersResponse>(`${this.resourceUrl}/online/${server.port}`).pipe(
       timeout(7500),
       map((response) => {
-        return response.data;
+        return response.data.map((player) => legacyOnlinePlayerToLookup(player, server.game));
       })
     );
   }

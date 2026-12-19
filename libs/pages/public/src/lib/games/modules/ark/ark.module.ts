@@ -38,6 +38,7 @@ const routes: Routes = [
         loadChildren: () =>
           import('./modules/ark-players-and-tribes/ark-players-and-tribes.module').then((m) => m.ArkPlayersAndTribesModule),
         data: {
+          game: 'ark-evolved',
           meta: {
             title: 'Ark Player & Tribe Explorer',
           },

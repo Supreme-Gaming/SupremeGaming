@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, of } from 'rxjs';
 
-import { GameServerPlayer } from '@supremegaming/common/interfaces';
+import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
 
 import { AbstractSearchListComponent } from '../abstract-search-list/abstract-search-list.component';
@@ -11,14 +13,25 @@ import { AbstractSearchListComponent } from '../abstract-search-list/abstract-se
   templateUrl: './player-search-list.component.html',
   styleUrls: ['./player-search-list.component.scss'],
 })
-export class PlayerSearchListComponent extends AbstractSearchListComponent<GameServerPlayer> implements OnInit {
-  constructor(public readonly fb: UntypedFormBuilder, private readonly ps: PlayersService) {
-    super(fb);
+export class PlayerSearchListComponent extends AbstractSearchListComponent<PlayerLookup> implements OnInit {
+  constructor(
+    public readonly fb: UntypedFormBuilder,
+    router: Router,
+    route: ActivatedRoute,
+    private readonly ps: PlayersService
+  ) {
+    super(fb, router, route);
   }
 
-  public getData() {
-    const { search } = this.form.getRawValue();
+  public getPage(term: string, offset: number): Observable<Array<PlayerLookup>> {
+    if (this.game === 'atlas') {
+      if (term.trim() === '') {
+        return of([]);
+      }
 
-    return this.ps.searchPlayersForGame(this.game, search, true);
+      return this.ps.searchPlayersForGame(this.game, term, true);
+    }
+
+    return this.ps.searchPlayers(this.game, term, offset);
   }
 }

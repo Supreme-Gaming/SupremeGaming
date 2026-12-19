@@ -1,10 +1,13 @@
 import { Type } from 'class-transformer';
 import { IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
 
-import { TrimString } from '../../../dto/transforms';
+import { TrimString } from '@supremegaming/common/nest';
+
+import { SEARCH_TERM_LIMIT } from '../../../search/search';
+import { SearchPageQueryDto } from '../../../search/search-page-query.dto';
 import { ServerRelationFilterDto, TribeRelationFilterDto } from './relation-filter.dto';
 
-export class PlayerSearchQueryDto {
+export class PlayerSearchQueryDto extends SearchPageQueryDto {
   @TrimString()
   @IsOptional()
   @IsString()
@@ -15,28 +18,28 @@ export class PlayerSearchQueryDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(80)
+  @MaxLength(SEARCH_TERM_LIMIT)
   public characterName?: string;
 
   @TrimString()
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(80)
+  @MaxLength(SEARCH_TERM_LIMIT)
   public playerName?: string;
 
   @TrimString()
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(80)
+  @MaxLength(SEARCH_TERM_LIMIT)
   public steamId?: string;
 
   @TrimString()
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(80)
+  @MaxLength(SEARCH_TERM_LIMIT)
   public eosId?: string;
 
   @Type(() => Number)

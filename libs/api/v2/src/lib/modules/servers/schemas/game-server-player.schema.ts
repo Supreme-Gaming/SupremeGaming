@@ -48,3 +48,4 @@ export class GameServerPlayer {
 export type GameServerPlayerDocument = HydratedDocument<GameServerPlayer>;
 export const GameServerPlayerSchema = SchemaFactory.createForClass(GameServerPlayer);
 GameServerPlayerSchema.index({ server: 1, playerId: 1 }, { unique: true });
+GameServerPlayerSchema.index({ game: 1, fileUpdated: -1, _id: -1 });
