@@ -37,6 +37,8 @@ You can get a Steam API key from here:
 
 https://steamcommunity.com/dev/apikey
 
+Mongo connects with `autoIndex: false`. `@supremegaming/api/v2` then calls `connection.syncIndexes()` on startup so collection indexes match the current schemas.
+
 `AppModule` loads those options through `AuthModule.forRoot`:
 
 ```ts

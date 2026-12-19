@@ -40,7 +40,7 @@ import { AppService } from './app.service';
 //   entities: [PlayerEntity],
 // } as TypeOrmModuleOptions);
 
-const mongoDb = MongooseModule.forRoot(process.env.MONGO_URI);
+const mongoDb = MongooseModule.forRoot(process.env.MONGO_URI, { autoIndex: false });
 
 @Module({
   imports: [mongoDb, AuthModule.forRoot(userAuthOptions()), ApiV2Module],
