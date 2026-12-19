@@ -30,6 +30,10 @@ export class SessionService {
     return this.http.post<void>(`${this.apiUrl}/logout`, null, { withCredentials: true });
   }
 
+  public refresh(): Observable<{ exp: number }> {
+    return this.http.post<{ exp: number }>(`${this.apiUrl}/refresh`, null, { withCredentials: true });
+  }
+
   /** Steam login URL that returns the browser to `returnTo` after the API sets the session cookies. */
   public steamLoginHref(returnTo: string): string {
     return `${this.apiUrl}/steam?returnTo=${encodeURIComponent(returnTo)}`;

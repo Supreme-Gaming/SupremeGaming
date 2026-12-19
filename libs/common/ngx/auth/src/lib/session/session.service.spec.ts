@@ -69,6 +69,21 @@ describe('SessionService', () => {
     request.flush(null);
   });
 
+  it('posts refresh with credentials and returns the access expiry', () => {
+    let exp: number | undefined;
+
+    service.refresh().subscribe((session) => {
+      exp = session.exp;
+    });
+
+    const request = http.expectOne('http://api/auth/refresh');
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.withCredentials).toBe(true);
+    request.flush({ exp: 1_700_000_000 });
+    expect(exp).toBe(1_700_000_000);
+  });
+
   it('builds the steam login URL for the page to return to', () => {
     const page = 'http://localhost:4200/games?tab=ark';
 
