@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { pluck } from 'rxjs/operators';
 
 import { SupremeGamingEnvironment, GameServerTribesResponse, TribeLookup } from '@supremegaming/common/interfaces';
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
 const SEARCH_TERM_LIMIT = 80;
 

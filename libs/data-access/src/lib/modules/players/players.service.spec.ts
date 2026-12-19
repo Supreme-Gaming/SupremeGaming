@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
 import { PlayersService } from './players.service';
 

@@ -10,7 +10,7 @@ import {
   GameServerStatus,
   SupremeGamingEnvironment,
 } from '@supremegaming/common/interfaces';
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
 @Injectable({
   providedIn: 'root',

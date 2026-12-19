@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 
 import { SupremeGamingEnvironment } from '@supremegaming/common/interfaces';
 import { DonationEntity } from '@supremegaming/common/entities/v1';
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
 @Injectable({
   providedIn: 'root',

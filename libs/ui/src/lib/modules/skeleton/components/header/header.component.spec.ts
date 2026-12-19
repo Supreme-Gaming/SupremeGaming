@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 import { SessionService, UserSession } from '@supremegaming/data-access';
 
 import { HeaderComponent } from './header.component';
@@ -61,8 +61,8 @@ describe('HeaderComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Edgar');
     expect(fixture.nativeElement.querySelector('a[href*="/auth/steam"]')).toBeNull();
 
-    const logout: HTMLAnchorElement = Array.from(fixture.nativeElement.querySelectorAll('a')).find((anchor: HTMLAnchorElement) =>
-      anchor.textContent?.includes('Logout')
+    const logout: HTMLAnchorElement = Array.from(fixture.nativeElement.querySelectorAll('a')).find(
+      (anchor: HTMLAnchorElement) => anchor.textContent?.includes('Logout')
     ) as HTMLAnchorElement;
 
     logout.click();

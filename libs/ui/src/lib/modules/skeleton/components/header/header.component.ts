@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 import { SupremeGamingEnvironment } from '@supremegaming/common/interfaces';
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 import { SessionService, UserSession } from '@supremegaming/data-access';
 
 @Component({

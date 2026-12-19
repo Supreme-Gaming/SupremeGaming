@@ -8,7 +8,7 @@ import {
   SupremeGamingEnvironmentGameSettings,
 } from '@supremegaming/common/interfaces';
 import { GAME_SERVER_STATUS, ServersService } from '@supremegaming/data-access';
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
 @Component({
   selector: 'supremegaming-server-grid-tile-overview',

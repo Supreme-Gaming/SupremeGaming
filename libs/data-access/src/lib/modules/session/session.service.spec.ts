@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { EnvironmentService } from '@supremegaming/common/ngx';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
 import { SessionService, UserSession } from './session.service';
 
@@ -52,7 +52,9 @@ describe('SessionService', () => {
       session = value;
     });
 
-    http.expectOne('http://api/auth/steam/info').flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+    http
+      .expectOne('http://api/auth/steam/info')
+      .flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(session).toBeNull();
   });

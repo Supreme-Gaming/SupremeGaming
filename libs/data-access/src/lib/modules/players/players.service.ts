@@ -3,8 +3,13 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 
-import { EnvironmentService } from '@supremegaming/common/ngx';
-import { GameServerPlayer, GameServerPlayersResponse, PlayerLookup, SupremeGamingEnvironment } from '@supremegaming/common/interfaces';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
+import {
+  GameServerPlayer,
+  GameServerPlayersResponse,
+  PlayerLookup,
+  SupremeGamingEnvironment,
+} from '@supremegaming/common/interfaces';
 
 const SEARCH_TERM_LIMIT = 80;
 

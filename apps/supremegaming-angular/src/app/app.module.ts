@@ -4,7 +4,7 @@ import { HttpClientModule } from '@angular/common/http';
 
 import * as WebFont from 'webfontloader';
 
-import { EnvironmentModule, metadata } from '@supremegaming/common/ngx';
+import { EnvironmentModule, metadata } from '@supremegaming/common/ngx/core';
 import { UiSkeletonModule } from '@supremegaming/ui';
 
 import { AppRoutingModule } from './app-routing.module';

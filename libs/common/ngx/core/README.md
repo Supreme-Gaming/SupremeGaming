@@ -1,7 +1,7 @@
-# common-ngx
+# common-ngx-core
 
 This library was generated with [Nx](https://nx.dev).
 
 ## Running unit tests
 
-Run `nx test common-ngx` to execute the unit tests.
+Run `nx test common-ngx-core` to execute the unit tests.
