@@ -1,7 +1,7 @@
 import { Expose } from 'class-transformer';
 import { IsISO8601, IsObject, IsOptional, IsString } from 'class-validator';
 
-import { ToIsoDate, ToStringId } from '../../../dto/transforms';
+import { ToIsoDate, ToStringId } from '@supremegaming/common/nest';
 
 export class HostServerResponseDto {
   @Expose()

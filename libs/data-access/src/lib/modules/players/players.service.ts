@@ -4,12 +4,9 @@ import { Observable } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 
 import { EnvironmentService } from '@supremegaming/common/ngx/core';
-import {
-  GameServerPlayer,
-  GameServerPlayersResponse,
-  PlayerLookup,
-  SupremeGamingEnvironment,
-} from '@supremegaming/common/interfaces';
+import { GameServerPlayersResponse, PlayerLookup, SupremeGamingEnvironment } from '@supremegaming/common/interfaces';
+
+import { legacyPlayerToLookup } from '../../utilities/legacy-lookup/legacy-lookup';
 
 const SEARCH_TERM_LIMIT = 80;
 
@@ -48,19 +45,19 @@ export class PlayersService {
     return this.getPlayers({ game, steamId, limit: 50 });
   }
 
-  public searchPlayersForGame(game: string, term: string, sortByLastOnline?: boolean): Observable<Array<GameServerPlayer>> {
+  public searchPlayersForGame(game: string, term: string, sortByLastOnline?: boolean): Observable<Array<PlayerLookup>> {
     const url = this.getQueryEndpointForGame(game);
 
     return this.http.get<GameServerPlayersResponse>(`${url}/${term}`).pipe(
       pluck('data'),
       map((players) => {
-        if (sortByLastOnline) {
-          return players.sort((a, b) => {
-            return b.FileUpdated - a.FileUpdated;
-          });
-        } else {
-          return players;
-        }
+        const ordered = sortByLastOnline
+          ? players.sort((a, b) => {
+              return b.FileUpdated - a.FileUpdated;
+            })
+          : players;
+
+        return ordered.map((player) => legacyPlayerToLookup(player, game));
       })
     );
   }

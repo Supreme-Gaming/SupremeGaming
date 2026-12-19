@@ -5,7 +5,6 @@ import { map, shareReplay, switchMap } from 'rxjs/operators';
 import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
 
-import { legacyPlayerToLookup } from '../../legacy-lookup';
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
 
 @Component({
@@ -31,9 +30,7 @@ export class PlayerDetailsComponent extends AbstractResourceTableComponent<Playe
     this.player = this.playerId.pipe(
       switchMap((id) => {
         if (this.game === 'atlas') {
-          return this.ps.searchPlayersForGame(this.game, id).pipe(
-            map((players) => (players[0] ? legacyPlayerToLookup(players[0], this.game) : null))
-          );
+          return this.ps.searchPlayersForGame(this.game, id).pipe(map((players) => players[0] ?? null));
         }
 
         return this.ps.getPlayer(id);
@@ -48,18 +45,14 @@ export class PlayerDetailsComponent extends AbstractResourceTableComponent<Playe
         }
 
         if (this.game === 'atlas') {
-          return this.ps.searchPlayersForGame(this.game, player.steamId, true).pipe(
-            map((players) =>
-              players
-                .filter((item) => (item.Guid ? item.Guid : String(item.Id)) !== player.id)
-                .map((item) => legacyPlayerToLookup(item, this.game))
-            )
-          );
+          return this.ps
+            .searchPlayersForGame(this.game, player.steamId, true)
+            .pipe(map((players) => players.filter((item) => item.id !== player.id)));
         }
 
-        return this.ps.searchPlayersBySteamId(this.game, player.steamId).pipe(
-          map((players) => players.filter((item) => item.id !== player.id))
-        );
+        return this.ps
+          .searchPlayersBySteamId(this.game, player.steamId)
+          .pipe(map((players) => players.filter((item) => item.id !== player.id)));
       }),
       shareReplay()
     );

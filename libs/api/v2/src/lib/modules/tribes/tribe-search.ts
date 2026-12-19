@@ -1,4 +1,4 @@
-import { containsPattern, SEARCH_TERM_LIMIT } from '../../search/game-data-search';
+import { containsPattern, SEARCH_TERM_LIMIT } from '../../search/search';
 
 export function tribeTermClauses(term: string): Array<Record<string, unknown>> {
   const trimmed = term.trim().slice(0, SEARCH_TERM_LIMIT);

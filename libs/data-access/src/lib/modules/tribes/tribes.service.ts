@@ -1,10 +1,12 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { pluck } from 'rxjs/operators';
+import { map, pluck } from 'rxjs/operators';
 
 import { SupremeGamingEnvironment, GameServerTribesResponse, TribeLookup } from '@supremegaming/common/interfaces';
 import { EnvironmentService } from '@supremegaming/common/ngx/core';
+
+import { legacyTribeToLookup } from '../../utilities/legacy-lookup/legacy-lookup';
 
 const SEARCH_TERM_LIMIT = 80;
 
@@ -37,10 +39,13 @@ export class TribesService {
     });
   }
 
-  public searchTribesForGame(game: string, term: string) {
+  public searchTribesForGame(game: string, term: string): Observable<Array<TribeLookup>> {
     const url = this.getQueryEndpointForGame(game);
 
-    return this.http.get<GameServerTribesResponse>(`${url}/${term}`).pipe(pluck('data'));
+    return this.http.get<GameServerTribesResponse>(`${url}/${term}`).pipe(
+      pluck('data'),
+      map((tribes) => tribes.map((tribe) => legacyTribeToLookup(tribe, game)))
+    );
   }
 
   /**

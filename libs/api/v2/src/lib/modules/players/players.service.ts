@@ -2,10 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import { tribeKey, TRIBE_WITHOUT_LOGS } from '../../search/game-data-search';
 import { GameServer, GameServerDocument } from '../servers/schemas/game-server.schema';
 import { GameServerPlayer, GameServerPlayerDocument } from '../servers/schemas/game-server-player.schema';
-import { GameServerTribe, GameServerTribeDocument } from '../servers/schemas/game-server-tribe.schema';
+import {
+  GameServerTribe,
+  GameServerTribeDocument,
+  TRIBE_WITHOUT_LOGS,
+  tribeKey,
+} from '../servers/schemas/game-server-tribe.schema';
 import { PlayerSearchQueryDto } from './dto/player-search-query.dto';
 import { PlayerLookup, PlayerLookupDocument, toPlayerLookup } from './player-lookup';
 import { buildPlayerSearchPipeline } from './player-search';

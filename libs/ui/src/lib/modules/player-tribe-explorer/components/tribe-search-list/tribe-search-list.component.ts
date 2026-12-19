@@ -2,12 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 import { TribeLookup } from '@supremegaming/common/interfaces';
 import { TribesService } from '@supremegaming/data-access';
 
-import { legacyTribeToLookup } from '../../legacy-lookup';
 import { AbstractSearchListComponent } from '../abstract-search-list/abstract-search-list.component';
 
 @Component({
@@ -31,9 +29,7 @@ export class TribeSearchListComponent extends AbstractSearchListComponent<TribeL
         return of([]);
       }
 
-      return this.ts
-        .searchTribesForGame(this.game, term)
-        .pipe(map((tribes) => tribes.map((tribe) => legacyTribeToLookup(tribe, this.game))));
+      return this.ts.searchTribesForGame(this.game, term);
     }
 
     return this.ts.searchTribes(this.game, term, offset);

@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Routes, RouterModule, RouteReuseStrategy } from '@angular/router';
 
-import { ExplorerListReuseStrategy } from './explorer-list-reuse.strategy';
+import { ReuseRouteStrategy } from '@supremegaming/common/ngx/core';
 
 const routes: Routes = [
   {
@@ -30,7 +30,7 @@ const routes: Routes = [
 
 @NgModule({
   imports: [CommonModule, RouterModule.forRoot(routes)],
-  providers: [{ provide: RouteReuseStrategy, useClass: ExplorerListReuseStrategy }],
+  providers: [{ provide: RouteReuseStrategy, useClass: ReuseRouteStrategy }],
   declarations: [],
   exports: [RouterModule],
 })

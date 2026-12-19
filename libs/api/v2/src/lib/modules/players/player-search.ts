@@ -1,6 +1,6 @@
 import { PipelineStage } from 'mongoose';
 
-import { containsPattern, SEARCH_TERM_LIMIT, searchPage } from '../../search/game-data-search';
+import { containsPattern, SEARCH_TERM_LIMIT, searchPage } from '../../search/search';
 import { PlayerSearchQueryDto } from './dto/player-search-query.dto';
 
 export interface PlayerSearchCollections {
@@ -41,7 +41,10 @@ export function playerTermClauses(term: string): Array<Record<string, unknown>> 
   return clauses;
 }
 
-export function buildPlayerSearchPipeline(collections: PlayerSearchCollections, query: PlayerSearchQueryDto): PipelineStage[] {
+export function buildPlayerSearchPipeline(
+  collections: PlayerSearchCollections,
+  query: PlayerSearchQueryDto
+): PipelineStage[] {
   const match: Record<string, unknown> = {};
 
   if (query.game) {

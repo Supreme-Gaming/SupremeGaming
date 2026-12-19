@@ -3,7 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 
 import { toDto } from '../../dto/to-dto';
-import { SEARCH_PAGE_DEFAULT_LIMIT } from '../../search/game-data-search';
+import { SEARCH_PAGE_DEFAULT_LIMIT } from '../../search/search';
 import { PlayersService } from '../players/players.service';
 import { GameServer } from '../servers/schemas/game-server.schema';
 import { GameServerPlayer } from '../servers/schemas/game-server-player.schema';
@@ -260,7 +260,11 @@ describe('TribesService', () => {
 
     await service.search({ game: 'ark-ascended', q: '9', offset: 25, limit: 10 });
 
-    const filter = tribeModel.find.mock.calls[0][0] as { name?: RegExp; tribeId?: number; $or: Array<Record<string, unknown>> };
+    const filter = tribeModel.find.mock.calls[0][0] as {
+      name?: RegExp;
+      tribeId?: number;
+      $or: Array<Record<string, unknown>>;
+    };
 
     expect(filter.name).toBeUndefined();
     expect(filter.tribeId).toBeUndefined();

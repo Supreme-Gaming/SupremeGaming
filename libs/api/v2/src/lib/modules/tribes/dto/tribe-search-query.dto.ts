@@ -1,8 +1,10 @@
 import { Type } from 'class-transformer';
 import { IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
 
+import { TrimString } from '@supremegaming/common/nest';
+
+import { SEARCH_TERM_LIMIT } from '../../../search/search';
 import { SearchPageQueryDto } from '../../../search/search-page-query.dto';
-import { TrimString } from '../../../dto/transforms';
 import { ServerRelationFilterDto } from '../../players/dto/relation-filter.dto';
 
 export class TribeSearchQueryDto extends SearchPageQueryDto {
@@ -14,7 +16,7 @@ export class TribeSearchQueryDto extends SearchPageQueryDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(80)
+  @MaxLength(SEARCH_TERM_LIMIT)
   public name?: string;
 
   @Type(() => Number)

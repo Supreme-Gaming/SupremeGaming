@@ -1,7 +1,7 @@
 import { Expose, Type } from 'class-transformer';
 import { IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
 
-import { ToStringId } from '../../../dto/transforms';
+import { ToStringId } from '@supremegaming/common/nest';
 
 export class GameServerConfigDto {
   @Expose()

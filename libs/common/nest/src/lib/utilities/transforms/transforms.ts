@@ -1,5 +1,9 @@
 import { Transform } from 'class-transformer';
 
+export function TrimString(): PropertyDecorator {
+  return Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
+}
+
 export function ToStringId(): PropertyDecorator {
   return Transform(({ obj, key }) => {
     const raw = key === 'id' ? obj._id ?? obj.id : obj[key];
@@ -18,8 +22,4 @@ export function ToStringId(): PropertyDecorator {
 
 export function ToIsoDate(): PropertyDecorator {
   return Transform(({ value }) => (value instanceof Date ? value.toISOString() : value));
-}
-
-export function TrimString(): PropertyDecorator {
-  return Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
 }

@@ -5,7 +5,6 @@ import { map, shareReplay, switchMap } from 'rxjs/operators';
 import { PlayerLookup, TribeLookup } from '@supremegaming/common/interfaces';
 import { TribesService } from '@supremegaming/data-access';
 
-import { legacyTribeToLookup } from '../../legacy-lookup';
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
 
 @Component({
@@ -32,9 +31,7 @@ export class TribeDetailsComponent extends AbstractResourceTableComponent<TribeL
     this.tribe = this.tribeId.pipe(
       switchMap((id) => {
         if (this.game === 'atlas') {
-          return this.ts.searchTribesForGame(this.game, id).pipe(
-            map((tribes) => (tribes[0] ? legacyTribeToLookup(tribes[0], this.game) : null))
-          );
+          return this.ts.searchTribesForGame(this.game, id).pipe(map((tribes) => tribes[0] ?? null));
         }
 
         return this.ts.getTribe(id);
@@ -44,8 +41,6 @@ export class TribeDetailsComponent extends AbstractResourceTableComponent<TribeL
 
     this.tribeMembers = this.tribe.pipe(map((tribe) => tribe?.members ?? []));
 
-    this.tribeOwner = this.tribe.pipe(
-      map((tribe) => tribe?.members?.find((member) => member.playerId === tribe.ownerId))
-    );
+    this.tribeOwner = this.tribe.pipe(map((tribe) => tribe?.members?.find((member) => member.playerId === tribe.ownerId)));
   }
 }

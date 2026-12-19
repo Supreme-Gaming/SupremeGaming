@@ -2,12 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
 
-import { legacyPlayerToLookup } from '../../legacy-lookup';
 import { AbstractSearchListComponent } from '../abstract-search-list/abstract-search-list.component';
 
 @Component({
@@ -31,9 +29,7 @@ export class PlayerSearchListComponent extends AbstractSearchListComponent<Playe
         return of([]);
       }
 
-      return this.ps
-        .searchPlayersForGame(this.game, term, true)
-        .pipe(map((players) => players.map((player) => legacyPlayerToLookup(player, this.game))));
+      return this.ps.searchPlayersForGame(this.game, term, true);
     }
 
     return this.ps.searchPlayers(this.game, term, offset);

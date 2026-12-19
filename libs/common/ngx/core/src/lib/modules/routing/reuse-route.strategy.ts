@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, DetachedRouteHandle, RouteReuseStrategy } from '@angular/router';
 
 @Injectable()
-export class ExplorerListReuseStrategy implements RouteReuseStrategy {
+export class ReuseRouteStrategy implements RouteReuseStrategy {
   private readonly handles = new Map<string, DetachedRouteHandle>();
 
   public shouldDetach(route: ActivatedRouteSnapshot): boolean {

@@ -2,12 +2,17 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, PipelineStage } from 'mongoose';
 
-import { containsPattern, searchPage, tribeKey, TRIBE_WITHOUT_LOGS } from '../../search/game-data-search';
+import { containsPattern, searchPage } from '../../search/search';
 import { PlayersService } from '../players/players.service';
 import { PlayerLookup } from '../players/player-lookup';
 import { GameServer, GameServerDocument } from '../servers/schemas/game-server.schema';
 import { GameServerPlayer, GameServerPlayerDocument } from '../servers/schemas/game-server-player.schema';
-import { GameServerTribe, GameServerTribeDocument } from '../servers/schemas/game-server-tribe.schema';
+import {
+  GameServerTribe,
+  GameServerTribeDocument,
+  TRIBE_WITHOUT_LOGS,
+  tribeKey,
+} from '../servers/schemas/game-server-tribe.schema';
 import { TribeSearchQueryDto } from './dto/tribe-search-query.dto';
 import { tribeTermClauses } from './tribe-search';
 
@@ -69,7 +74,7 @@ export class TribesService {
     const page = searchPage(query);
     const pipeline: PipelineStage[] = [
       { $match: this.localFilter(query) },
-      { $project: { tribeLogs: 0 } },
+      { $project: TRIBE_WITHOUT_LOGS },
       {
         $lookup: {
           from: this.servers.collection.collectionName,

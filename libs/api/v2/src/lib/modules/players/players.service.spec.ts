@@ -3,7 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 
 import { toDto } from '../../dto/to-dto';
-import { SEARCH_PAGE_DEFAULT_LIMIT } from '../../search/game-data-search';
+import { SEARCH_PAGE_DEFAULT_LIMIT } from '../../search/search';
 import { GameServer } from '../servers/schemas/game-server.schema';
 import { GameServerPlayer } from '../servers/schemas/game-server-player.schema';
 import { GameServerTribe } from '../servers/schemas/game-server-tribe.schema';
@@ -129,11 +129,7 @@ describe('PlayersService', () => {
       ],
     });
     expect(stages).toEqual(
-      expect.arrayContaining([
-        { $sort: { fileUpdated: -1, _id: -1 } },
-        { $skip: 0 },
-        { $limit: SEARCH_PAGE_DEFAULT_LIMIT },
-      ])
+      expect.arrayContaining([{ $sort: { fileUpdated: -1, _id: -1 } }, { $skip: 0 }, { $limit: SEARCH_PAGE_DEFAULT_LIMIT }])
     );
     expect(serverAt).toBeGreaterThan(limitAt);
     expect(serverLookup).toMatchObject({
@@ -309,11 +305,7 @@ describe('PlayersService', () => {
 
     const or = pipeline()[0].$match?.$or as Array<Record<string, unknown>>;
 
-    expect(or).toEqual([
-      { characterName: expect.any(RegExp) },
-      { playerName: expect.any(RegExp) },
-      { playerId: 1001 },
-    ]);
+    expect(or).toEqual([{ characterName: expect.any(RegExp) }, { playerName: expect.any(RegExp) }, { playerId: 1001 }]);
   });
 
   it('adds eos id for 32 hex characters', async () => {

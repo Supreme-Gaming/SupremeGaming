@@ -1,8 +1,9 @@
 import { Type } from 'class-transformer';
 import { IsInt, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
-import { TrimString } from '../dto/transforms';
-import { SEARCH_PAGE_MAX_LIMIT, SEARCH_TERM_LIMIT } from './game-data-search';
+import { TrimString } from '@supremegaming/common/nest';
+
+import { SEARCH_PAGE_MAX_LIMIT, SEARCH_TERM_LIMIT } from './search';
 
 export class SearchPageQueryDto {
   @TrimString()

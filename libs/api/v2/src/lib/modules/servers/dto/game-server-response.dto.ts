@@ -1,7 +1,8 @@
 import { Expose } from 'class-transformer';
 import { IsISO8601, IsOptional, IsString } from 'class-validator';
 
-import { ToIsoDate, ToStringId } from '../../../dto/transforms';
+import { ToIsoDate, ToStringId } from '@supremegaming/common/nest';
+
 import { GameServerConfigDto } from './game-server-config.dto';
 
 export class GameServerResponseDto extends GameServerConfigDto {
