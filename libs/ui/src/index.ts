@@ -10,3 +10,4 @@ export * from './lib/modules/dashboard/dashboard.module';
 
 export * from './lib/modules/shop/services/shop/shop.service';
 export * from './lib/modules/shop/interfaces/shop.interfaces';
+

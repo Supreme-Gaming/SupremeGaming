@@ -3,9 +3,11 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import {
+  AdminGameServerRecord,
   CreateGameServerPayload,
   RegisteredGameServer,
   SupremeGamingEnvironment,
+  UpdateGameServerPayload,
 } from '@supremegaming/common/interfaces';
 import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
@@ -23,5 +25,13 @@ export class GameServersService {
 
   public createServer(payload: CreateGameServerPayload): Observable<RegisteredGameServer> {
     return this.http.post<RegisteredGameServer>(this.v2Url, payload);
+  }
+
+  public getAdminServer(id: string): Observable<AdminGameServerRecord> {
+    return this.http.get<AdminGameServerRecord>(`${this.v2Url}/${id}/admin`);
+  }
+
+  public updateServer(id: string, payload: UpdateGameServerPayload): Observable<RegisteredGameServer> {
+    return this.http.patch<RegisteredGameServer>(`${this.v2Url}/${id}`, payload);
   }
 }

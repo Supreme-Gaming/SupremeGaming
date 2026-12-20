@@ -1,7 +1,12 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { CreateGameServerPayload, RegisteredGameServer } from '@supremegaming/common/interfaces';
+import {
+  AdminGameServerRecord,
+  CreateGameServerPayload,
+  RegisteredGameServer,
+  UpdateGameServerPayload,
+} from '@supremegaming/common/interfaces';
 import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
 import { GameServersService } from './game-servers.service';
@@ -82,5 +87,54 @@ describe('GameServersService', () => {
     expect(request.request.body).toEqual(payload);
     request.flush(created);
     expect(result).toEqual(created);
+  });
+
+  it('loads the admin game server record from the v2 API', () => {
+    const server: AdminGameServerRecord = {
+      id: 'server-1',
+      host: 'host-1',
+      port: 7777,
+      rconport: 27020,
+      game: 'ark-ascended',
+      rconpass: 'secret',
+      shouldProcess: true,
+    };
+    let result: AdminGameServerRecord | undefined;
+
+    service.getAdminServer('server-1').subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne('http://api/servers/server-1/admin');
+
+    expect(request.request.method).toBe('GET');
+    request.flush(server);
+    expect(result).toEqual(server);
+  });
+
+  it('updates a game server on the v2 API', () => {
+    const payload: UpdateGameServerPayload = {
+      port: 7778,
+      rconpass: 'next-secret',
+    };
+    const updated: RegisteredGameServer = {
+      id: 'server-1',
+      host: 'host-1',
+      port: 7778,
+      rconport: 27020,
+      game: 'ark-ascended',
+    };
+    let result: RegisteredGameServer | undefined;
+
+    service.updateServer('server-1', payload).subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne('http://api/servers/server-1');
+
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual(payload);
+    request.flush(updated);
+    expect(result).toEqual(updated);
   });
 });

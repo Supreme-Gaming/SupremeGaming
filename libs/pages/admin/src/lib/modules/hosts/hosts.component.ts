@@ -41,11 +41,55 @@ export class AdminHostsComponent implements OnInit, OnDestroy {
     this.poll?.unsubscribe();
   }
 
+  public hostTitle(host: HostServerRecord): string {
+    return host.hostname || host.agentId || host.id;
+  }
+
+  public statusDot(status?: string): 'online' | 'offline' | 'busy' {
+    if (status === 'ready') {
+      return 'online';
+    }
+
+    if (status === 'offline') {
+      return 'offline';
+    }
+
+    return 'busy';
+  }
+
+  public statusLabel(status?: string): string {
+    if (status === 'ready') {
+      return 'Host is ready';
+    }
+
+    if (status === 'offline') {
+      return 'Host is offline';
+    }
+
+    return 'Host is registering';
+  }
+
   public formatBytes(bytes?: number): string {
     if (bytes == null) {
       return 'Unavailable';
     }
 
     return formatBytes(bytes);
+  }
+
+  public usageCaption(freeBytes?: number, totalBytes?: number): string {
+    if (freeBytes == null || totalBytes == null) {
+      return 'Unavailable';
+    }
+
+    return `${formatBytes(freeBytes)} free / ${formatBytes(totalBytes)}`;
+  }
+
+  public usedPercent(freeBytes?: number, totalBytes?: number): number {
+    if (freeBytes == null || totalBytes == null || totalBytes <= 0) {
+      throw new Error('Usage totals are required');
+    }
+
+    return Math.max(0, Math.min(100, ((totalBytes - freeBytes) / totalBytes) * 100));
   }
 }

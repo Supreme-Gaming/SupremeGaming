@@ -1,0 +1,39 @@
+<div class="page-heading">
+  <h2>{{ isCreate ? 'Add game server' : 'Edit game server' }}</h2>
+</div>
+
+<label *ngIf="isCreate">
+  Game
+  <select [ngModel]="selectedGame" (ngModelChange)="selectGame($event)">
+    <option value="">Select a game</option>
+    <option value="ark-ascended">ARK: Survival Ascended</option>
+    <option value="ark-evolved">ARK: Survival Evolved</option>
+    <option value="atlas">Atlas</option>
+  </select>
+</label>
+
+<supremegaming-ark-server-form
+  *ngIf="selectedGame === 'ark-ascended' || selectedGame === 'ark-evolved'"
+  [game]="arkGame"
+  [hosts]="hosts"
+  [server]="server"
+  [disabled]="!canSave"
+  [submitLabel]="isCreate ? 'Create server' : 'Save server'"
+  (submitted)="saveServer($event)"
+  (cancelled)="cancel()"
+></supremegaming-ark-server-form>
+
+<supremegaming-atlas-server-form
+  *ngIf="selectedGame === 'atlas'"
+  [hosts]="hosts"
+  [server]="server"
+  [disabled]="!canSave"
+  [submitLabel]="isCreate ? 'Create server' : 'Save server'"
+  (submitted)="saveServer($event)"
+  (cancelled)="cancel()"
+></supremegaming-atlas-server-form>
+
+<p *ngIf="sessionReady && !canSave">
+  {{ isCreate ? 'Creating a server requires the server.create permission.' : 'Editing a server requires the server.update permission.' }}
+</p>
+<p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>

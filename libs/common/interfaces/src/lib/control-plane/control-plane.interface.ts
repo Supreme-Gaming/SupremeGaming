@@ -87,3 +87,29 @@ export interface CreateGameServerPayload {
   atlasRedisPort?: number;
   atlasRedisPassword?: string;
 }
+
+export interface AdminGameServerRecord extends RegisteredGameServer {
+  rconpass: string;
+  shouldProcess?: boolean;
+  serverDirectory?: string;
+  serverAltDir?: string;
+  atlasRedisHost?: string;
+  atlasRedisPort?: number;
+  atlasRedisPassword?: string;
+}
+
+export interface UpdateGameServerPayload {
+  host?: string;
+  port?: number;
+  rconport?: number;
+  game?: string;
+  rconpass?: string;
+  mapName?: string;
+  clusterKey?: string;
+  shouldProcess?: boolean;
+  serverDirectory?: string;
+  serverAltDir?: string;
+  atlasRedisHost?: string;
+  atlasRedisPort?: number;
+  atlasRedisPassword?: string;
+}

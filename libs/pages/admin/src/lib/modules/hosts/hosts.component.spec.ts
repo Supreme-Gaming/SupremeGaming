@@ -48,13 +48,18 @@ describe('AdminHostsComponent', () => {
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent;
+    const heading: HTMLElement = fixture.nativeElement.querySelector('h3');
+    const agentMentions = text.split('agent-1').length - 1;
 
-    expect(text).toContain('box-1');
-    expect(text).toContain('agent-1');
-    expect(text).toContain('ready');
+    expect(heading.textContent).toContain('box-1');
+    expect(heading.textContent).not.toContain('agent-1');
+    expect(agentMentions).toBe(1);
+    expect(fixture.nativeElement.querySelector('.status-dot.online')).not.toBeNull();
+    expect(text).not.toContain('Ready');
     expect(text).toContain('EPYC');
     expect(text).toContain('203.0.113.10');
     expect(text).toContain('linux');
+    expect(fixture.nativeElement.querySelector('.usage-bar-fill')).not.toBeNull();
 
     fixture.destroy();
   }));

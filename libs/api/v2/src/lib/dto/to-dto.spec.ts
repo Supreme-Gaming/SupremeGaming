@@ -2,6 +2,7 @@ import { InternalServerErrorException } from '@nestjs/common';
 import { Expose } from 'class-transformer';
 import { IsInt, IsString } from 'class-validator';
 
+import { AdminGameServerResponseDto } from '../modules/servers/dto/admin-game-server-response.dto';
 import { GameServerResponseDto } from '../modules/servers/dto/game-server-response.dto';
 import { toDto } from './to-dto';
 
@@ -100,6 +101,45 @@ describe('toDto', () => {
     expect(result).not.toHaveProperty('atlasRedisHost');
     expect(result).not.toHaveProperty('atlasRedisPort');
     expect(result).not.toHaveProperty('atlasRedisPassword');
+  });
+
+  it('maps an admin game server document and keeps secrets', async () => {
+    const result = await toDto(AdminGameServerResponseDto, {
+      _id: '507f1f77bcf86cd799439011',
+      host: { _id: '507f191e810c19729de860ea' },
+      port: 7777,
+      rconport: 27020,
+      game: 'ark',
+      mapName: 'TheIsland',
+      rconpass: 'hunter2',
+      shouldProcess: true,
+      serverDirectory: '/opt/ark',
+      serverAltDir: '/opt/ark-alt',
+      clusterKey: 'pve',
+      atlasRedisHost: 'atlas-redis',
+      atlasRedisPort: 6379,
+      atlasRedisPassword: 'redis-secret',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+
+    expect(result).toEqual({
+      id: '507f1f77bcf86cd799439011',
+      host: '507f191e810c19729de860ea',
+      port: 7777,
+      rconport: 27020,
+      game: 'ark',
+      mapName: 'TheIsland',
+      clusterKey: 'pve',
+      rconpass: 'hunter2',
+      shouldProcess: true,
+      serverDirectory: '/opt/ark',
+      serverAltDir: '/opt/ark-alt',
+      atlasRedisHost: 'atlas-redis',
+      atlasRedisPort: 6379,
+      atlasRedisPassword: 'redis-secret',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: undefined,
+    });
   });
 
   it('can skip validation', async () => {

@@ -1,41 +1,28 @@
-<h2>Game Servers</h2>
+<div class="page-heading">
+  <h2>Game Servers</h2>
+  <div class="page-actions">
+    <supremegaming-button size="compact" variant="secondary" icon="upload" [disabled]="true">Import</supremegaming-button>
+    <supremegaming-button size="compact" icon="add" [routerLink]="['/admin/servers/new']">Add</supremegaming-button>
+  </div>
+</div>
 
 <p *ngIf="servers.length === 0">No registered game servers.</p>
 
-<supremegaming-resource-card *ngFor="let server of servers" [title]="server.mapName || server.game">
-  <supremegaming-metric-stat label="Game" [value]="server.game"></supremegaming-metric-stat>
-  <supremegaming-metric-stat label="Map" [value]="server.mapName || 'Unset'"></supremegaming-metric-stat>
-  <supremegaming-metric-stat label="Port" [value]="'' + server.port"></supremegaming-metric-stat>
-  <supremegaming-metric-stat label="Host" [value]="hostLabel(server.host)"></supremegaming-metric-stat>
-</supremegaming-resource-card>
-
-<section class="create-server">
-  <h3>Add game server</h3>
-  <label>
-    Game
-    <select [ngModel]="selectedGame" (ngModelChange)="selectGame($event)">
-      <option value="">Select a game</option>
-      <option value="ark-ascended">ARK: Survival Ascended</option>
-      <option value="ark-evolved">ARK: Survival Evolved</option>
-      <option value="atlas">Atlas</option>
-    </select>
-  </label>
-
-  <supremegaming-ark-server-form
-    *ngIf="selectedGame === 'ark-ascended' || selectedGame === 'ark-evolved'"
-    [game]="arkGame"
-    [hosts]="hosts"
-    [disabled]="!canCreate"
-    (submitted)="createServer($event)"
-  ></supremegaming-ark-server-form>
-
-  <supremegaming-atlas-server-form
-    *ngIf="selectedGame === 'atlas'"
-    [hosts]="hosts"
-    [disabled]="!canCreate"
-    (submitted)="createServer($event)"
-  ></supremegaming-atlas-server-form>
-
-  <p *ngIf="!canCreate">Creating a server requires the server.create permission.</p>
-  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
-</section>
+<table *ngIf="servers.length > 0" class="server-table">
+  <thead>
+    <tr>
+      <th>Map</th>
+      <th>Game</th>
+      <th>Port</th>
+      <th>Host</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let server of servers" (click)="editServer(server.id)">
+      <td>{{ server.mapName || 'Unset' }}</td>
+      <td>{{ server.game }}</td>
+      <td>{{ server.port }}</td>
+      <td>{{ hostLabel(server.host) }}</td>
+    </tr>
+  </tbody>
+</table>

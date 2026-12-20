@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 
-import { CreateGameServerPayload, HostServerRecord } from '@supremegaming/common/interfaces';
+import { AdminGameServerRecord, CreateGameServerPayload, HostServerRecord } from '@supremegaming/common/interfaces';
 
 import {
   mongoIdValidator,
@@ -22,8 +22,17 @@ export class AtlasServerFormComponent implements OnChanges {
   @Input()
   public disabled = false;
 
+  @Input()
+  public server?: AdminGameServerRecord;
+
+  @Input()
+  public submitLabel = 'Create server';
+
   @Output()
   public submitted = new EventEmitter<CreateGameServerPayload>();
+
+  @Output()
+  public cancelled = new EventEmitter<void>();
 
   public readonly form = this.fb.group({
     host: ['', mongoIdValidator],
@@ -41,6 +50,21 @@ export class AtlasServerFormComponent implements OnChanges {
   constructor(private readonly fb: FormBuilder) {}
 
   public ngOnChanges(): void {
+    if (this.server) {
+      this.form.patchValue({
+        host: this.server.host,
+        port: this.server.port,
+        rconport: this.server.rconport,
+        rconpass: this.server.rconpass,
+        mapName: this.server.mapName || '',
+        clusterKey: this.server.clusterKey || '',
+        shouldProcess: this.server.shouldProcess === true,
+        atlasRedisHost: this.server.atlasRedisHost || '',
+        atlasRedisPort: this.server.atlasRedisPort ?? null,
+        atlasRedisPassword: this.server.atlasRedisPassword || '',
+      });
+    }
+
     if (this.disabled) {
       this.form.disable({ emitEvent: false });
       return;
@@ -51,6 +75,14 @@ export class AtlasServerFormComponent implements OnChanges {
 
   public get canSubmit(): boolean {
     return this.form.valid && !this.disabled;
+  }
+
+  public get submitIcon(): string {
+    return this.submitLabel === 'Save server' ? 'save' : 'add';
+  }
+
+  public cancel(): void {
+    this.cancelled.emit();
   }
 
   public submit(): void {

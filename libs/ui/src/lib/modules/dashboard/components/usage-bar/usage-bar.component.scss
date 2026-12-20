@@ -1,0 +1,31 @@
+@import 'libs/scss/colors';
+
+.usage-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 8rem;
+}
+
+.usage-bar-label {
+  color: $support_darkened;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.usage-bar-track {
+  height: 0.35rem;
+  background: lighten($base_lightened, 8%);
+  overflow: hidden;
+}
+
+.usage-bar-fill {
+  height: 100%;
+  background: $primary;
+}
+
+.usage-bar-caption {
+  color: $support;
+  font-size: 0.75rem;
+}

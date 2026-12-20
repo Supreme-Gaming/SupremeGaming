@@ -17,6 +17,12 @@ label.checkbox {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+
+  input {
+    width: auto;
+    padding: 0;
+    border-bottom: none;
+  }
 }
 
 select {
@@ -28,16 +34,8 @@ select {
   border-bottom: 2pt solid lighten($color: $base_lightened, $amount: 15%);
 }
 
-button[type='submit'] {
-  justify-self: start;
-  color: $primary;
-  border: 2pt solid $primary;
-  background: transparent;
-  padding: 0.7rem 1.1rem;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }

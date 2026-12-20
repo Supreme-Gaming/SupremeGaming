@@ -1,0 +1,21 @@
+.status-dot {
+  height: 0.3rem;
+  width: 0.3rem;
+  border-radius: 10rem;
+  display: inline-block;
+
+  &.online {
+    background: #00e658;
+    box-shadow: 0 0 8px 3px #00e658;
+  }
+
+  &.offline {
+    background: #ff3d00;
+    box-shadow: 0 0 8px 3px #ff3d00;
+  }
+
+  &.busy {
+    background: #e6bc00;
+    box-shadow: 0 0 8px 3px #e6bc00;
+  }
+}
