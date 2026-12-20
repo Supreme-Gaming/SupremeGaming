@@ -8,12 +8,12 @@ import {
   optionalClusterKeyValidator,
   optionalPortValidator,
   requiredPortValidators,
-} from './server-form.validators';
+} from '../../validators/server-form.validators';
 
 @Component({
   selector: 'supremegaming-atlas-server-form',
   templateUrl: './atlas-server-form.component.html',
-  styleUrls: ['./server-form.scss'],
+  styleUrls: ['../../styles/server-form.scss'],
 })
 export class AtlasServerFormComponent implements OnChanges {
   @Input()

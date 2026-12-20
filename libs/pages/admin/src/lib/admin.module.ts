@@ -4,7 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { UiDashboardModule } from '@supremegaming/ui';
 
-import { AdminComponent } from './admin.component';
+import { AdminComponent } from './components/admin/admin.component';
 
 const routes: Routes = [
   {

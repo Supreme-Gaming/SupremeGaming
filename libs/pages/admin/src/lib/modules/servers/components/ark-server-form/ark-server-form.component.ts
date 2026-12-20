@@ -3,12 +3,12 @@ import { FormBuilder, Validators } from '@angular/forms';
 
 import { AdminGameServerRecord, CreateGameServerPayload, HostServerRecord } from '@supremegaming/common/interfaces';
 
-import { mongoIdValidator, requiredPortValidators } from './server-form.validators';
+import { mongoIdValidator, requiredPortValidators } from '../../validators/server-form.validators';
 
 @Component({
   selector: 'supremegaming-ark-server-form',
   templateUrl: './ark-server-form.component.html',
-  styleUrls: ['./server-form.scss'],
+  styleUrls: ['../../styles/server-form.scss'],
 })
 export class ArkServerFormComponent implements OnChanges {
   @Input()

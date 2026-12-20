@@ -9,8 +9,8 @@ import { SessionService } from '@supremegaming/common/ngx/auth';
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
 import { UIFormsModule } from '@supremegaming/ui';
 
-import { ArkServerFormComponent } from './ark-server-form.component';
-import { AtlasServerFormComponent } from './atlas-server-form.component';
+import { ArkServerFormComponent } from '../ark-server-form/ark-server-form.component';
+import { AtlasServerFormComponent } from '../atlas-server-form/atlas-server-form.component';
 import { AdminServerFormComponent } from './server-form.component';
 
 describe('AdminServerFormComponent', () => {

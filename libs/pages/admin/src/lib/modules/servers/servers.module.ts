@@ -5,10 +5,10 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { UiDashboardModule, UIFormsModule } from '@supremegaming/ui';
 
-import { ArkServerFormComponent } from './ark-server-form.component';
-import { AtlasServerFormComponent } from './atlas-server-form.component';
-import { AdminServerFormComponent } from './server-form.component';
-import { AdminServersComponent } from './servers.component';
+import { ArkServerFormComponent } from './components/ark-server-form/ark-server-form.component';
+import { AtlasServerFormComponent } from './components/atlas-server-form/atlas-server-form.component';
+import { AdminServerFormComponent } from './components/server-form/server-form.component';
+import { AdminServersComponent } from './components/servers/servers.component';
 
 const routes: Routes = [
   {
