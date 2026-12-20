@@ -5,3 +5,21 @@
 h2 {
   margin: 1.15rem 0 0.9rem;
 }
+
+.host-layout {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.45rem 0.75rem;
+}
+
+.host-metrics,
+.host-details {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  gap: 0.45rem 0.75rem;
+}
+
+.host-metrics supremegaming-metric-stat:first-child {
+  padding-right: 1rem;
+}

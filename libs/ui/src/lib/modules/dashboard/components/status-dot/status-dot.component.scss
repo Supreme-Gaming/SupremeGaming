@@ -1,8 +1,14 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
 .status-dot {
   height: 0.3rem;
   width: 0.3rem;
   border-radius: 10rem;
-  display: inline-block;
+  display: block;
+  vertical-align: middle;
 
   &.online {
     background: #00e658;

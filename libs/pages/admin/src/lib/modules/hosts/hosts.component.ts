@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription, of, timer } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 
-import { HostServerRecord } from '@supremegaming/common/interfaces';
+import { HostOsInfo, HostServerRecord } from '@supremegaming/common/interfaces';
 import { HostServersService } from '@supremegaming/data-access';
 
 import { formatBytes } from '../../utilities/format-bytes';
@@ -43,6 +43,46 @@ export class AdminHostsComponent implements OnInit, OnDestroy {
 
   public hostTitle(host: HostServerRecord): string {
     return host.hostname || host.agentId || host.id;
+  }
+
+  public cpuLabel(host: HostServerRecord): string {
+    if (!host.system?.cpu) {
+      return 'Unavailable';
+    }
+
+    return this.titleCaseValue(
+      `${host.system.cpu.model} · ${host.system.cpu.cores} cores · ${host.system.cpu.speedMhz} MHz`
+    );
+  }
+
+  private titleCaseValue(value: string): string {
+    return value.replace(/\S+/g, (token) => {
+      if (token !== token.toLowerCase()) {
+        return token;
+      }
+
+      return `${token.charAt(0).toUpperCase()}${token.slice(1)}`;
+    });
+  }
+
+  public osLabel(osInfo: HostOsInfo): string {
+    if (osInfo.platform === 'linux') {
+      return 'Linux';
+    }
+
+    if (osInfo.platform === 'win32') {
+      if (osInfo.arch === 'ia32' || osInfo.arch === 'x86') {
+        return 'Windows (32-bit)';
+      }
+
+      if (osInfo.arch === 'x64' || osInfo.arch === 'arm64') {
+        return 'Windows (64-bit)';
+      }
+
+      throw new Error(`Unsupported Windows architecture: ${osInfo.arch}`);
+    }
+
+    throw new Error(`Unsupported OS platform: ${osInfo.platform}`);
   }
 
   public statusDot(status?: string): 'online' | 'offline' | 'busy' {

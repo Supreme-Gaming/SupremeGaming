@@ -1,12 +1,16 @@
+import { join } from 'path';
+
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { compile } from 'sass';
 
+import { StatusDotComponent } from '../status-dot/status-dot.component';
 import { ResourceCardComponent } from './resource-card.component';
 
 @Component({
   template: `
     <supremegaming-resource-card title="box-1">
-      <span class="status">ready</span>
+      <supremegaming-status-dot status="online" label="Host is ready"></supremegaming-status-dot>
       <span class="metrics">8 GB free</span>
     </supremegaming-resource-card>
   `,
@@ -15,19 +19,42 @@ class ResourceCardHostComponent {}
 
 describe('ResourceCardComponent', () => {
   let fixture: ComponentFixture<ResourceCardHostComponent>;
+  let styleElement: HTMLStyleElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ResourceCardComponent, ResourceCardHostComponent],
+      declarations: [ResourceCardComponent, StatusDotComponent, ResourceCardHostComponent],
     }).compileComponents();
+
+    const compiled = compile(
+      join(process.cwd(), 'libs/ui/src/lib/modules/dashboard/components/resource-card/resource-card.component.scss'),
+      { loadPaths: [process.cwd()] }
+    );
+    styleElement = document.createElement('style');
+    styleElement.textContent = compiled.css;
+    document.head.appendChild(styleElement);
 
     fixture = TestBed.createComponent(ResourceCardHostComponent);
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    styleElement.remove();
+  });
+
   it('renders the card title and projected content', () => {
     expect(fixture.nativeElement.textContent).toContain('box-1');
-    expect(fixture.nativeElement.textContent).toContain('ready');
     expect(fixture.nativeElement.textContent).toContain('8 GB free');
   });
+
+  it('keeps the status dot beside the title in the header', () => {
+    const header: HTMLElement = fixture.nativeElement.querySelector('.resource-card-header');
+    const title: HTMLElement = header.querySelector('h3');
+    const statusDot: HTMLElement = header.querySelector('supremegaming-status-dot');
+    const styles = getComputedStyle(header);
+
+    expect(title.nextElementSibling).toBe(statusDot);
+    expect(styles.justifyContent).not.toBe('space-between');
+  });
 });
+

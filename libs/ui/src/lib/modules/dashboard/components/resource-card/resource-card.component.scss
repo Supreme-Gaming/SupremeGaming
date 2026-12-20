@@ -10,7 +10,7 @@
 .resource-card-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 0.5rem;
   margin-bottom: 0.45rem;
 
@@ -22,7 +22,7 @@
 }
 
 .resource-card-body {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 0.45rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }

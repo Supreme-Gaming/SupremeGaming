@@ -11,4 +11,7 @@ export class MetricStatComponent {
 
   @Input()
   public value = '';
+
+  @Input()
+  public uppercase = true;
 }
