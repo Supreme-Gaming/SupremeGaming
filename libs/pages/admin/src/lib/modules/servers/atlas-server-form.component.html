@@ -1,0 +1,46 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label>
+    Host
+    <select formControlName="host">
+      <option value="">Select a host</option>
+      <option *ngFor="let host of hosts" [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
+    </select>
+  </label>
+  <label>
+    Redis Host port
+    <input formControlName="port" type="number" />
+  </label>
+  <label>
+    RCON port
+    <input formControlName="rconport" type="number" />
+  </label>
+  <label>
+    RCON password
+    <input formControlName="rconpass" type="password" />
+  </label>
+  <label>
+    Grid cell
+    <input formControlName="mapName" type="text" />
+  </label>
+  <label>
+    Cluster key
+    <input formControlName="clusterKey" type="text" />
+  </label>
+  <label class="checkbox">
+    <input formControlName="shouldProcess" type="checkbox" />
+    Process game data
+  </label>
+  <label>
+    Atlas Redis host
+    <input formControlName="atlasRedisHost" type="text" />
+  </label>
+  <label>
+    Atlas Redis port
+    <input formControlName="atlasRedisPort" type="number" />
+  </label>
+  <label>
+    Atlas Redis password
+    <input formControlName="atlasRedisPassword" type="password" />
+  </label>
+  <button type="submit" [disabled]="!canSubmit">Create server</button>
+</form>

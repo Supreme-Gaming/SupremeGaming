@@ -89,4 +89,36 @@ describe('SessionService', () => {
 
     expect(service.steamLoginHref(page)).toBe(`http://api/auth/steam?returnTo=${encodeURIComponent(page)}`);
   });
+
+  it('reports whether the current session has a permission', () => {
+    let allowed: boolean | undefined;
+
+    service.hasPermission('admin.view').subscribe((value) => {
+      allowed = value;
+    });
+
+    http.expectOne('http://api/auth/steam/info').flush({
+      id: 'user-1',
+      permissions: ['admin.view'],
+      displayName: 'Edgar',
+    });
+
+    expect(allowed).toBe(true);
+  });
+
+  it('reports a missing permission as false', () => {
+    let allowed: boolean | undefined;
+
+    service.hasPermission('admin.view').subscribe((value) => {
+      allowed = value;
+    });
+
+    http.expectOne('http://api/auth/steam/info').flush({
+      id: 'user-1',
+      permissions: [],
+      displayName: 'Edgar',
+    });
+
+    expect(allowed).toBe(false);
+  });
 });

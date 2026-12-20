@@ -1,0 +1,18 @@
+@import 'libs/scss/colors';
+
+.admin-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  a {
+    color: $support;
+    padding: 0.5rem 0.75rem;
+    border-left: 2pt solid transparent;
+
+    &.active-sub-menu {
+      color: $primary;
+      border-left-color: $primary;
+    }
+  }
+}

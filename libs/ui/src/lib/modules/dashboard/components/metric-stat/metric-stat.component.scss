@@ -1,0 +1,18 @@
+@import 'libs/scss/colors';
+
+.metric-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.metric-label {
+  color: $support_darkened;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.metric-value {
+  color: $support;
+}

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 
 import { SupremeGamingEnvironment } from '@supremegaming/common/interfaces';
 import { EnvironmentService } from '@supremegaming/common/ngx/core';
@@ -37,5 +37,9 @@ export class SessionService {
   /** Steam login URL that returns the browser to `returnTo` after the API sets the session cookies. */
   public steamLoginHref(returnTo: string): string {
     return `${this.apiUrl}/steam?returnTo=${encodeURIComponent(returnTo)}`;
+  }
+
+  public hasPermission(permission: string): Observable<boolean> {
+    return this.current().pipe(map((session) => session?.permissions.includes(permission) === true));
   }
 }

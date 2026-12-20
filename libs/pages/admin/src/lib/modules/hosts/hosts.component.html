@@ -1,0 +1,27 @@
+<h2>Game Hosts</h2>
+
+<p *ngIf="hosts.length === 0">No registered hosts.</p>
+
+<supremegaming-resource-card *ngFor="let host of hosts" [title]="host.hostname || host.agentId || host.id">
+  <supremegaming-status-badge [status]="host.status || 'register'"></supremegaming-status-badge>
+  <supremegaming-metric-stat label="Agent" [value]="host.agentId || 'Unregistered'"></supremegaming-metric-stat>
+  <supremegaming-metric-stat label="Last heartbeat" [value]="host.lastHeartbeat || 'Never'"></supremegaming-metric-stat>
+  <supremegaming-metric-stat
+    label="CPU"
+    [value]="host.system?.cpu ? host.system.cpu.model + ' · ' + host.system.cpu.cores + ' cores · ' + host.system.cpu.speedMhz + ' MHz' : 'Unavailable'"
+  ></supremegaming-metric-stat>
+  <supremegaming-metric-stat
+    label="RAM"
+    [value]="host.system?.memory ? formatBytes(host.system.memory.freeBytes) + ' free / ' + formatBytes(host.system.memory.totalBytes) : 'Unavailable'"
+  ></supremegaming-metric-stat>
+  <supremegaming-metric-stat
+    *ngFor="let disk of host.system?.disks || []"
+    [label]="'Disk ' + disk.path"
+    [value]="formatBytes(disk.freeBytes) + ' free / ' + formatBytes(disk.totalBytes)"
+  ></supremegaming-metric-stat>
+  <supremegaming-metric-stat label="Public IP" [value]="host.system?.network?.publicIp || 'Unavailable'"></supremegaming-metric-stat>
+  <supremegaming-metric-stat
+    label="OS"
+    [value]="host.system?.os ? host.system.os.platform + ' ' + host.system.os.arch : 'Unavailable'"
+  ></supremegaming-metric-stat>
+</supremegaming-resource-card>

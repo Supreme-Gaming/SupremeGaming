@@ -1,0 +1,38 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label>
+    Host
+    <select formControlName="host">
+      <option value="">Select a host</option>
+      <option *ngFor="let host of hosts" [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
+    </select>
+  </label>
+  <label>
+    Port
+    <input formControlName="port" type="number" />
+  </label>
+  <label>
+    RCON port
+    <input formControlName="rconport" type="number" />
+  </label>
+  <label>
+    RCON password
+    <input formControlName="rconpass" type="password" />
+  </label>
+  <label>
+    Map name
+    <input formControlName="mapName" type="text" />
+  </label>
+  <label class="checkbox">
+    <input formControlName="shouldProcess" type="checkbox" />
+    Process game data
+  </label>
+  <label>
+    Server directory
+    <input formControlName="serverDirectory" type="text" />
+  </label>
+  <label>
+    Alternate directory
+    <input formControlName="serverAltDir" type="text" />
+  </label>
+  <button type="submit" [disabled]="!canSubmit">Create server</button>
+</form>

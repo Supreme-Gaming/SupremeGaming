@@ -1,0 +1,11 @@
+<section class="root">
+  <supremegaming-sticky-split-layout>
+    <nav class="split-nav admin-toc">
+      <a [routerLink]="['hosts']" routerLinkActive="active-sub-menu">Game Hosts</a>
+      <a [routerLink]="['servers']" routerLinkActive="active-sub-menu">Game Servers</a>
+    </nav>
+    <div class="split-view">
+      <router-outlet></router-outlet>
+    </div>
+  </supremegaming-sticky-split-layout>
+</section>

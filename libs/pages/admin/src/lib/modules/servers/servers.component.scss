@@ -1,0 +1,21 @@
+@import 'libs/scss/colors';
+
+.create-server {
+  margin-top: 2rem;
+}
+
+.create-server select {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  margin-top: 0.35rem;
+  padding: 0.75rem 0.25rem;
+  background-color: transparent;
+  border: none;
+  color: $support;
+  border-bottom: 2pt solid lighten($color: $base_lightened, $amount: 15%);
+}
+
+.error {
+  color: $secondary;
+}

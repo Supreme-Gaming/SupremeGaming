@@ -1,0 +1,27 @@
+@import 'libs/scss/colors';
+
+.resource-card {
+  border: 1pt solid lighten($base_lightened, 10%);
+  background: $base_lightened;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.resource-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+
+  h3 {
+    margin: 0;
+    color: $primary;
+  }
+}
+
+.resource-card-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem 1rem;
+}
