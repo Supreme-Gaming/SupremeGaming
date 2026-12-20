@@ -108,6 +108,10 @@ export class GameDataService {
       throw new BadRequestException('Cluster ingest requires game atlas');
     }
 
+    if (snapshot.clusterKey != null && snapshot.clusterKey !== clusterKey) {
+      throw new BadRequestException('Snapshot clusterKey does not match the URL clusterKey');
+    }
+
     const clusterServers = await this.gsModel.find({ game: ATLAS_GAME, clusterKey }).exec();
 
     if (clusterServers.length === 0) {

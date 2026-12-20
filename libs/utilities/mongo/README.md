@@ -14,6 +14,8 @@ import { syncMongoIndexes } from '@supremegaming/utilities/mongo';
 const dropped = await syncMongoIndexes(connection);
 ```
 
-## Running unit tests
+## Running tests
 
-Run `nx test utilities-mongo` to execute the unit tests via [Jest](https://jestjs.io).
+Run `nx test utilities-mongo` to execute the tests via [Jest](https://jestjs.io).
+
+Unit tests mock the Mongoose connection. `sync-mongo-indexes.integration.spec.ts` connects to local MongoDB, recreates the old non-partial unique indexes, and checks that `syncMongoIndexes` replaces them with the current partial unique indexes. Start MongoDB first, for example the `sg-mongo` container on `localhost:27017`. If MongoDB is unreachable, the integration test fails with a connection error. Set `MONGO_TEST_URI` to override the default `mongodb://localhost:27017/?directConnection=true` URI.

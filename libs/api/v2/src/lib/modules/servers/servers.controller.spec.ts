@@ -1,3 +1,5 @@
+import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import { RequestMethod } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 
@@ -11,12 +13,23 @@ import { HostServer } from '../hosts/schemas/host-server.schema';
 
 describe('ServersController', () => {
   let controller: ServersController;
+  const serversService = {
+    getAllServers: jest.fn(),
+    getServerById: jest.fn(),
+    getServerByProps: jest.fn(),
+    createGameServer: jest.fn(),
+    updateGameServer: jest.fn(),
+    deleteGameServer: jest.fn(),
+    executeServerCommand: jest.fn(),
+  };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ServersController],
       providers: [
-        ServersService,
+        { provide: ServersService, useValue: serversService },
         { provide: GameDataService, useValue: {} },
         { provide: AgentsService, useValue: { verifyAccessToken: jest.fn() } },
         { provide: HostConfigurationPublisher, useValue: { publishForHost: jest.fn() } },
@@ -30,5 +43,51 @@ describe('ServersController', () => {
 
   it('should be defined', () => {
     expect(controller).toBeDefined();
+  });
+
+  it('returns a server by id', async () => {
+    const serverId = '507f1f77bcf86cd799439011';
+    const server = { _id: serverId, port: 7777, game: 'ark' };
+    serversService.getServerById.mockResolvedValue(server);
+
+    await expect(controller.getServerById({ id: serverId })).resolves.toEqual(server);
+    expect(serversService.getServerById).toHaveBeenCalledWith(serverId);
+  });
+
+  it('keeps GET / registered so the list route is not captured by :id', () => {
+    const methodNames = Object.getOwnPropertyNames(ServersController.prototype).filter((name) => name !== 'constructor');
+    const getPaths = methodNames
+      .map((name) => {
+        const handler = ServersController.prototype[name as keyof ServersController];
+        if (typeof handler !== 'function') {
+          return undefined;
+        }
+
+        if (Reflect.getMetadata(METHOD_METADATA, handler) !== RequestMethod.GET) {
+          return undefined;
+        }
+
+        return Reflect.getMetadata(PATH_METADATA, handler);
+      })
+      .filter((path) => path !== undefined);
+
+    expect(getPaths).toContain('/');
+    expect(getPaths).toContain(':id');
+  });
+
+  it('has no remaining controller method that looks up by port', () => {
+    const methodNames = Object.getOwnPropertyNames(ServersController.prototype);
+
+    expect(methodNames).not.toContain('getServerByPort');
+    expect(controller).not.toHaveProperty('getServerByPort');
+
+    for (const name of methodNames) {
+      const handler = ServersController.prototype[name as keyof ServersController];
+      if (typeof handler !== 'function') {
+        continue;
+      }
+
+      expect(Reflect.getMetadata(PATH_METADATA, handler)).not.toBe(':port');
+    }
   });
 });

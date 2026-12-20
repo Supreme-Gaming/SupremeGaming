@@ -6,5 +6,6 @@ export * from './lib/jobs/collect-game-data/ark';
 export * from './lib/host/commands';
 export * from './lib/host/configuration';
 export * from './lib/host/heartbeat';
+export * from './lib/host/lifecycle';
 export * from './lib/host/credential-manager';
 export * from './lib/host/socket-auth';

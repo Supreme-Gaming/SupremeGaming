@@ -328,12 +328,19 @@ describe('JobManager Atlas clusters', () => {
     removeJobScheduler: jest.fn().mockResolvedValue(undefined),
   };
 
-  const createClusterWorker = jest.fn(() => ({ close: jest.fn().mockResolvedValue(undefined) }));
+  const createClusterWorker = jest.fn(() => ({
+    close: jest.fn().mockResolvedValue(undefined),
+    on: jest.fn(),
+  }));
 
   let manager: JobManager;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    createClusterWorker.mockImplementation(() => ({
+      close: jest.fn().mockResolvedValue(undefined),
+      on: jest.fn(),
+    }));
     queue.getJobSchedulers.mockResolvedValue([]);
     leaderStore.tryAcquire.mockResolvedValue(true);
     manager = new JobManager({
@@ -448,6 +455,135 @@ describe('JobManager Atlas clusters', () => {
       code: 'cancelled',
     });
     expect(remove).toHaveBeenCalled();
+  });
+
+  it('attaches a catch to waitUntilFinished so a later job removal is handled', async () => {
+    const finished = new Promise(() => undefined);
+    const catchSpy = jest.fn(finished.catch.bind(finished));
+    finished.catch = catchSpy as typeof finished.catch;
+
+    const remove = jest.fn().mockResolvedValue(undefined);
+    clusterQueue.add.mockResolvedValue({
+      id: 'atlas-ondemand',
+      waitUntilFinished: jest.fn(() => finished),
+    });
+    clusterQueue.getJobs.mockResolvedValue([{ id: 'atlas-ondemand', data: { clusterKey: 'supreme-atlas' }, remove }]);
+
+    await manager.applyConfiguration({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [atlasServer],
+    });
+
+    const pending = manager.runCollectGameData('gs-atlas');
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(catchSpy).toHaveBeenCalled();
+
+    await manager.cancelCollectGameData('gs-atlas');
+    await expect(pending).rejects.toMatchObject({ code: 'cancelled' });
+  });
+
+  it('does not upload after cancel of an active Atlas collect', async () => {
+    let resolveCollect: (snapshot: unknown) => void = () => undefined;
+    (collectAtlasGameData as jest.Mock).mockReturnValue(
+      new Promise((resolve) => {
+        resolveCollect = resolve;
+      })
+    );
+
+    const remove = jest.fn().mockResolvedValue(undefined);
+    clusterQueue.getJobs.mockImplementation(async (states: string[]) => {
+      if (states.includes('active')) {
+        return [{ id: 'atlas-active', data: { clusterKey: 'supreme-atlas' }, remove }];
+      }
+
+      return [];
+    });
+
+    await manager.applyConfiguration({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [atlasServer],
+    });
+
+    const processing = manager.processAtlasClusterJob({
+      id: 'atlas-active',
+      data: {
+        job: AGENT_JOB_TYPES.COLLECT_GAME_DATA,
+        clusterKey: 'supreme-atlas',
+        serverId: 'gs-atlas',
+        game: AGENT_GAME_TYPES.ATLAS,
+        trigger: 'on-demand',
+      },
+    } as never);
+
+    await manager.cancelCollectGameData('gs-atlas');
+
+    resolveCollect({
+      game: AGENT_GAME_TYPES.ATLAS,
+      clusterKey: 'supreme-atlas',
+      collectedAt: '2026-08-23T07:00:00.000Z',
+      players: [{ playerId: 1001 }],
+      tribes: [{ tribeId: 9 }],
+    });
+
+    await expect(processing).rejects.toThrow(/cancelled/i);
+    expect(uploadAtlasClusterSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('waits for an on-demand Atlas collect with the dedicated collect timeout', async () => {
+    const waitUntilFinished = jest.fn(() => new Promise(() => undefined));
+    clusterQueue.add.mockResolvedValue({
+      id: 'atlas-ondemand',
+      waitUntilFinished,
+    });
+
+    await manager.applyConfiguration({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [atlasServer],
+    });
+
+    const pending = manager.runCollectGameData('gs-atlas');
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(waitUntilFinished).toHaveBeenCalledWith(expect.anything(), 900_000);
+
+    clusterQueue.getJobs.mockResolvedValue([]);
+    await manager.cancelCollectGameData('gs-atlas');
+    await expect(pending).rejects.toMatchObject({ code: 'cancelled' });
+  });
+
+  it('logs Atlas cluster worker failures with cluster key, job id, and error message', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation();
+    const worker = {
+      close: jest.fn().mockResolvedValue(undefined),
+      on: jest.fn(),
+    };
+    createClusterWorker.mockReturnValue(worker);
+
+    await manager.applyConfiguration({
+      hostId: 'host-1',
+      agentId: 'agent-1',
+      servers: [atlasServer],
+    });
+
+    expect(worker.on).toHaveBeenCalledWith('failed', expect.any(Function));
+
+    const failedHandler = worker.on.mock.calls.find((call) => call[0] === 'failed')?.[1] as (
+      job: { id: string } | undefined,
+      err: Error
+    ) => void;
+    failedHandler({ id: 'atlas-job-9' }, new Error('redis walk failed'));
+
+    expect(error).toHaveBeenCalledWith(
+      '[agent] Atlas cluster supreme-atlas job atlas-job-9 failed:',
+      'redis walk failed'
+    );
+    error.mockRestore();
   });
 
   it('removes the cluster scheduler when the last Atlas server leaves this host', async () => {

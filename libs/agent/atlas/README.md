@@ -37,4 +37,4 @@ SCAN and HSCAN iterate until the cursor returns to `0`. `COUNT` is a hint, empty
 
 ## Running unit tests
 
-Run `nx test agent-atlas` to execute the unit tests via [Jest](https://jestjs.io). Redis collection tests use `FakeRedis` from [`@supremegaming/utilities/redis`](../../utilities/redis/README.md).
+Run `nx test agent-atlas` to execute the unit tests via [Jest](https://jestjs.io). Redis collection tests use `FakeRedis` from [`@supremegaming/utilities/redis/testing`](../../utilities/redis/README.md).

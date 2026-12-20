@@ -7,6 +7,7 @@ export const HOST_AGENT_HEARTBEAT_QUEUE = 'host-agent-heartbeat';
 export const ATLAS_CLUSTER_JOBS_QUEUE = 'atlas-cluster-jobs';
 export const COLLECT_GAME_DATA_JOB = AGENT_JOB_TYPES.COLLECT_GAME_DATA;
 export const DEFAULT_GAME_DATA_INTERVAL_MS = 300_000;
+export const DEFAULT_GAME_DATA_COLLECT_TIMEOUT_MS = 900_000;
 
 /** BullMQ `KeepJobs.age` is seconds. `Queue.clean` grace is milliseconds. */
 export const FAILED_JOB_MAX_AGE_SECONDS = 24 * 60 * 60;
@@ -72,6 +73,12 @@ export function collectGameDataSchedulerId(serverId: string): string {
 export function gameDataIntervalMs(env: NodeJS.ProcessEnv = process.env): number {
   const parsed = parseInt(env.GAME_DATA_INTERVAL_MS || String(DEFAULT_GAME_DATA_INTERVAL_MS), 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_GAME_DATA_INTERVAL_MS;
+}
+
+/** On-demand Atlas wait timeout. Independent of {@link gameDataIntervalMs}. */
+export function gameDataCollectTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
+  const parsed = parseInt(env.GAME_DATA_COLLECT_TIMEOUT_MS || String(DEFAULT_GAME_DATA_COLLECT_TIMEOUT_MS), 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_GAME_DATA_COLLECT_TIMEOUT_MS;
 }
 
 export function hostAgentQueueOptions(connection: ConnectionOptions): QueueOptions {

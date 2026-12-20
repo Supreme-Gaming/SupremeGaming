@@ -40,6 +40,8 @@ Progress (`AgentCommandProgress`) uses status `queued → accepted → running �
 
 Game type string for ARK: Survival Ascended is `ark-ascended` (`AGENT_GAME_TYPES.ARK_ASCENDED`). Host configuration (`configuration` event) carries `AgentGameServerConfig[]` (`_id`, ports, `game`, `shouldProcess`, `serverDirectory`, …).
 
+Atlas snapshots are collected from Redis by `@supremegaming/agent/atlas` and uploaded to `POST /clusters/:clusterKey/game-data`.
+
 ## Dispatcher
 
 `AgentCommandDispatcher` (in `@supremegaming/agent/host`) maps `type` → handler. Register new work the same way:

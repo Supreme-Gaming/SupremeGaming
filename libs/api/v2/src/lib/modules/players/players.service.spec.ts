@@ -317,6 +317,63 @@ describe('PlayersService', () => {
     expect((or[2].eosId as RegExp).test(eosId)).toBe(true);
   });
 
+  it('joins Atlas search tribes by clusterKey when the player server is null', async () => {
+    mockSearch([
+      {
+        ...playerRecord({
+          server: null,
+          game: 'atlas',
+          clusterKey: 'pve',
+        }),
+        tribe: [{ _id: tribeDocId, name: 'Company' }],
+        serverInfo: [],
+      },
+    ]);
+
+    const result = await service.search({ game: 'atlas' });
+    const stages = pipeline();
+    const tribeLookup = stages.find((stage) => stage.$lookup?.from === 'tribes')?.$lookup;
+
+    expect(stages[0].$match).toEqual({ game: 'atlas' });
+    expect(tribeLookup).toMatchObject({
+      let: { playerServer: '$server', tribeId: '$tribeId', game: '$game', clusterKey: '$clusterKey' },
+      as: 'tribe',
+    });
+    expect(tribeLookup?.pipeline).toEqual(
+      expect.arrayContaining([
+        { $match: { $expr: { $eq: ['$tribeId', '$$tribeId'] } } },
+        {
+          $match: {
+            $expr: {
+              $cond: [
+                { $eq: ['$$game', 'atlas'] },
+                {
+                  $and: [
+                    { $eq: ['$clusterKey', '$$clusterKey'] },
+                    { $ne: ['$$clusterKey', null] },
+                    { $ne: ['$$clusterKey', ''] },
+                  ],
+                },
+                { $eq: ['$server', '$$playerServer'] },
+              ],
+            },
+          },
+        },
+        { $project: { _id: 1, name: 1 } },
+        { $limit: 1 },
+      ])
+    );
+    expect(result[0]).toMatchObject({
+      id: playerDocId,
+      game: 'atlas',
+      tribeId: 9,
+      tribeName: 'Company',
+      tribeDocumentId: tribeDocId,
+    });
+    expect(result[0].serverId).toBeUndefined();
+    expect(result[0].mapName).toBeUndefined();
+  });
+
   it('loads one player by document id', async () => {
     playerModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(playerRecord()) });
     serverModel.find.mockReturnValue({ exec: jest.fn().mockResolvedValue([serverRecord()]) });

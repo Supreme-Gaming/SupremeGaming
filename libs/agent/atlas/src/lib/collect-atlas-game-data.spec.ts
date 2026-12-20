@@ -1,6 +1,6 @@
 import { Redis } from 'ioredis';
 
-import { FakeRedis } from '@supremegaming/utilities/redis';
+import { FakeRedis } from '@supremegaming/utilities/redis/testing';
 
 import { collectAtlasGameData, type AtlasRedisConfig } from './collect-atlas-game-data';
 
@@ -254,6 +254,7 @@ describe('collectAtlasGameData', () => {
     await collectAtlasGameData(config, 'cluster-a');
 
     expect(redis.maxInFlight).toBeGreaterThan(1);
+    expect(redis.maxInFlight).toBeLessThanOrEqual(16);
   });
 
   it('throws when Redis host or port is missing', async () => {

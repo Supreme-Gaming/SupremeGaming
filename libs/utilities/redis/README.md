@@ -21,7 +21,7 @@ const logs = await scanList(redis, 'tribedata.logs:9');
 In-memory Redis stand-in for unit tests. It paginates `SCAN` and `HSCAN` independently of `COUNT`, and `LRANGE` returns the requested range.
 
 ```ts
-import { FakeRedis } from '@supremegaming/utilities/redis';
+import { FakeRedis } from '@supremegaming/utilities/redis/testing';
 
 const redis = new FakeRedis({ scanPageSize: 1, hscanPageSize: 2 });
 redis.setHash('playerinfo:1001', { PlayerId: '1001' });

@@ -29,6 +29,7 @@ import {
   collectGameDataSchedulerId,
   CollectGameDataJobData,
   AtlasClusterJobData,
+  DEFAULT_GAME_DATA_COLLECT_TIMEOUT_MS,
   DEFAULT_GAME_DATA_INTERVAL_MS,
   atlasClusterSchedulerId,
 } from './queue';
@@ -39,6 +40,7 @@ export interface JobManagerOptions {
   apiUrl: string;
   getAccessToken: () => string;
   intervalMs?: number;
+  collectTimeoutMs?: number;
   agentId?: string;
   redis?: ConnectionOptions;
   leaderStore?: AtlasLeaderStore;
@@ -185,12 +187,19 @@ export class JobManager {
   >();
   private readonly atlasClusters = new Map<string, AtlasClusterRuntime>();
   private readonly atlasWaiters = new Map<string, { clusterKey: string; reject: (err: unknown) => void }>();
+  private readonly cancelledAtlasClusters = new Set<string>();
+  private readonly cancelledAtlasJobs = new Set<string>();
   private emitCommandProgress?: (progress: AgentCommandProgress) => void;
   private readonly intervalMs: number;
+  private readonly collectTimeoutMs: number;
   private leaderStore: AtlasLeaderStore | null = null;
 
   constructor(private readonly options: JobManagerOptions) {
     this.intervalMs = options.intervalMs && options.intervalMs > 0 ? options.intervalMs : DEFAULT_GAME_DATA_INTERVAL_MS;
+    this.collectTimeoutMs =
+      options.collectTimeoutMs && options.collectTimeoutMs > 0
+        ? options.collectTimeoutMs
+        : DEFAULT_GAME_DATA_COLLECT_TIMEOUT_MS;
   }
 
   public setProgressEmitter(emit: (progress: AgentCommandProgress) => void): void {
@@ -390,6 +399,11 @@ export class JobManager {
         },
         clusterKey
       );
+
+      if (this.isAtlasCollectCancelled(clusterKey, job.id)) {
+        throw new UnrecoverableError(`collect-game-data for Atlas cluster '${clusterKey}' was cancelled`);
+      }
+
       await uploadAtlasClusterSnapshot(this.options.apiUrl, this.options.getAccessToken(), clusterKey, snapshot);
 
       return {
@@ -405,6 +419,8 @@ export class JobManager {
         error: { code: 'atlas_collect_failed', message: err instanceof Error ? err.message : String(err) },
       });
       throw err;
+    } finally {
+      this.clearAtlasCollectCancellation(clusterKey, job.id);
     }
   }
 
@@ -449,9 +465,12 @@ export class JobManager {
     );
     const jobId = String(job.id);
 
+    const finished = job.waitUntilFinished(runtime.events, this.collectTimeoutMs) as Promise<CollectGameDataJobResult>;
+    finished.catch(() => undefined);
+
     try {
       return await Promise.race([
-        job.waitUntilFinished(runtime.events, this.intervalMs) as Promise<CollectGameDataJobResult>,
+        finished,
         new Promise<CollectGameDataJobResult>((_, reject) => {
           this.atlasWaiters.set(jobId, { clusterKey: eligibility.clusterKey, reject });
         }),
@@ -474,6 +493,9 @@ export class JobManager {
       return;
     }
 
+    this.cancelledAtlasClusters.add(eligibility.clusterKey);
+    this.rejectAtlasWaiters(eligibility.clusterKey);
+
     const waiting = await runtime.queue.getJobs(['wait', 'waiting', 'delayed', 'paused', 'prioritized']);
 
     for (const job of waiting) {
@@ -484,19 +506,35 @@ export class JobManager {
       await job.remove();
     }
 
-    for (const [jobId, waiter] of this.atlasWaiters) {
-      if (waiter.clusterKey !== eligibility.clusterKey) {
+    const active = await runtime.queue.getJobs(['active']);
+    let sawActive = false;
+
+    for (const job of active) {
+      if (job.data?.clusterKey !== eligibility.clusterKey) {
         continue;
       }
 
-      waiter.reject(
-        new AgentCommandError(
-          'cancelled',
-          `collect-game-data for Atlas cluster '${eligibility.clusterKey}' was cancelled`
-        )
-      );
-      this.atlasWaiters.delete(jobId);
+      sawActive = true;
+
+      if (job.id) {
+        this.cancelledAtlasJobs.add(String(job.id));
+      }
+
+      try {
+        await job.remove();
+      } catch (err) {
+        console.error(
+          `[agent] Active Atlas job ${job.id} for ${eligibility.clusterKey} is still finishing after cancel:`,
+          err
+        );
+      }
     }
+
+    if (!sawActive) {
+      this.cancelledAtlasClusters.delete(eligibility.clusterKey);
+    }
+
+    this.rejectAtlasWaiters(eligibility.clusterKey);
   }
 
   private async reconcileAtlasClusters(servers: AgentGameServerConfig[]): Promise<void> {
@@ -599,6 +637,9 @@ export class JobManager {
     runtime.worker = (this.options.createClusterWorker ?? createAtlasClusterWorker)(redis, runtime.clusterKey, (job) =>
       this.processAtlasClusterJob(job)
     );
+    runtime.worker.on('failed', (job, err) => {
+      console.error(`[agent] Atlas cluster ${runtime.clusterKey} job ${job?.id} failed:`, err.message);
+    });
     runtime.leader = true;
 
     await runtime.queue.upsertJobScheduler(
@@ -630,6 +671,36 @@ export class JobManager {
     if (this.options.agentId && this.leaderStore) {
       await this.leaderStore.release(runtime.clusterKey, this.options.agentId);
     }
+  }
+
+  /** Rejects on-demand Atlas waiters so the cancel command returns immediately. */
+  private rejectAtlasWaiters(clusterKey: string): void {
+    for (const [jobId, waiter] of this.atlasWaiters) {
+      if (waiter.clusterKey !== clusterKey) {
+        continue;
+      }
+
+      waiter.reject(
+        new AgentCommandError('cancelled', `collect-game-data for Atlas cluster '${clusterKey}' was cancelled`)
+      );
+      this.atlasWaiters.delete(jobId);
+    }
+  }
+
+  private isAtlasCollectCancelled(clusterKey: string, jobId: string | undefined): boolean {
+    if (this.cancelledAtlasClusters.has(clusterKey)) {
+      return true;
+    }
+
+    return typeof jobId === 'string' && this.cancelledAtlasJobs.has(jobId);
+  }
+
+  private clearAtlasCollectCancellation(clusterKey: string, jobId: string | undefined): void {
+    if (jobId) {
+      this.cancelledAtlasJobs.delete(String(jobId));
+    }
+
+    this.cancelledAtlasClusters.delete(clusterKey);
   }
 
   private atlasServerForCluster(clusterKey: string): AgentGameServerConfig | undefined {

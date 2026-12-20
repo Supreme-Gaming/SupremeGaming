@@ -11,7 +11,6 @@ import { MachineJwtGuard } from '../agents/guards/machine-jwt.guard';
 import { CreateGameServerDto } from './dto/create-game-server.dto';
 import { ExecuteServerCommandDto } from './dto/execute-server-command.dto';
 import { GameServerResponseDto } from './dto/game-server-response.dto';
-import { GetServerByPortParamsDto } from './dto/get-server-by-port-params.dto';
 import { IngestGameDataDto } from './dto/ingest-game-data.dto';
 import { UpdateGameServerDto } from './dto/update-game-server.dto';
 import { GameDataService } from './game-data.service';
@@ -22,18 +21,16 @@ import { ServersService } from './servers.service';
 export class ServersController {
   constructor(private readonly service: ServersService, private readonly gameData: GameDataService) {}
 
-  @Get(':port')
-  @ResponseDto(GameServerResponseDto)
-  public getServerByPort(@Param() params: GetServerByPortParamsDto) {
-    return this.service.getServerByProps({
-      port: params.port,
-    });
-  }
-
   @Get()
   @ResponseDto(GameServerResponseDto)
   public getServers() {
     return this.service.getAllServers();
+  }
+
+  @Get(':id')
+  @ResponseDto(GameServerResponseDto)
+  public getServerById(@Param() params: ObjectIdParamsDto) {
+    return this.service.getServerById(params.id);
   }
 
   @RequirePermissions(Permission.Commands)

@@ -252,6 +252,38 @@ describe('GameDataService', () => {
       expect(tribeModel.bulkWrite).not.toHaveBeenCalled();
     });
 
+    it('rejects a snapshot whose clusterKey differs from the URL clusterKey', async () => {
+      mockClusterAuth();
+      mockClusterReads();
+      playerModel.bulkWrite.mockResolvedValue({});
+      tribeModel.bulkWrite.mockResolvedValue({});
+
+      await expect(
+        service.ingestClusterGameData(clusterKey, 'agent-1', { ...atlasSnapshot, clusterKey: 'pvp' })
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(gsModel.find).not.toHaveBeenCalled();
+      expect(playerModel.bulkWrite).not.toHaveBeenCalled();
+      expect(tribeModel.bulkWrite).not.toHaveBeenCalled();
+    });
+
+    it('accepts a snapshot that omits clusterKey and uses the URL clusterKey', async () => {
+      mockClusterAuth();
+      mockClusterReads();
+      playerModel.bulkWrite.mockResolvedValue({});
+      tribeModel.bulkWrite.mockResolvedValue({});
+
+      const { clusterKey: _omitted, ...snapshotWithoutClusterKey } = atlasSnapshot;
+
+      await expect(
+        service.ingestClusterGameData(clusterKey, 'agent-1', snapshotWithoutClusterKey)
+      ).resolves.toMatchObject({
+        clusterKey,
+        players: 1,
+        tribes: 1,
+      });
+      expect(playerModel.bulkWrite).toHaveBeenCalled();
+    });
+
     it('resolves hostPort to a cluster server and skips unmatched players', async () => {
       const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
