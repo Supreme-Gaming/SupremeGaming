@@ -112,7 +112,7 @@ export abstract class AbstractSearchListComponent<D> extends AbstractResourceTab
   public abstract getPage(term: string, offset: number): Observable<Array<D>>;
 
   protected canPage(): boolean {
-    return this.game !== 'atlas';
+    return true;
   }
 
   private loadPage(term: string, offset: number): void {

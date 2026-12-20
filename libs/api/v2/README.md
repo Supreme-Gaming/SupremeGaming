@@ -12,6 +12,7 @@ Host agents are not exposed on the public internet. The UI issues commands over 
 | -------------- | ---------------------- |
 | `ark-ascended` | ARK: Survival Ascended |
 | `ark-evolved`  | ARK: Survival Evolved  |
+| `atlas`        | Atlas                  |
 
 ## Host / agent command delivery
 
@@ -56,11 +57,14 @@ Job control commands (`run-job`, `cancel-job`) use this same channel. Game-data 
 
 ### Game-data ingest (agent → API)
 
-| Method | Path                     | Auth                                                 | Behavior                                                                                                     |
-| ------ | ------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `POST` | `/servers/:id/game-data` | Machine JWT (`Authorization: Bearer <access token>`) | Verify the token `agentId` owns that game server, then upsert `game_server_players` and `game_server_tribes` |
+| Method | Path                              | Auth                                                 | Behavior                                                                                                                                                       |
+| ------ | --------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/servers/:id/game-data`          | Machine JWT (`Authorization: Bearer <access token>`) | Verify the token `agentId` owns that game server, then upsert `players` and `tribes` for ARK. Atlas snapshots are rejected.                                  |
+| `POST` | `/clusters/:clusterKey/game-data` | Machine JWT (`Authorization: Bearer <access token>`) | Verify the token `agentId` owns a host with at least one `game: 'atlas'` server for that `clusterKey`, then upsert Atlas players and tribes across the cluster |
 
-Body: `{ game, collectedAt, players[], tribes[] }` (flattened — no nested `Tribe.Players` / `Player.Tribe` cycles). Unique keys are `(server, playerId)` and `(server, tribeId)`. The agent splits a snapshot into batches that stay under the 25mb JSON limit and share `collectedAt`. Each batch upserts only the records it contains. The limit is set in `data-api-nest` `useBodyParser` so tribe-log snapshots are not rejected at Express's default 100kb.
+Body: `{ game, collectedAt, players[], tribes[] }` (flattened — no nested `Tribe.Players` / `Player.Tribe` cycles). ARK unique keys are `(server, playerId)` and `(server, tribeId)` among rows with a stored server. On API startup, [`syncMongoIndexes`](../../utilities/mongo/README.md) drops indexes that no longer match the schemas and creates missing ones, including replacing the old non-partial unique indexes `server_1_playerId_1` and `server_1_tribeId_1`. Atlas cluster ingest requires `game: 'atlas'`. If the body includes `clusterKey` and it differs from the URL `clusterKey`, ingest returns **400**. An omitted body `clusterKey` uses the URL key. Atlas players with `hostPort` (Redis Host) resolve to a cluster `game_servers` row whose `port` matches and store that grid as `server`. Players without `hostPort` are still stored: a new row keeps `server: null`, and an existing cluster row keeps its last known `server`. Unmatched `hostPort` values are skipped without failing the batch. Atlas players and tribes store `clusterKey` and are matched by `game: 'atlas'` + `clusterKey` + `playerId` / `tribeId`, then updated in place or inserted; `server` moves with the player when the grid changes. Atlas unique keys are `(clusterKey, playerId)` and `(clusterKey, tribeId)`. `tribe.server` comes from the owner's current placed player, or from any placed cluster member with that `tribeId`. When no placed member exists, the tribe keeps its last known `server` or stores `server: null`. `hostPort` is not stored. Absent rows stay in place. The agent splits a snapshot into batches that stay under the 25mb JSON limit and share `collectedAt`. Each batch upserts only the records it contains. The limit is set in `data-api-nest` `useBodyParser` so tribe-log snapshots are not rejected at Express's default 100kb.
+
+Atlas grid servers are `game_servers` rows with `game: 'atlas'`. `port` is Redis Host. `mapName` is the grid cell (`B3`, `F6`). Optional `clusterKey`, `atlasRedisHost`, `atlasRedisPort`, and `atlasRedisPassword` live on the game server. Public GET/response DTOs expose `clusterKey` and omit Redis host, port, and password. Create and update accept the Redis fields. `clusterKey` cannot contain `:`. Agents receive the lean game server documents, including Redis config, on the `configuration` event.
 
 Host configuration stays live: create / update / delete of a game server re-emits the `configuration` event to the host’s connected agent (`agent:{agentId}`) so `shouldProcess` and `serverDirectory` take effect without a reconnect.
 
@@ -73,29 +77,29 @@ Public search for explorer and donation recipient lookups. These routes have no 
 | Method | Path           | Behavior                                                                                                       |
 | ------ | -------------- | -------------------------------------------------------------------------------------------------------------- |
 | `GET`  | `/players/:id` | One player by the `id` returned from search. Unknown ids are 404.                                              |
-| `GET`  | `/players`     | Players matching the query fields below. At least one field besides `game` is required. `game` is optional.    |
+| `GET`  | `/players`     | Players matching the query fields below. `game` alone lists a page of that game. `game` is optional.            |
 | `GET`  | `/tribes/:id`  | One tribe by the `id` returned from search, including `members`. Unknown ids are 404. Tribe logs are omitted.  |
-| `GET`  | `/tribes`      | Tribes matching the query fields below. At least one field besides `game` is required. Tribe logs are omitted. |
+| `GET`  | `/tribes`      | Tribes matching the query fields below. `game` alone lists a page of that game. Tribe logs are omitted.        |
 
 `game` filters by a [supported game](#supported-games). It is optional on player search and required on tribe search. String fields are case-insensitive substrings, trimmed, and at most 80 characters. Each search returns at most 50 rows. Players are ordered by `fileUpdated` descending.
 
 Query fields use the same names as the stored player and tribe documents. A dotted field joins that relation and keeps only rows that match, so a character-name search does not look up tribes or servers until after the 50-row limit, when the response fills in `tribeName`, `mapName`, and `port`.
 
-| Query field      | Applies to | Match                                                         |
-| ---------------- | ---------- | ------------------------------------------------------------- |
-| `characterName`  | players    | `characterName`                                               |
-| `playerName`     | players    | `playerName`                                                  |
-| `steamId`        | players    | `steamId`                                                     |
-| `eosId`          | players    | `eosId`                                                       |
-| `playerId`       | players    | `playerId`, exact integer                                     |
-| `tribe.name`     | players    | Inner join `tribes` on `server` + `tribeId`, then `name`      |
-| `server.mapName` | both       | Inner join `game_servers` on `server`, then `mapName`         |
-| `name`           | tribes     | `name`                                                        |
-| `tribeId`        | tribes     | `tribeId`, exact integer                                      |
+| Query field      | Applies to | Match                                                                                                                                              |
+| ---------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `characterName`  | players    | `characterName`                                                                                                                                    |
+| `playerName`     | players    | `playerName`                                                                                                                                       |
+| `steamId`        | players    | `steamId`                                                                                                                                          |
+| `eosId`          | players    | `eosId`                                                                                                                                            |
+| `playerId`       | players    | `playerId`, exact integer                                                                                                                          |
+| `tribe.name`     | players    | Inner join `tribes` on `server` + `tribeId` for ARK; Atlas joins `tribeId` + `clusterKey`, then `name` |
+| `server.mapName` | both       | Inner join `game_servers` on `server`, then `mapName`                                                                                              |
+| `name`           | tribes     | `name`                                                                                                                                             |
+| `tribeId`        | tribes     | `tribeId`, exact integer                                                                                                                           |
 
 Several fields are combined with AND. `tribe.name=Alpha` and `server.mapName=TheIsland` are nested query keys.
 
-A player row includes `mapName` and `port` from its game server and `tribeName` from the tribe on that server. `tribeDocumentId` is that tribe's document id, or null when the player has no tribe. A player with no tribe stores `tribeId: null`, and the response `tribeName` is null. Tribe `ownerId` is the member `playerId` of the owner. The in-game tribe id from ark-files (`id`) is stored as `tribeId`; lookup `id` is the document id.
+A player row includes `mapName` and `port` from its current game server and `tribeName` from the joined tribe. ARK joins that tribe on `server` + `tribeId`. Atlas companies span grids, so the tribe join uses `tribeId` + `clusterKey`, including Atlas rows with no current `server`. Tribe members and member counts follow the same rule: ARK stays on `server` + `tribeId`, Atlas loads players with that `tribeId` and `clusterKey`. `tribeDocumentId` is that tribe's document id, or null when the player has no tribe. A player with no tribe stores `tribeId: null`, and the response `tribeName` is null. Tribe `ownerId` is the member `playerId` of the owner. The in-game tribe id from ark-files (`id`) is stored as `tribeId`; lookup `id` is the document id.
 
 ## Running unit tests
 

@@ -1,8 +1,8 @@
 import { io, Socket } from 'socket.io-client';
-import { Queue, Worker } from 'bullmq';
 
 import {
   AgentCredentialManager,
+  HostAgentLifecycle,
   JobManager,
   attachCommandHandlers,
   attachConfigurationHandler,
@@ -10,6 +10,7 @@ import {
   buildRegistrationPayload,
   createHostAgentJobsQueue,
   createHostAgentJobsWorker,
+  gameDataCollectTimeoutMs,
   gameDataIntervalMs,
   hostSocketAuth,
   pruneFinishedJobs,
@@ -50,8 +51,6 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
   }
 
   const redisConnection = { host: redisHost, port: redisPort };
-  let heartbeat: { queue: Queue; worker: Worker } | null = null;
-  let jobsWorker: Worker | null = null;
 
   const credManager = new AgentCredentialManager(apiUrl, agentId, config.dataDir);
   await credManager.init();
@@ -64,6 +63,9 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
     apiUrl,
     getAccessToken: () => credManager.getAccessToken(),
     intervalMs: gameDataIntervalMs(),
+    collectTimeoutMs: gameDataCollectTimeoutMs(),
+    agentId,
+    redis: redisConnection,
   });
 
   const socketTarget = socketConnectionTarget(apiUrl);
@@ -87,6 +89,23 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
   attachCommandHandlers(socket, jobManager);
   attachConfigurationHandler(socket, jobManager, agentId);
 
+  const lifecycle = new HostAgentLifecycle({
+    startHeartbeat: () => startHeartbeatScheduler(socket, agentId, redisConnection),
+    stopHeartbeat: (heartbeat) => stopHeartbeatScheduler(heartbeat.queue, heartbeat.worker),
+    startJobsWorker: () => {
+      const jobsWorker = createHostAgentJobsWorker(redisConnection, agentId, (job) => jobManager.processJob(job));
+
+      jobsWorker.on('failed', (job, err) => {
+        console.error(`[agent] Job ${job?.id} failed:`, err.message);
+      });
+
+      console.log('[agent] Game-data jobs worker started');
+      return jobsWorker;
+    },
+    stopJobsWorker: (jobsWorker) => jobsWorker.close(),
+    closeJobManager: () => jobManager.close(),
+  });
+
   socket.on('connect', async () => {
     socketAuth.onConnect();
     console.log(`[agent] Connected to server (socket id: ${socket.id})`);
@@ -101,24 +120,7 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
 
   socket.on('registered', async (data) => {
     console.log('[agent] Registration acknowledged:', data);
-
-    if (heartbeat) {
-      await stopHeartbeatScheduler(heartbeat.queue, heartbeat.worker);
-    }
-
-    heartbeat = await startHeartbeatScheduler(socket, agentId, redisConnection);
-
-    if (jobsWorker) {
-      await jobsWorker.close();
-    }
-
-    jobsWorker = createHostAgentJobsWorker(redisConnection, agentId, (job) => jobManager.processJob(job));
-
-    jobsWorker.on('failed', (job, err) => {
-      console.error(`[agent] Job ${job?.id} failed:`, err.message);
-    });
-
-    console.log('[agent] Game-data jobs worker started');
+    await lifecycle.onRegistered();
   });
 
   socket.on('heartbeat-ack', (data) => {
@@ -127,17 +129,7 @@ import { applyAgentConfig, scrubRegistrationToken, socketConnectionTarget } from
 
   socket.on('disconnect', async (reason) => {
     console.warn(`[agent] Disconnected: ${reason}`);
-
-    if (heartbeat) {
-      await stopHeartbeatScheduler(heartbeat.queue, heartbeat.worker);
-      heartbeat = null;
-    }
-
-    if (jobsWorker) {
-      await jobsWorker.close();
-      jobsWorker = null;
-      console.log('[agent] Game-data jobs worker stopped');
-    }
+    await lifecycle.onDisconnect();
   });
 
   socket.on('connect_error', (err) => {

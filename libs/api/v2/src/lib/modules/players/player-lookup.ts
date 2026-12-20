@@ -1,9 +1,18 @@
+import { hasStoredServer } from '../servers/atlas-cluster';
 import { GameServer } from '../servers/schemas/game-server.schema';
 import { GameServerPlayer } from '../servers/schemas/game-server-player.schema';
 
 export type StoredPlayerFields = Pick<
   GameServerPlayer,
-  'game' | 'playerId' | 'characterName' | 'playerName' | 'level' | 'steamId' | 'eosId' | 'tribeId' | 'fileUpdated'
+  | 'game'
+  | 'playerId'
+  | 'characterName'
+  | 'playerName'
+  | 'level'
+  | 'steamId'
+  | 'eosId'
+  | 'tribeId'
+  | 'fileUpdated'
 >;
 
 export interface PlayerTribeSummary {
@@ -13,7 +22,7 @@ export interface PlayerTribeSummary {
 
 export interface PlayerLookup extends StoredPlayerFields {
   id: string;
-  serverId: string;
+  serverId?: string;
   mapName?: string;
   port?: number;
   tribeName: string | null;
@@ -23,6 +32,7 @@ export interface PlayerLookup extends StoredPlayerFields {
 export interface PlayerLookupDocument extends StoredPlayerFields {
   _id: unknown;
   server: unknown;
+  clusterKey?: string;
 }
 
 export function toPlayerLookup(
@@ -32,7 +42,7 @@ export function toPlayerLookup(
 ): PlayerLookup {
   return {
     id: String(player._id),
-    serverId: String(player.server),
+    serverId: hasStoredServer(player.server) ? String(player.server) : undefined,
     game: player.game,
     mapName: server?.mapName,
     port: server?.port,

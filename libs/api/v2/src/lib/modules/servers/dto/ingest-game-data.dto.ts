@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { Allow, IsArray, IsISO8601, IsNotEmpty, IsString, ValidateNested } from 'class-validator';
+import { Allow, IsArray, IsISO8601, IsNotEmpty, IsOptional, IsString, ValidateNested } from 'class-validator';
 
 export class IngestGameDataPlayerDto {
   @Allow()
@@ -31,6 +31,9 @@ export class IngestGameDataPlayerDto {
 
   @Allow()
   public fileUpdated?: string;
+
+  @Allow()
+  public hostPort?: string;
 }
 
 export class IngestGameDataTribeDto {
@@ -63,6 +66,10 @@ export class IngestGameDataDto {
 
   @IsISO8601()
   public collectedAt: string;
+
+  @IsOptional()
+  @IsString()
+  public clusterKey?: string;
 
   @IsArray()
   @ValidateNested({ each: true })

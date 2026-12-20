@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AgentsModule } from '../agents/agents.module';
 import { HostsModule } from '../hosts/hosts.module';
 import { HostServer, HostServerSchema } from '../hosts/schemas/host-server.schema';
+import { ClustersController } from './clusters.controller';
 import { GameDataService } from './game-data.service';
 import { GameServer, GameServerSchema } from './schemas/game-server.schema';
 import { GameServerPlayer, GameServerPlayerSchema } from './schemas/game-server-player.schema';
@@ -22,7 +23,7 @@ import { ServersService } from './servers.service';
     AgentsModule,
     HostsModule,
   ],
-  controllers: [ServersController],
+  controllers: [ServersController, ClustersController],
   providers: [ServersService, GameDataService],
   exports: [ServersService],
 })

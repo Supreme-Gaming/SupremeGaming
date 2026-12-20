@@ -1,8 +1,12 @@
 import {
   agentQueueName,
+  DEFAULT_GAME_DATA_COLLECT_TIMEOUT_MS,
+  DEFAULT_GAME_DATA_INTERVAL_MS,
   FAILED_JOB_MAX_AGE_SECONDS,
   FAILED_JOB_MAX_COUNT,
   finishedJobRetention,
+  gameDataCollectTimeoutMs,
+  gameDataIntervalMs,
   HOST_AGENT_HEARTBEAT_QUEUE,
   HOST_AGENT_JOBS_QUEUE,
   pruneFinishedJobs,
@@ -20,6 +24,20 @@ describe('agentQueueName', () => {
     expect(() => agentQueueName(HOST_AGENT_JOBS_QUEUE, 'agent:1')).toThrow(
       "Agent id 'agent:1' cannot be used as a queue name because it contains ':'"
     );
+  });
+});
+
+describe('gameDataCollectTimeoutMs', () => {
+  it('defaults to 15 minutes, longer than the 5 minute schedule interval', () => {
+    expect(DEFAULT_GAME_DATA_COLLECT_TIMEOUT_MS).toBe(900_000);
+    expect(DEFAULT_GAME_DATA_COLLECT_TIMEOUT_MS).toBeGreaterThan(DEFAULT_GAME_DATA_INTERVAL_MS);
+    expect(gameDataCollectTimeoutMs({})).toBe(900_000);
+    expect(gameDataIntervalMs({})).toBe(DEFAULT_GAME_DATA_INTERVAL_MS);
+  });
+
+  it('reads GAME_DATA_COLLECT_TIMEOUT_MS when it is a positive number', () => {
+    expect(gameDataCollectTimeoutMs({ GAME_DATA_COLLECT_TIMEOUT_MS: '120000' })).toBe(120_000);
+    expect(gameDataCollectTimeoutMs({ GAME_DATA_COLLECT_TIMEOUT_MS: 'nope' })).toBe(900_000);
   });
 });
 

@@ -5,8 +5,11 @@ import { GameServer } from './game-server.schema';
 
 @Schema({ timestamps: true, collection: 'players' })
 export class GameServerPlayer {
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: GameServer.name, required: true })
-  server: mongoose.Types.ObjectId;
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: GameServer.name, default: null })
+  server: mongoose.Types.ObjectId | null;
+
+  @Prop()
+  clusterKey?: string;
 
   @Prop({ required: true })
   game: string;
@@ -47,5 +50,12 @@ export class GameServerPlayer {
 
 export type GameServerPlayerDocument = HydratedDocument<GameServerPlayer>;
 export const GameServerPlayerSchema = SchemaFactory.createForClass(GameServerPlayer);
-GameServerPlayerSchema.index({ server: 1, playerId: 1 }, { unique: true });
+GameServerPlayerSchema.index(
+  { server: 1, playerId: 1 },
+  { unique: true, partialFilterExpression: { server: { $type: 'objectId' } } }
+);
+GameServerPlayerSchema.index(
+  { clusterKey: 1, playerId: 1 },
+  { unique: true, partialFilterExpression: { game: 'atlas' } }
+);
 GameServerPlayerSchema.index({ game: 1, fileUpdated: -1, _id: -1 });

@@ -145,6 +145,22 @@ describe('ServersService', () => {
     });
   });
 
+  describe('getServerById', () => {
+    it('returns the server when it exists', async () => {
+      const server = { _id: serverId, host: hostId, port: 7777, rconport: 27020, game: 'ark' };
+      gsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(server) });
+
+      await expect(service.getServerById(serverId)).resolves.toEqual(server);
+      expect(gsModel.findById).toHaveBeenCalledWith(serverId);
+    });
+
+    it('throws NotFoundException when the server does not exist', async () => {
+      gsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
+
+      await expect(service.getServerById(serverId)).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
   describe('getAgentConfiguration', () => {
     it('returns game servers for the host as agent configuration', async () => {
       const server = {

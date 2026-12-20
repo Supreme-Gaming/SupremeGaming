@@ -22,6 +22,16 @@ export class ServersService {
     return this.gsModel.find().exec();
   }
 
+  public async getServerById(id: string) {
+    const server = await this.gsModel.findById(id).exec();
+
+    if (!server) {
+      throw new NotFoundException();
+    }
+
+    return server;
+  }
+
   public async getAgentConfiguration(hostId: string | Types.ObjectId) {
     return {
       hostId: String(hostId),

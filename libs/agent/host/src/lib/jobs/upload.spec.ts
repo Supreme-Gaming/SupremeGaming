@@ -2,7 +2,7 @@ import axios from 'axios';
 
 import type { GameDataPlayer, GameDataSnapshot, GameDataTribe } from '@supremegaming/agent/core';
 
-import { planGameDataUploads, uploadGameDataSnapshot } from './upload';
+import { planGameDataUploads, uploadAtlasClusterSnapshot, uploadGameDataSnapshot } from './upload';
 
 const game = 'ark-ascended';
 const collectedAt = '2026-08-23T07:00:00.000Z';
@@ -137,6 +137,21 @@ describe('uploadGameDataSnapshot', () => {
     await uploadGameDataSnapshot('https://api.example.com/api', 'token-1', 'server-1', snapshot([], []));
 
     expect(post).not.toHaveBeenCalled();
+  });
+
+  it('posts Atlas cluster batches to the cluster ingest path', async () => {
+    const source = { ...snapshot([player(1)], [tribe(9)]), game: 'atlas', clusterKey: 'pve' };
+
+    await uploadAtlasClusterSnapshot('https://api.example.com/api', 'token-1', 'pve', source);
+
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledWith(
+      'https://api.example.com/api/clusters/pve/game-data',
+      source,
+      expect.objectContaining({
+        headers: { Authorization: 'Bearer token-1', 'Content-Type': 'application/json' },
+      })
+    );
   });
 
   it('stops after a failed batch', async () => {

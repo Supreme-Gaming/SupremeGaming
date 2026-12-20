@@ -1,6 +1,7 @@
 import { PipelineStage } from 'mongoose';
 
 import { containsPattern, SEARCH_TERM_LIMIT, searchPage } from '../../search/search';
+import { ATLAS_GAME } from '../servers/atlas-cluster';
 import { PlayerSearchQueryDto } from './dto/player-search-query.dto';
 
 export interface PlayerSearchCollections {
@@ -108,12 +109,27 @@ function tribeLookup(from: string): PipelineStage {
   return {
     $lookup: {
       from,
-      let: { server: '$server', tribeId: '$tribeId' },
+      let: { playerServer: '$server', tribeId: '$tribeId', game: '$game', clusterKey: '$clusterKey' },
       pipeline: [
         {
           $match: {
+            $expr: { $eq: ['$tribeId', '$$tribeId'] },
+          },
+        },
+        {
+          $match: {
             $expr: {
-              $and: [{ $eq: ['$server', '$$server'] }, { $eq: ['$tribeId', '$$tribeId'] }],
+              $cond: [
+                { $eq: ['$$game', ATLAS_GAME] },
+                {
+                  $and: [
+                    { $eq: ['$clusterKey', '$$clusterKey'] },
+                    { $ne: ['$$clusterKey', null] },
+                    { $ne: ['$$clusterKey', ''] },
+                  ],
+                },
+                { $eq: ['$server', '$$playerServer'] },
+              ],
             },
           },
         },
