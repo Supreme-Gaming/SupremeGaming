@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HttpService } from '@nestjs/axios';
 import { getModelToken } from '@nestjs/mongoose';
@@ -82,7 +82,9 @@ function donationRecord(overrides: Record<string, unknown> = {}) {
 describe('PaymentsService', () => {
   let service: PaymentsService;
   const donationModel = {
+    find: jest.fn(),
     findOne: jest.fn(),
+    findById: jest.fn(),
     create: jest.fn(),
   };
   const eventModel = {
@@ -368,5 +370,31 @@ describe('PaymentsService', () => {
     await expect(service.getOrderDetails(paypalOrder.id)).rejects.toBeInstanceOf(BadRequestException);
     expect(donationModel.findOne).not.toHaveBeenCalled();
     expect(donationModel.create).not.toHaveBeenCalled();
+  });
+
+  it('lists donations newest first', async () => {
+    const donations = [donationRecord({ ppId: 'PAYPAL-2' }), donationRecord()];
+    const lean = jest.fn().mockReturnValue(queryResult(donations));
+    const sort = jest.fn().mockReturnValue({ lean });
+    donationModel.find.mockReturnValue({ sort });
+
+    await expect(service.getPayments()).resolves.toEqual(donations);
+    expect(donationModel.find).toHaveBeenCalledWith();
+    expect(sort).toHaveBeenCalledWith({ added: -1 });
+    expect(lean).toHaveBeenCalledWith();
+  });
+
+  it('returns one donation by id', async () => {
+    const donation = donationRecord();
+    donationModel.findById.mockReturnValue({ lean: jest.fn().mockReturnValue(queryResult(donation)) });
+
+    await expect(service.getPaymentDetails(donationId.toString())).resolves.toEqual(donation);
+    expect(donationModel.findById).toHaveBeenCalledWith(donationId.toString());
+  });
+
+  it('throws NotFoundException when donation details are missing', async () => {
+    donationModel.findById.mockReturnValue({ lean: jest.fn().mockReturnValue(queryResult(null)) });
+
+    await expect(service.getPaymentDetails(donationId.toString())).rejects.toBeInstanceOf(NotFoundException);
   });
 });

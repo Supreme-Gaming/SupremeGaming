@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { InjectModel } from '@nestjs/mongoose';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -33,6 +33,20 @@ export class PaymentsService {
     private readonly pp: PaypalRestService,
     private readonly httpClient: HttpService
   ) {}
+
+  public async getPayments() {
+    return this.donationModel.find().sort({ added: -1 }).lean().exec();
+  }
+
+  public async getPaymentDetails(id: string) {
+    const donation = await this.donationModel.findById(id).lean().exec();
+
+    if (!donation) {
+      throw new NotFoundException();
+    }
+
+    return donation;
+  }
 
   public async getOrderDetails(id: string) {
     const order = await this.serializeOrder(id);

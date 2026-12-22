@@ -1,0 +1,36 @@
+# Local MariaDB 10.10.2 for restoring the production plugins dump.
+# Matches prod 1:10.10.2+maria~ubu2204. Official image is multi-arch, including ARM.
+# Host port 3307 so this can run beside local MySQL 5.7 on 3306.
+#
+# To run:
+#   docker compose -f mariadb.docker-compose.yml up -d
+#
+# Restore application schemas from repo root after the container is healthy.
+# Skip the dump's mysql and sys system schemas so local root access stays intact.
+
+name: sg-mariadb
+
+services:
+  mariadb:
+    image: mariadb:10.10.2
+    container_name: sg-mariadb
+    restart: unless-stopped
+    ports:
+      - '3307:3306'
+    environment:
+      MARIADB_ROOT_PASSWORD: localdev
+      MARIADB_ROOT_HOST: '%'
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --sql-mode=NO_AUTO_VALUE_ON_ZERO
+    healthcheck:
+      test: ['CMD', 'mariadb-admin', 'ping', '-h', 'localhost', '-plocaldev']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mariadb-data:

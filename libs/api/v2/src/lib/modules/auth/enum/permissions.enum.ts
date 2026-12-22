@@ -7,4 +7,5 @@ export enum Permission {
   AdminView = 'admin.view',
   HostView = 'host.view',
   HostCreate = 'host.create',
+  PaymentsRead = 'payments.read',
 }

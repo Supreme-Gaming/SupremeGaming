@@ -1,69 +1,72 @@
 import { Permission } from './enum/permissions.enum';
 import { PermissionBackfillService } from './permission-backfill.service';
 
-const LEGACY_ADMIN_PERMISSIONS = [
-  Permission.Commands,
-  Permission.ServerCreate,
-  Permission.ServerUpdate,
-  Permission.ServerDelete,
-  Permission.AgentManage,
-];
-
 describe('PermissionBackfillService', () => {
-  it('grants admin.view, host.view, and host.create to users who already have every legacy admin permission', async () => {
-    const admin = {
-      permissions: [...LEGACY_ADMIN_PERMISSIONS],
+  it('grants admin.view, host.view, host.create, and payments.read to the sudo admin', async () => {
+    const sudoAdmin = {
+      permissions: [Permission.Commands],
       save: jest.fn(async function save(this: { permissions: string[] }) {
         return this;
       }),
     };
+    const sort = jest.fn().mockReturnValue({
+      exec: jest.fn(async () => sudoAdmin),
+    });
     const userModel = {
-      find: jest.fn(() => ({
-        exec: jest.fn(async () => [admin]),
-      })),
+      findOne: jest.fn(() => ({ sort })),
     };
     const service = new PermissionBackfillService(userModel as never);
 
     await service.backfill();
 
-    expect(admin.permissions).toEqual(
-      expect.arrayContaining([...LEGACY_ADMIN_PERMISSIONS, Permission.AdminView, Permission.HostView, Permission.HostCreate])
+    expect(userModel.findOne).toHaveBeenCalledWith();
+    expect(sort).toHaveBeenCalledWith({ _id: 1 });
+    expect(sudoAdmin.permissions).toEqual(
+      expect.arrayContaining([
+        Permission.Commands,
+        Permission.AdminView,
+        Permission.HostView,
+        Permission.HostCreate,
+        Permission.PaymentsRead,
+      ])
     );
-    expect(admin.save).toHaveBeenCalled();
+    expect(sudoAdmin.save).toHaveBeenCalled();
   });
 
-  it('does not grant new permissions to users missing a legacy admin permission', async () => {
-    const user = {
-      permissions: [Permission.ServerCreate],
+  it('does not rewrite the sudo admin when the new permissions are already present', async () => {
+    const sudoAdmin = {
+      permissions: [
+        Permission.AdminView,
+        Permission.HostView,
+        Permission.HostCreate,
+        Permission.PaymentsRead,
+      ],
       save: jest.fn(),
     };
     const userModel = {
-      find: jest.fn(() => ({
-        exec: jest.fn(async () => [user]),
+      findOne: jest.fn(() => ({
+        sort: jest.fn().mockReturnValue({
+          exec: jest.fn(async () => sudoAdmin),
+        }),
       })),
     };
     const service = new PermissionBackfillService(userModel as never);
 
     await service.backfill();
 
-    expect(user.permissions).toEqual([Permission.ServerCreate]);
-    expect(user.save).not.toHaveBeenCalled();
+    expect(sudoAdmin.save).not.toHaveBeenCalled();
   });
 
-  it('does not rewrite users who already have the new permissions', async () => {
-    const admin = {
-      permissions: [...LEGACY_ADMIN_PERMISSIONS, Permission.AdminView, Permission.HostView, Permission.HostCreate],
-      save: jest.fn(),
-    };
+  it('does nothing when no users exist', async () => {
     const userModel = {
-      find: jest.fn(() => ({
-        exec: jest.fn(async () => [admin]),
+      findOne: jest.fn(() => ({
+        sort: jest.fn().mockReturnValue({
+          exec: jest.fn(async () => null),
+        }),
       })),
     };
     const service = new PermissionBackfillService(userModel as never);
 
-    await service.backfill();
-
-    expect(admin.save).not.toHaveBeenCalled();
+    await expect(service.backfill()).resolves.toBeUndefined();
   });
 });
