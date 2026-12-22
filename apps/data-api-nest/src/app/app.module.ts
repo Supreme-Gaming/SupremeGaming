@@ -5,25 +5,10 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ApiCoreModule } from '@supremegaming/api/core';
 import { ApiV1Module } from '@supremegaming/api/v1';
 import { ApiV2Module, AuthModule, userAuthOptions } from '@supremegaming/api/v2';
-import { DonationEntity, EventEntity, PlayerEntity } from '@supremegaming/common/entities/v1';
+import { PlayerEntity } from '@supremegaming/common/entities/v1';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-
-// const administrationDb = TypeOrmModule.forRoot({
-//   name: 'default',
-//   type: process.env.PAYMENTS_DB_TYPE,
-//   host: process.env.PAYMENTS_DB_HOST,
-//   port: parseInt(process.env.PAYMENTS_DB_PORT, 10),
-//   username: process.env.PAYMENTS_DB_USERNAME,
-//   password: process.env.PAYMENTS_DB_PASSWORD,
-//   database: process.env.PAYMENTS_DB_DATABASE,
-//   synchronize: process.env.PAYMENTS_DB_SYNCHRONIZE === 'true',
-//   dropSchema: process.env.PAYMENTS_DB_DROP_SCHEMA === 'true',
-//   logging: process.env.PAYMENTS_DB_LOGGING === 'true',
-//   extra: process.env.PAYMENTS_DB_EXTRA,
-//   entities: [DonationEntity, EventEntity],
-// } as TypeOrmModuleOptions);
 
 // const rewardsDb = TypeOrmModule.forRoot({
 //   name: 'rewards',
