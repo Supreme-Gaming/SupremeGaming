@@ -33,8 +33,6 @@ import {
 } from 'discord.js';
 import { SlashCommandBuilder } from '@discordjs/builders';
 
-import { createConnection, ConnectionOptionsReader } from 'typeorm';
-
 import {
   OnInteractionCreate,
   OnMessageCreate,
@@ -55,24 +53,20 @@ import {
   EOSID_INSTRUCTIONS_TEMPLATE,
   STEAMID_INSTRUCTIONS_TEMPLATE,
 } from '@supremegaming/discord/templates';
-import { TicketEntity } from './entities/ticket.entity';
-import { TicketAttachment } from './entities/ticket-attachment.entity';
-import { TicketConfiguration } from './entities/ticket-configuration.entity';
-import { TicketMessageEntity } from './entities/ticket-message.entity';
+import { connectTicketMongo } from './ticket-store';
 
 export class TicketClient implements SlashCommands, OnMessageCreate, OnMessageUpdate, OnMessageDelete, OnInteractionCreate {
   constructor() {
     this.connect();
   }
 
-  public connect() {
-    const connectionOptionsReader = new ConnectionOptionsReader();
-    connectionOptionsReader.get('default').then((connectionOptions) => {
-      createConnection({
-        ...connectionOptions,
-        entities: [TicketEntity, TicketAttachment, TicketConfiguration, TicketMessageEntity],
-      });
-    });
+  public async connect() {
+    try {
+      await connectTicketMongo(process.env.MONGO_URI);
+    } catch (error) {
+      console.error(error);
+      process.exit(1);
+    }
   }
 
   public commands(): SlashCommandTypes {
@@ -99,17 +93,29 @@ export class TicketClient implements SlashCommands, OnMessageCreate, OnMessageUp
     ];
   }
 
-  public clientOnMessageCreate(message: Message<boolean>): void | Promise<void> {
+  public async clientOnMessageCreate(message: Message<boolean>): Promise<void> {
     // Creates a ticket message object and checks if the message was made inside a ticket channel before proceeding.
-    new TicketMessage(message, 'create').init();
+    try {
+      await new TicketMessage(message, 'create').init();
+    } catch (err) {
+      console.log(err);
+    }
   }
 
-  public clientOnMessageUpdate(oldMessage: Message<boolean>, newMessage: Message<boolean>): void | Promise<void> {
-    new TicketMessage(newMessage, 'edit').init();
+  public async clientOnMessageUpdate(oldMessage: Message<boolean>, newMessage: Message<boolean>): Promise<void> {
+    try {
+      await new TicketMessage(newMessage, 'edit').init();
+    } catch (err) {
+      console.log(err);
+    }
   }
 
-  public clientOnMessageDelete(message: Message<boolean>): void | Promise<void> {
-    new TicketMessage(message, 'delete').init();
+  public async clientOnMessageDelete(message: Message<boolean>): Promise<void> {
+    try {
+      await new TicketMessage(message, 'delete').init();
+    } catch (err) {
+      console.log(err);
+    }
   }
 
   public async clientOnInteractionCreate(interaction: Interaction<CacheType>): Promise<void> {
@@ -260,6 +266,9 @@ export class TicketClient implements SlashCommands, OnMessageCreate, OnMessageUp
 
       ticket.channelId = ticketChannel.id;
 
+      // Persist the ticket before channel messages so messageCreate can resolve the parent row.
+      await ticket.create();
+
       // From the server configuration, get the role that should be notified about the new ticket
       const notifyRole = interaction.guild.roles.cache.find((role) => role.name == config.value.notifyRole);
 
@@ -330,9 +339,6 @@ export class TicketClient implements SlashCommands, OnMessageCreate, OnMessageUp
           await ticketChannel.send(notificationContent);
         }
       }
-
-      // Insert ticket to DB last, once discord stuff has been taken care of an no errors ocurred.
-      await ticket.create();
     } catch (err) {
       if (ticket && ticket.isCreated) {
         await ticket.delete();

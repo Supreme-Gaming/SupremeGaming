@@ -1,7 +1,6 @@
-import { getRepository } from 'typeorm';
 import { Collection, Message } from 'discord.js';
 
-import { TicketConfiguration } from '../entities/ticket-configuration.entity';
+import { TicketStore } from '../ticket-store';
 
 export class TicketServerConfiguration {
   private _config: DiscordTicketServerConfigurationProperties = {
@@ -48,40 +47,15 @@ export class TicketServerConfiguration {
 
   public async save() {
     try {
-      const repo = getRepository(TicketConfiguration);
-
-      const existing = await repo.findOne({
-        where: {
-          serverId: this._config.serverId,
-        },
+      return await TicketStore.fromConnection().saveConfiguration(this._config.serverId, {
+        category: this._config.category,
+        notifyRole: this._config.notifyRole,
+        sudoers: this._config.sudoers,
+        notifiers: this._config.notifiers,
+        templateMessage: this._config.templateMessage,
+        permissionOverrides: this._config.permissionOverrides,
+        logChannelId: this._config.logChannelId,
       });
-
-      if (existing) {
-        existing.config = {
-          category: this._config.category,
-          notifyRole: this._config.notifyRole,
-          sudoers: this._config.sudoers,
-          notifiers: this._config.notifiers,
-          templateMessage: this._config.templateMessage,
-          permissionOverrides: this._config.permissionOverrides,
-          logChannelId: this._config.logChannelId,
-        };
-        existing.updatedAt = new Date();
-        return await repo.save(existing);
-      } else {
-        return await repo.insert({
-          config: {
-            category: this._config.category,
-            notifyRole: this._config.notifyRole,
-            sudoers: this._config.sudoers,
-            notifiers: this._config.notifiers,
-            templateMessage: this._config.templateMessage,
-            permissionOverrides: this._config.permissionOverrides,
-            logChannelId: this._config.logChannelId,
-          },
-          serverId: this._config.serverId,
-        });
-      }
     } catch (err) {
       console.log(err);
       throw new Error('Error saving ticket server configuration.');
@@ -90,18 +64,13 @@ export class TicketServerConfiguration {
 
   public async fetch() {
     try {
-      const repo = getRepository(TicketConfiguration);
+      const configFromDb = (await TicketStore.fromConnection().loadConfiguration(
+        this._config.serverId
+      )) as Partial<DiscordTicketServerConfigurationProperties> | null;
 
-      const dbConfig = await repo.findOne({
-        where: {
-          serverId: this._config.serverId,
-        },
-      });
-
-      if (dbConfig) {
+      if (configFromDb) {
         this.fromDb = true;
         // Merge the database config with the current config, preserving serverId
-        const configFromDb = dbConfig.config as Partial<DiscordTicketServerConfigurationProperties>;
         this._config = {
           ...this._config,
           category: configFromDb.category || this._config.category,

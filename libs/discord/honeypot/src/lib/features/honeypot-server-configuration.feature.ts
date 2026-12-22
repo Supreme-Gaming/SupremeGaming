@@ -1,6 +1,4 @@
-import { getRepository } from 'typeorm';
-
-import { HoneypotConfiguration } from '../entities/honeypot-configuration.entity';
+import { loadHoneypotConfiguration, saveHoneypotConfiguration } from '../honeypot-store';
 
 export interface HoneypotServerConfigurationProperties {
   serverId?: string;
@@ -14,6 +12,8 @@ export interface HoneypotServerConfigurationProperties {
 export class HoneypotServerConfiguration {
   public fromDb = false;
 
+  private readonly serverId: string;
+
   private _config: HoneypotServerConfigurationProperties = {
     sudoers: [],
     honeypotChannelId: '',
@@ -24,6 +24,7 @@ export class HoneypotServerConfiguration {
 
   constructor(serverId: string) {
     if (!serverId) throw new Error('No server ID provided.');
+    this.serverId = serverId;
     this._config.serverId = serverId;
   }
 
@@ -41,13 +42,11 @@ export class HoneypotServerConfiguration {
 
   public async fetch(): Promise<this> {
     try {
-      const repo = getRepository(HoneypotConfiguration);
+      const storedConfig = await loadHoneypotConfiguration(this.serverId);
 
-      const dbRecord = await repo.findOne({ where: { serverId: this._config.serverId } });
-
-      if (dbRecord) {
+      if (storedConfig) {
         this.fromDb = true;
-        const stored = dbRecord.config as Partial<HoneypotServerConfigurationProperties>;
+        const stored = storedConfig as Partial<HoneypotServerConfigurationProperties>;
 
         this._config = {
           ...this._config,
@@ -68,28 +67,13 @@ export class HoneypotServerConfiguration {
 
   public async save(): Promise<void> {
     try {
-      const repo = getRepository(HoneypotConfiguration);
-
-      const existing = await repo.findOne({ where: { serverId: this._config.serverId } });
-
-      const configPayload = {
+      await saveHoneypotConfiguration(this.serverId, {
         sudoers: this._config.sudoers,
         honeypotChannelId: this._config.honeypotChannelId,
         reportingChannelId: this._config.reportingChannelId,
         warningMessageId: this._config.warningMessageId,
         deleteMessageSeconds: this._config.deleteMessageSeconds,
-      };
-
-      if (existing) {
-        existing.config = configPayload;
-        existing.updatedAt = new Date();
-        await repo.save(existing);
-      } else {
-        await repo.insert({
-          serverId: this._config.serverId,
-          config: configPayload,
-        });
-      }
+      });
     } catch (err) {
       console.error('[Honeypot] Error saving server configuration:', err);
       throw new Error('Error saving honeypot server configuration.');

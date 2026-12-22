@@ -1,11 +1,11 @@
-import { getRepository, Repository } from 'typeorm';
-import { TicketEntity } from '../entities/ticket.entity';
 import { ButtonInteraction, CacheType, CommandInteraction } from 'discord.js';
 
 import * as guid from 'uuid/v4';
 
+import { TicketStore } from '../ticket-store';
+
 export class Ticket {
-  private _repo: Repository<TicketEntity>;
+  private _store: TicketStore;
   private _serverId: string;
   private _seq: string;
   private _createdBy: string;
@@ -20,7 +20,7 @@ export class Ticket {
   public isClosed = false;
 
   constructor(interaction: CommandInteraction<CacheType> | ButtonInteraction<CacheType>) {
-    this._repo = getRepository(TicketEntity);
+    this._store = TicketStore.fromConnection();
     this._serverId = interaction.guild.id;
     this._createdBy = interaction.user.id;
 
@@ -46,7 +46,7 @@ export class Ticket {
   }
 
   public async create() {
-    await this._repo.insert({
+    await this._store.createTicket({
       ticketId: guid(),
       serverId: this._serverId,
       serverSequence: this._seq,
@@ -60,17 +60,9 @@ export class Ticket {
   }
 
   public async close() {
-    const ticketToClose = await this._repo.findOne({
-      where: {
-        serverId: this._serverId,
-        channelId: this._channelId,
-      },
-    });
+    const ticketToClose = await this._store.closeTicket(this._serverId, this._channelId);
 
     if (ticketToClose) {
-      ticketToClose.status = 'closed';
-      ticketToClose.updatedAt = new Date();
-      await this._repo.save(ticketToClose);
       this.isClosed = true;
       return this;
     } else {
@@ -86,7 +78,7 @@ export class Ticket {
    * @memberof DiscordServerTicket
    */
   public async delete() {
-    await this._repo.delete({ serverId: this._serverId, serverSequence: this._seq });
+    await this._store.deleteTicket(this._serverId, this._seq);
 
     return this;
   }
@@ -101,17 +93,6 @@ export class Ticket {
   }
 
   private async getDbSequence() {
-    const seq = await this._repo
-      .createQueryBuilder()
-      .select('MAX(serverSequence) as val')
-      .where('serverId = :serverId', { serverId: this._serverId })
-      .execute();
-
-    if (seq.length > 0 && seq[0].val !== null) {
-      const curr = seq[0].val;
-      return (parseInt(curr) + 1).toString();
-    } else {
-      return '1';
-    }
+    return this._store.nextServerSequence(this._serverId);
   }
 }

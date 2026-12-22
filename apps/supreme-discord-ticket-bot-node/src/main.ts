@@ -2,21 +2,8 @@ import { DiscordClientBootstrapper } from '@supremegaming/discord/bootstrap';
 import { TicketClient } from '@supremegaming/discord/ticket';
 import { GatewayIntentBits, Partials } from 'discord.js';
 
-// The following import is here only because it needs to be imported so that it can be bundled
-// else it will be tree shaken out of the bundle
-//
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import * as mysql from 'mysql';
-
-if (
-  process.env.TYPEORM_CONNECTION === undefined ||
-  process.env.TYPEORM_HOST === undefined ||
-  process.env.TYPEORM_PORT === undefined ||
-  process.env.TYPEORM_USERNAME === undefined ||
-  process.env.TYPEORM_PASSWORD === undefined ||
-  process.env.TYPEORM_DATABASE === undefined
-) {
-  console.error('Missing TYPEORM_ environment variables');
+if (process.env.MONGO_URI === undefined) {
+  console.error('Missing MONGO_URI environment variable');
   process.exit(1);
 }
 

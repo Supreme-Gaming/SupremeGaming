@@ -23,7 +23,6 @@ import {
   TextInputStyle,
 } from 'discord.js';
 import { SlashCommandBuilder } from '@discordjs/builders';
-import { createConnection, ConnectionOptionsReader } from 'typeorm';
 
 import {
   OnInteractionCreate,
@@ -35,23 +34,20 @@ import {
 } from '@supremegaming/discord/bootstrap';
 
 import { HoneypotServerConfiguration } from './features/honeypot-server-configuration.feature';
-import { HoneypotConfiguration } from './entities/honeypot-configuration.entity';
+import { connectHoneypotMongo } from './honeypot-store';
 
 export class HoneypotDiscordModule implements SlashCommands, OnReady, OnMessageCreate, OnInteractionCreate {
   constructor() {
     this.connect();
   }
 
-  public connect(): void {
-    const reader = new ConnectionOptionsReader();
-    reader
-      .get('default')
-      .then((opts) => {
-        createConnection({ ...opts, entities: [HoneypotConfiguration] });
-      })
-      .catch((err) => {
-        console.error('[Honeypot] Failed to establish DB connection:', err);
-      });
+  public async connect(): Promise<void> {
+    try {
+      await connectHoneypotMongo(process.env.MONGO_URI ?? '');
+    } catch (err) {
+      console.error('[Honeypot] Failed to establish DB connection:', err);
+      process.exit(1);
+    }
   }
 
   public commands(): SlashCommandTypes {

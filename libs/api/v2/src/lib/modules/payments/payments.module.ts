@@ -1,16 +1,22 @@
 import { Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { ApiCoreModule } from '@supremegaming/api/core';
-import { DonationEntity, EventEntity, PlayerEntity } from '@supremegaming/common/entities/v1';
+import { PlayerEntity } from '@supremegaming/common/entities/v1';
 
 import { PaymentsController } from './payments.controller';
 import { PaymentsService } from './payments.service';
+import { DonationEvent, DonationEventSchema } from './schemas/donation-event.schema';
+import { Donation, DonationSchema } from './schemas/donation.schema';
 
 @Module({
   imports: [
     ApiCoreModule,
-    TypeOrmModule.forFeature([DonationEntity, EventEntity]),
+    MongooseModule.forFeature([
+      { name: Donation.name, schema: DonationSchema },
+      { name: DonationEvent.name, schema: DonationEventSchema },
+    ]),
     TypeOrmModule.forFeature([PlayerEntity], 'rewards'),
   ],
   providers: [PaymentsService],

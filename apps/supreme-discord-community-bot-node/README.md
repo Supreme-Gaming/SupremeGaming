@@ -32,16 +32,7 @@ Copy `.env.sample` to `.env` and fill in the values.
 
 | Variable | Description |
 |---|---|
-| `TYPEORM_CONNECTION` | Database driver — use `mysql` |
-| `TYPEORM_HOST` | Database host |
-| `TYPEORM_PORT` | Database port — default `3306` |
-| `TYPEORM_USERNAME` | Database username |
-| `TYPEORM_PASSWORD` | Database password |
-| `TYPEORM_DATABASE` | Database name |
-| `TYPEORM_SYNCHRONIZE` | Set to `true` on first run to auto-create tables, then revert to `false` |
-| `TYPEORM_DROP_SCHEMA` | Drop and recreate schema on startup — keep `false` in production |
-| `TYPEORM_LOGGING` | Enable TypeORM query logging |
-| `TYPEORM_DRIVER_EXTRA` | Additional driver options (JSON) |
+| `MONGO_URI` | MongoDB connection string. Honeypot configuration is stored in the `discord_tickets` database. |
 
 ### Optional
 

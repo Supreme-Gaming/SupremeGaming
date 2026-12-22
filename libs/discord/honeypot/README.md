@@ -21,7 +21,7 @@ Run `/honeypot-config` in Discord (requires Administrator permission) to set:
 
 ## Setup
 
-Requires a MySQL database via the standard `TYPEORM_*` environment variables. Set `TYPEORM_SYNCHRONIZE=true` on first run to auto-create the `honeypot_configuration` table, then switch back to `false`.
+Requires MongoDB via `MONGO_URI`. Honeypot configuration is stored in the `discord_tickets` database.
 
 ## Running unit tests
 

@@ -14,8 +14,8 @@ import {
   withLatestFrom,
 } from 'rxjs';
 
+import { IDonationStatus } from '@supremegaming/common/interfaces';
 import { DonationService } from '@supremegaming/data-access';
-import { IDonationEntitySummarized } from '@supremegaming/common/entities/v1';
 
 @Component({
   selector: 'supremegaming-donation-confirm-status',
@@ -25,7 +25,7 @@ import { IDonationEntitySummarized } from '@supremegaming/common/entities/v1';
 export class DonationConfirmStatusComponent implements OnInit {
   public orderId: Observable<string>;
 
-  public order: Observable<Partial<IDonationEntitySummarized>>;
+  public order: Observable<Partial<IDonationStatus>>;
   public summary: Observable<{ ign: string; total: number; impact: string }>;
   public playerId: Observable<string>;
   public paymentDate: Observable<Date>;
@@ -62,11 +62,11 @@ export class DonationConfirmStatusComponent implements OnInit {
     this.summary = this.order.pipe(
       filter((status) => !!status),
       map((status) => {
-        const total = parseFloat(status.Total);
+        const total = parseFloat(status.total);
         const impact = ((total / 600) * 730).toFixed(1);
 
         return {
-          ign: status.CharacterName,
+          ign: status.characterName,
           total,
           impact,
         };
@@ -74,14 +74,14 @@ export class DonationConfirmStatusComponent implements OnInit {
       shareReplay()
     );
 
-    this.playerId = this.order.pipe(map((summary) => summary.PlayerGuid.split('-')[0]));
-    this.paymentDate = this.order.pipe(map((summary) => new Date(summary.Summary.transactionDate)));
-    this.transactionStatus = this.order.pipe(map((summary) => summary.Summary.transactionStatus.toLowerCase()));
+    this.playerId = this.order.pipe(map((summary) => summary.playerGuid.split('-')[0]));
+    this.paymentDate = this.order.pipe(map((summary) => new Date(summary.summary.transactionDate)));
+    this.transactionStatus = this.order.pipe(map((summary) => summary.summary.transactionStatus.toLowerCase()));
 
     this.disbursementStatus = this.order.pipe(
       filter((order) => !!order),
       switchMap((order) => {
-        if (order.Processed === 'true') {
+        if (order.processed === 'true') {
           return of(DisbursementStatus.SUCCESS);
         }
 
@@ -94,7 +94,7 @@ export class DonationConfirmStatusComponent implements OnInit {
                   switchMap(([, orderId]) =>
                     this.ds.donationStatus(orderId).pipe(
                       map((status) => {
-                        if (status.Processed === 'true') {
+                        if (status.processed === 'true') {
                           return DisbursementStatus.SUCCESS;
                         }
 
