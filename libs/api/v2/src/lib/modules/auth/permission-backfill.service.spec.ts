@@ -27,12 +27,7 @@ describe('PermissionBackfillService', () => {
     await service.backfill();
 
     expect(admin.permissions).toEqual(
-      expect.arrayContaining([
-        ...LEGACY_ADMIN_PERMISSIONS,
-        Permission.AdminView,
-        Permission.HostView,
-        Permission.HostCreate,
-      ])
+      expect.arrayContaining([...LEGACY_ADMIN_PERMISSIONS, Permission.AdminView, Permission.HostView, Permission.HostCreate])
     );
     expect(admin.save).toHaveBeenCalled();
   });

@@ -64,4 +64,3 @@ describe('MetricStatComponent', () => {
     expect(getComputedStyle(label).textTransform).toBe('none');
   });
 });
-

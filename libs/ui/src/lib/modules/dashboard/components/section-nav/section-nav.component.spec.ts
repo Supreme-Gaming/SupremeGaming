@@ -48,8 +48,8 @@ describe('SectionNavComponent', () => {
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent;
-    const icons = Array.from(fixture.nativeElement.querySelectorAll('.material-icons')).map(
-      (icon: HTMLElement) => icon.textContent?.trim()
+    const icons = Array.from(fixture.nativeElement.querySelectorAll('.material-icons')).map((icon: HTMLElement) =>
+      icon.textContent?.trim()
     );
 
     expect(text).toContain('Infrastructure');

@@ -1,7 +1,13 @@
 @import 'libs/scss/colors';
 
+:host {
+  display: block;
+}
+
 .resource-card {
-  border: 1pt solid lighten($base_lightened, 10%);
+  overflow: hidden;
+  border: 1pt solid lighten($base_lightened, 12%);
+  border-radius: 0.45rem;
   background: $base_lightened;
   padding: 0.65rem 0.8rem;
   margin-bottom: 0.6rem;

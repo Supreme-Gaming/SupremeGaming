@@ -1,7 +1,9 @@
 <div class="page-heading">
   <h2>Game Servers</h2>
   <div class="page-actions">
-    <supremegaming-button size="compact" variant="secondary" icon="upload" [disabled]="true">Import</supremegaming-button>
+    <supremegaming-button size="compact" variant="secondary" icon="upload" (click)="openImport()"
+      >Import</supremegaming-button
+    >
     <supremegaming-button size="compact" icon="add" [routerLink]="['/admin/servers/new']">Add</supremegaming-button>
   </div>
 </div>

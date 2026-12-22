@@ -10,6 +10,7 @@ import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { MachineJwtGuard } from '../agents/guards/machine-jwt.guard';
 import { AdminGameServerResponseDto } from './dto/admin-game-server-response.dto';
 import { CreateGameServerDto } from './dto/create-game-server.dto';
+import { CreateGameServersDto } from './dto/create-game-servers.dto';
 import { ExecuteServerCommandDto } from './dto/execute-server-command.dto';
 import { GameServerResponseDto } from './dto/game-server-response.dto';
 import { IngestGameDataDto } from './dto/ingest-game-data.dto';
@@ -59,6 +60,14 @@ export class ServersController {
   @UseGuards(JwtGuard, PermissionsGuard)
   public createGameServer(@Body() payload: CreateGameServerDto) {
     return this.service.createGameServer(payload);
+  }
+
+  @Post('bulk')
+  @ResponseDto(GameServerResponseDto)
+  @RequirePermissions(Permission.ServerCreate)
+  @UseGuards(JwtGuard, PermissionsGuard)
+  public createGameServers(@Body() payload: CreateGameServersDto) {
+    return this.service.createGameServers(payload.servers);
   }
 
   @Patch(':id')

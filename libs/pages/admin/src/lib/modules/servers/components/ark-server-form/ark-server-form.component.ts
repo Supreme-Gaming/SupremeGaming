@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 
 import { AdminGameServerRecord, CreateGameServerPayload, HostServerRecord } from '@supremegaming/common/interfaces';
@@ -24,6 +24,9 @@ export class ArkServerFormComponent implements OnChanges {
   public server?: AdminGameServerRecord;
 
   @Input()
+  public restoredValues?: Record<string, unknown> | null;
+
+  @Input()
   public submitLabel = 'Create server';
 
   @Output()
@@ -45,8 +48,8 @@ export class ArkServerFormComponent implements OnChanges {
 
   constructor(private readonly fb: FormBuilder) {}
 
-  public ngOnChanges(): void {
-    if (this.server) {
+  public ngOnChanges(changes: SimpleChanges): void {
+    if (changes['server'] && this.server) {
       this.form.patchValue({
         host: this.server.host,
         port: this.server.port,
@@ -57,6 +60,8 @@ export class ArkServerFormComponent implements OnChanges {
         serverDirectory: this.server.serverDirectory || '',
         serverAltDir: this.server.serverAltDir || '',
       });
+    } else if (changes['restoredValues'] && this.restoredValues) {
+      this.form.patchValue(this.restoredValues);
     }
 
     if (this.disabled) {

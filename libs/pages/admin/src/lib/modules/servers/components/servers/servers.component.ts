@@ -1,8 +1,11 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { HostServerRecord, RegisteredGameServer } from '@supremegaming/common/interfaces';
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
+
+import { ServerImportDialogComponent } from '../server-import-dialog/server-import-dialog.component';
 
 @Component({
   selector: 'supremegaming-admin-servers',
@@ -16,7 +19,8 @@ export class AdminServersComponent implements OnInit {
   constructor(
     private readonly gameServers: GameServersService,
     private readonly hostServers: HostServersService,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly dialog: Dialog
   ) {}
 
   public ngOnInit(): void {
@@ -36,5 +40,9 @@ export class AdminServersComponent implements OnInit {
 
   public editServer(serverId: string): void {
     this.router.navigate(['/admin/servers', serverId]);
+  }
+
+  public openImport(): void {
+    this.dialog.open(ServerImportDialogComponent);
   }
 }

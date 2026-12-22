@@ -107,9 +107,7 @@ describe('AdminHostsComponent', () => {
     expect(detailsRow.textContent).toContain('Public IP');
     expect(detailsRow.textContent).toContain('OS');
     expect(detailsRow.querySelector('supremegaming-usage-bar')).toBeNull();
-    expect(getComputedStyle(layout).gridTemplateColumns).toBe(
-      'max-content minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)'
-    );
+    expect(getComputedStyle(layout).gridTemplateColumns).toBe('max-content minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)');
     expect(getComputedStyle(metricsRow).gridTemplateColumns).toBe('subgrid');
     expect(getComputedStyle(detailsRow).gridTemplateColumns).toBe('subgrid');
     expect(heartbeatMetric).not.toBeNull();
@@ -117,17 +115,14 @@ describe('AdminHostsComponent', () => {
     expect(cpuMetricStat).not.toBeNull();
     expect(osLabel?.textContent).toBe('OS');
     expect(osLabel?.classList).toContain('preserve-case');
+    expect(fixture.nativeElement.querySelector('.page-heading h2')?.textContent).toContain('Game Hosts');
 
     fixture.destroy();
   }));
 
   it('formats Windows hosts with bitness', () => {
-    expect(fixture.componentInstance.osLabel({ platform: 'win32', release: '10', arch: 'x64' })).toBe(
-      'Windows (64-bit)'
-    );
-    expect(fixture.componentInstance.osLabel({ platform: 'win32', release: '10', arch: 'ia32' })).toBe(
-      'Windows (32-bit)'
-    );
+    expect(fixture.componentInstance.osLabel({ platform: 'win32', release: '10', arch: 'x64' })).toBe('Windows (64-bit)');
+    expect(fixture.componentInstance.osLabel({ platform: 'win32', release: '10', arch: 'ia32' })).toBe('Windows (32-bit)');
     expect(fixture.componentInstance.osLabel({ platform: 'linux', release: '6.1', arch: 'x64' })).toBe('Linux');
   });
 

@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   AdminGameServerRecord,
   CreateGameServerPayload,
+  CreateGameServersPayload,
   RegisteredGameServer,
   UpdateGameServerPayload,
 } from '@supremegaming/common/interfaces';
@@ -82,6 +83,43 @@ describe('GameServersService', () => {
     });
 
     const request = http.expectOne('http://api/servers');
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(payload);
+    request.flush(created);
+    expect(result).toEqual(created);
+  });
+
+  it('creates game servers in bulk on the v2 API', () => {
+    const payload: CreateGameServersPayload = {
+      servers: [
+        {
+          host: '507f191e810c19729de860ea',
+          port: 57500,
+          rconport: 57501,
+          game: 'atlas',
+          rconpass: 'secret',
+          mapName: 'A1',
+        },
+      ],
+    };
+    const created: RegisteredGameServer[] = [
+      {
+        id: 'server-1',
+        host: payload.servers[0].host,
+        port: payload.servers[0].port,
+        rconport: payload.servers[0].rconport,
+        game: payload.servers[0].game,
+        mapName: 'A1',
+      },
+    ];
+    let result: RegisteredGameServer[] | undefined;
+
+    service.createServers(payload).subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne('http://api/servers/bulk');
 
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(payload);

@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -39,6 +40,7 @@ describe('AdminServersComponent', () => {
       providers: [
         { provide: GameServersService, useValue: gameServers },
         { provide: HostServersService, useValue: hosts },
+        { provide: Dialog, useValue: { open: jest.fn() } },
       ],
     }).compileComponents();
 
@@ -67,7 +69,7 @@ describe('AdminServersComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/admin/servers', 'server-1']);
   });
 
-  it('shows a disabled Import button and an Add button', () => {
+  it('shows an enabled Import button and an Add button', () => {
     const buttons: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('supremegaming-button'));
     const importButton = buttons.find((button) => button.textContent?.includes('Import'));
     const addButton = buttons.find((button) => button.textContent?.includes('Add'));
@@ -75,9 +77,19 @@ describe('AdminServersComponent', () => {
     expect(importButton).toBeDefined();
     expect(importButton?.classList).toContain('secondary');
     expect(importButton?.classList).toContain('compact');
-    expect(importButton?.querySelector('button')?.disabled).toBe(true);
+    expect(importButton?.querySelector('button')?.disabled).toBe(false);
     expect(addButton).toBeDefined();
     expect(addButton?.classList).toContain('primary');
     expect(addButton?.querySelector('a')?.getAttribute('href')).toBe('/admin/servers/new');
+  });
+
+  it('opens the import dialog when Import is clicked', () => {
+    const open = jest.spyOn(fixture.componentInstance, 'openImport');
+
+    const buttons: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('supremegaming-button'));
+    const importButton = buttons.find((button) => button.textContent?.includes('Import'));
+    importButton?.querySelector('button')?.click();
+
+    expect(open).toHaveBeenCalled();
   });
 });

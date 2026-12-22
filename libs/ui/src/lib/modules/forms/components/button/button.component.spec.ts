@@ -17,10 +17,9 @@ describe('ButtonComponent', () => {
       declarations: [ButtonComponent],
     }).compileComponents();
 
-    const compiled = compile(
-      join(process.cwd(), 'libs/ui/src/lib/modules/forms/components/button/button.component.scss'),
-      { loadPaths: [process.cwd()] }
-    );
+    const compiled = compile(join(process.cwd(), 'libs/ui/src/lib/modules/forms/components/button/button.component.scss'), {
+      loadPaths: [process.cwd()],
+    });
     parentStyleElement = document.createElement('style');
     parentStyleElement.textContent =
       'div.secondary[data-parent] { background: rgb(158, 255, 233); color: rgb(15, 17, 33); opacity: 0.85; }';

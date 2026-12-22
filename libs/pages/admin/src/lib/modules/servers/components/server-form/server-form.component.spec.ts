@@ -1,3 +1,4 @@
+import { CdkAccordionModule } from '@angular/cdk/accordion';
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -9,21 +10,52 @@ import { SessionService } from '@supremegaming/common/ngx/auth';
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
 import { UIFormsModule } from '@supremegaming/ui';
 
+import { AtlasImportDraft } from '../../atlas-grid-import';
+import { AtlasImportSession } from '../../atlas-import.session';
 import { ArkServerFormComponent } from '../ark-server-form/ark-server-form.component';
 import { AtlasServerFormComponent } from '../atlas-server-form/atlas-server-form.component';
+import { AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
 import { AdminServerFormComponent } from './server-form.component';
 
 describe('AdminServerFormComponent', () => {
   let fixture: ComponentFixture<AdminServerFormComponent>;
-  let gameServers: { getAdminServer: jest.Mock; createServer: jest.Mock; updateServer: jest.Mock };
+  let gameServers: { getAdminServer: jest.Mock; createServer: jest.Mock; createServers: jest.Mock; updateServer: jest.Mock };
   let hosts: { getHosts: jest.Mock };
   let sessions: { current: jest.Mock };
   let routeId: string | null;
+  let importQuery: string | null;
+  let importSession: AtlasImportSession;
+
+  const drafts: AtlasImportDraft[] = [
+    {
+      game: 'atlas',
+      port: 57500,
+      mapName: 'A1',
+      clusterKey: '258456753159469',
+      shouldProcess: false,
+      atlasRedisHost: '10.0.0.111',
+      atlasRedisPort: 6379,
+    },
+    {
+      game: 'atlas',
+      port: 57518,
+      mapName: 'B3',
+      clusterKey: '258456753159469',
+      shouldProcess: false,
+      atlasRedisHost: '10.0.0.111',
+      atlasRedisPort: 6379,
+    },
+  ];
 
   async function render(): Promise<void> {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, UIFormsModule],
-      declarations: [AdminServerFormComponent, ArkServerFormComponent, AtlasServerFormComponent],
+      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, UIFormsModule, CdkAccordionModule],
+      declarations: [
+        AdminServerFormComponent,
+        ArkServerFormComponent,
+        AtlasServerFormComponent,
+        AdminGameTypeSelectComponent,
+      ],
       providers: [
         { provide: GameServersService, useValue: gameServers },
         { provide: HostServersService, useValue: hosts },
@@ -33,18 +65,22 @@ describe('AdminServerFormComponent', () => {
           useValue: {
             snapshot: {
               paramMap: convertToParamMap(routeId ? { id: routeId } : {}),
+              queryParamMap: convertToParamMap(importQuery ? { import: importQuery } : {}),
             },
           },
         },
       ],
     }).compileComponents();
 
+    importSession = TestBed.inject(AtlasImportSession);
     fixture = TestBed.createComponent(AdminServerFormComponent);
     fixture.detectChanges();
   }
 
   beforeEach(() => {
+    localStorage.clear();
     routeId = null;
+    importQuery = null;
     gameServers = {
       getAdminServer: jest.fn(() =>
         of({
@@ -60,6 +96,7 @@ describe('AdminServerFormComponent', () => {
         })
       ),
       createServer: jest.fn(() => of({ id: 'server-2' })),
+      createServers: jest.fn(() => of([{ id: 'server-2' }, { id: 'server-3' }])),
       updateServer: jest.fn(() => of({ id: 'server-1' })),
     };
     hosts = {
@@ -133,8 +170,13 @@ describe('AdminServerFormComponent', () => {
     gameServers.getAdminServer.mockReturnValue(throwError(() => ({ status: 404 })));
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, UIFormsModule],
-      declarations: [AdminServerFormComponent, ArkServerFormComponent, AtlasServerFormComponent],
+      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, UIFormsModule, CdkAccordionModule],
+      declarations: [
+        AdminServerFormComponent,
+        ArkServerFormComponent,
+        AtlasServerFormComponent,
+        AdminGameTypeSelectComponent,
+      ],
       providers: [
         { provide: GameServersService, useValue: gameServers },
         { provide: HostServersService, useValue: hosts },
@@ -144,6 +186,7 @@ describe('AdminServerFormComponent', () => {
           useValue: {
             snapshot: {
               paramMap: convertToParamMap({ id: routeId }),
+              queryParamMap: convertToParamMap({}),
             },
           },
         },
@@ -174,5 +217,147 @@ describe('AdminServerFormComponent', () => {
     expect(labels[0]).toContain('Cancel');
     expect(labels[1]).toContain('Create server');
     expect(actions.querySelector('supremegaming-button.medium')).not.toBeNull();
+  });
+
+  it('renders one Atlas form per import draft and hides per-form Create', async () => {
+    importQuery = 'atlas';
+    await render();
+    importSession.setDrafts(drafts);
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Import Atlas servers');
+    expect(fixture.nativeElement.querySelector('supremegaming-admin-game-type-select')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('supremegaming-atlas-server-form')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelector('supremegaming-atlas-server-form .form-actions')).toBeNull();
+  });
+
+  it('wraps each imported server in a collapsed accordion with cell and port', async () => {
+    importQuery = 'atlas';
+    await render();
+    importSession.setDrafts(drafts);
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    const items = fixture.nativeElement.querySelectorAll('[data-import-accordion-item]');
+    const headers = Array.from(fixture.nativeElement.querySelectorAll('[data-import-accordion-header]')).map(
+      (header: HTMLElement) => header.textContent?.replace(/\s+/g, ' ').trim()
+    );
+
+    expect(items).toHaveLength(2);
+    expect(headers[0]).toContain('A1');
+    expect(headers[0]).toContain('57500');
+    expect(headers[1]).toContain('B3');
+    expect(headers[1]).toContain('57518');
+    expect(fixture.nativeElement.querySelector('[data-import-accordion-body]')?.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('keeps import Save disabled until every form is valid', async () => {
+    importQuery = 'atlas';
+    await render();
+    importSession.setDrafts(drafts);
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    const save: HTMLButtonElement = fixture.nativeElement.querySelector('[data-import-save] button');
+
+    expect(save.disabled).toBe(true);
+  });
+
+  it('posts every imported server in one bulk request', async () => {
+    importQuery = 'atlas';
+    await render();
+    importSession.setDrafts(drafts);
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    const forms = fixture.debugElement.queryAll((node) => node.componentInstance instanceof AtlasServerFormComponent);
+
+    for (const form of forms) {
+      form.componentInstance.form.patchValue({
+        host: '507f191e810c19729de860ea',
+        rconport: 27020,
+        rconpass: 'secret',
+      });
+    }
+
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('[data-import-save] button').click();
+
+    expect(gameServers.createServers).toHaveBeenCalledWith({
+      servers: [
+        expect.objectContaining({ game: 'atlas', port: 57500, mapName: 'A1', host: '507f191e810c19729de860ea' }),
+        expect.objectContaining({ game: 'atlas', port: 57518, mapName: 'B3', host: '507f191e810c19729de860ea' }),
+      ],
+    });
+  });
+
+  it('restores stored import drafts when Add is opened without the import query', async () => {
+    await render();
+    importSession.setDrafts(drafts);
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Import Atlas servers');
+    expect(fixture.nativeElement.querySelector('supremegaming-admin-game-type-select')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('supremegaming-atlas-server-form')).toHaveLength(2);
+  });
+
+  it('restores a stored create draft when Add is opened without import drafts', async () => {
+    await render();
+    importSession.setCreateDraft({
+      game: 'atlas',
+      values: { mapName: 'A1', port: 57500 },
+    });
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Add game server');
+    expect((fixture.nativeElement.querySelector('[formcontrolname="mapName"]') as HTMLInputElement).value).toBe('A1');
+    expect((fixture.nativeElement.querySelector('[formcontrolname="port"]') as HTMLInputElement).value).toBe('57500');
+  });
+
+  it('persists import form edits across a later add-page load', async () => {
+    importQuery = 'atlas';
+    await render();
+    importSession.setDrafts(drafts);
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    const form = fixture.debugElement.query((node) => node.componentInstance instanceof AtlasServerFormComponent)
+      .componentInstance as AtlasServerFormComponent;
+    form.form.patchValue({ rconpass: 'kept-secret' });
+    fixture.detectChanges();
+
+    expect(importSession.getDrafts()[0].rconpass).toBe('kept-secret');
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement.querySelector('[formcontrolname="rconpass"]') as HTMLInputElement).value).toBe(
+      'kept-secret'
+    );
+  });
+
+  it('clears stored drafts only after cancel', async () => {
+    await render();
+    importSession.setDrafts(drafts);
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    fixture.componentInstance.cancel();
+
+    expect(importSession.getDrafts()).toEqual([]);
+  });
+
+  it('returns to the list when import is requested without drafts', async () => {
+    importQuery = 'atlas';
+    await render();
+    const router = TestBed.inject(Router);
+    jest.spyOn(router, 'navigate').mockResolvedValue(true);
+    importSession.clear();
+    fixture.componentInstance.ngOnInit();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/admin/servers']);
   });
 });

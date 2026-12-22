@@ -88,6 +88,10 @@ export interface CreateGameServerPayload {
   atlasRedisPassword?: string;
 }
 
+export interface CreateGameServersPayload {
+  servers: CreateGameServerPayload[];
+}
+
 export interface AdminGameServerRecord extends RegisteredGameServer {
   rconpass: string;
   shouldProcess?: boolean;

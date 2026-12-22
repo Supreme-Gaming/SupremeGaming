@@ -20,6 +20,7 @@ describe('ServersController', () => {
     getServerById: jest.fn(),
     getServerByProps: jest.fn(),
     createGameServer: jest.fn(),
+    createGameServers: jest.fn(),
     updateGameServer: jest.fn(),
     deleteGameServer: jest.fn(),
     executeServerCommand: jest.fn(),
@@ -63,6 +64,23 @@ describe('ServersController', () => {
 
     await expect(controller.getAdminServerById({ id: serverId })).resolves.toEqual(server);
     expect(serversService.getServerById).toHaveBeenCalledWith(serverId);
+  });
+
+  it('creates game servers in bulk', async () => {
+    const payload = {
+      servers: [{ host: '507f191e810c19729de860ea', port: 57500, rconport: 57501, game: 'atlas', rconpass: 'secret' }],
+    };
+    const created = [{ _id: 'server-1', ...payload.servers[0] }];
+    serversService.createGameServers.mockResolvedValue(created);
+
+    await expect(controller.createGameServers(payload as never)).resolves.toEqual(created);
+    expect(serversService.createGameServers).toHaveBeenCalledWith(payload.servers);
+  });
+
+  it('requires server.create to bulk create game servers', () => {
+    expect(Reflect.getMetadata(PERMISSIONS_KEY, ServersController.prototype.createGameServers)).toEqual([
+      Permission.ServerCreate,
+    ]);
   });
 
   it('requires admin.view to load the admin server record', () => {

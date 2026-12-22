@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import {
   AdminGameServerRecord,
   CreateGameServerPayload,
+  CreateGameServersPayload,
   RegisteredGameServer,
   SupremeGamingEnvironment,
   UpdateGameServerPayload,
@@ -25,6 +26,10 @@ export class GameServersService {
 
   public createServer(payload: CreateGameServerPayload): Observable<RegisteredGameServer> {
     return this.http.post<RegisteredGameServer>(this.v2Url, payload);
+  }
+
+  public createServers(payload: CreateGameServersPayload): Observable<RegisteredGameServer[]> {
+    return this.http.post<RegisteredGameServer[]>(`${this.v2Url}/bulk`, payload);
   }
 
   public getAdminServer(id: string): Observable<AdminGameServerRecord> {

@@ -1,7 +1,9 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 
 import { AdminGameServerRecord, CreateGameServerPayload, HostServerRecord } from '@supremegaming/common/interfaces';
+
+import { AtlasImportDraft } from '../../atlas-grid-import';
 
 import {
   mongoIdValidator,
@@ -24,6 +26,15 @@ export class AtlasServerFormComponent implements OnChanges {
 
   @Input()
   public server?: AdminGameServerRecord;
+
+  @Input()
+  public draft?: AtlasImportDraft;
+
+  @Input()
+  public restoredValues?: Record<string, unknown> | null;
+
+  @Input()
+  public hideActions = false;
 
   @Input()
   public submitLabel = 'Create server';
@@ -49,8 +60,8 @@ export class AtlasServerFormComponent implements OnChanges {
 
   constructor(private readonly fb: FormBuilder) {}
 
-  public ngOnChanges(): void {
-    if (this.server) {
+  public ngOnChanges(changes: SimpleChanges): void {
+    if (changes['server'] && this.server) {
       this.form.patchValue({
         host: this.server.host,
         port: this.server.port,
@@ -63,6 +74,21 @@ export class AtlasServerFormComponent implements OnChanges {
         atlasRedisPort: this.server.atlasRedisPort ?? null,
         atlasRedisPassword: this.server.atlasRedisPassword || '',
       });
+    } else if (changes['draft'] && this.draft) {
+      this.form.patchValue({
+        host: this.draft.host || '',
+        port: this.draft.port,
+        rconport: this.draft.rconport ?? null,
+        rconpass: this.draft.rconpass || '',
+        mapName: this.draft.mapName,
+        clusterKey: this.draft.clusterKey,
+        shouldProcess: this.draft.shouldProcess,
+        atlasRedisHost: this.draft.atlasRedisHost,
+        atlasRedisPort: this.draft.atlasRedisPort,
+        atlasRedisPassword: this.draft.atlasRedisPassword || '',
+      });
+    } else if (changes['restoredValues'] && this.restoredValues) {
+      this.form.patchValue(this.restoredValues);
     }
 
     if (this.disabled) {
@@ -86,13 +112,36 @@ export class AtlasServerFormComponent implements OnChanges {
   }
 
   public submit(): void {
+    this.submitted.emit(this.readPayload());
+  }
+
+  /** Current form values, including incomplete create and import edits. */
+  public readDraft(): AtlasImportDraft {
+    const value = this.form.getRawValue();
+
+    return {
+      game: 'atlas',
+      host: value.host || undefined,
+      port: value.port == null ? null : Number(value.port),
+      rconport: value.rconport == null ? null : Number(value.rconport),
+      rconpass: value.rconpass || undefined,
+      mapName: value.mapName || '',
+      clusterKey: value.clusterKey || '',
+      shouldProcess: value.shouldProcess === true,
+      atlasRedisHost: value.atlasRedisHost || '',
+      atlasRedisPort: value.atlasRedisPort == null ? null : Number(value.atlasRedisPort),
+      atlasRedisPassword: value.atlasRedisPassword || undefined,
+    };
+  }
+
+  public readPayload(): CreateGameServerPayload {
     if (!this.canSubmit) {
       throw new Error('Atlas server form is not submittable');
     }
 
     const value = this.form.getRawValue();
 
-    this.submitted.emit({
+    return {
       host: value.host as string,
       port: Number(value.port),
       rconport: Number(value.rconport),
@@ -104,6 +153,6 @@ export class AtlasServerFormComponent implements OnChanges {
       atlasRedisHost: value.atlasRedisHost || undefined,
       atlasRedisPort: value.atlasRedisPort ? Number(value.atlasRedisPort) : undefined,
       atlasRedisPassword: value.atlasRedisPassword || undefined,
-    });
+    };
   }
 }

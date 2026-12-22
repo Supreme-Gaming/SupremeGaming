@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 import {
   AdminGameServerRecord,
@@ -11,33 +12,52 @@ import {
 import { SessionService } from '@supremegaming/common/ngx/auth';
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
 
-type AdminGame = 'ark-ascended' | 'ark-evolved' | 'atlas';
+import { AtlasImportDraft } from '../../atlas-grid-import';
+import { AtlasImportSession } from '../../atlas-import.session';
+import { ArkServerFormComponent } from '../ark-server-form/ark-server-form.component';
+import { AtlasServerFormComponent } from '../atlas-server-form/atlas-server-form.component';
+import { AdminGame } from '../game-type-select/game-type-select.component';
 
 @Component({
   selector: 'supremegaming-admin-server-form',
   templateUrl: './server-form.component.html',
   styleUrls: ['./server-form.component.scss'],
 })
-export class AdminServerFormComponent implements OnInit {
+export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDestroy {
+  @ViewChildren(AtlasServerFormComponent)
+  public atlasForms?: QueryList<AtlasServerFormComponent>;
+
+  @ViewChild(ArkServerFormComponent)
+  public arkForm?: ArkServerFormComponent;
+
   public hosts: HostServerRecord[] = [];
   public server?: AdminGameServerRecord;
   public selectedGame: AdminGame | '' = '';
   public isCreate = true;
+  public isImport = false;
+  public importDrafts: AtlasImportDraft[] = [];
+  public createValues: Record<string, unknown> | null = null;
   public canSave = false;
   public sessionReady = false;
   public errorMessage = '';
+
+  private formWatch = new Subscription();
+  private boundFormCount = -1;
 
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly gameServers: GameServersService,
     private readonly hostServers: HostServersService,
-    private readonly sessions: SessionService
+    private readonly sessions: SessionService,
+    private readonly importSession: AtlasImportSession
   ) {}
 
   public ngOnInit(): void {
     const serverId = this.route.snapshot.paramMap.get('id');
     this.isCreate = serverId == null;
+    this.importDrafts = [];
+    this.isImport = false;
 
     this.hostServers.getHosts().subscribe((hosts) => {
       this.hosts = hosts;
@@ -59,7 +79,82 @@ export class AdminServerFormComponent implements OnInit {
           this.router.navigate(['/admin/servers']);
         },
       });
+      return;
     }
+
+    const drafts = this.importSession.getDrafts();
+
+    if (drafts.length > 0) {
+      this.isImport = true;
+      this.importDrafts = drafts;
+      return;
+    }
+
+    if (this.route.snapshot.queryParamMap.get('import') === 'atlas') {
+      this.router.navigate(['/admin/servers']);
+      return;
+    }
+
+    const createDraft = this.importSession.getCreateDraft();
+
+    if (createDraft) {
+      this.selectedGame = createDraft.game;
+      this.createValues = createDraft.values;
+    }
+  }
+
+  public ngAfterViewChecked(): void {
+    const formCount = (this.atlasForms?.length ?? 0) + (this.arkForm ? 1 : 0);
+
+    if (formCount === this.boundFormCount) {
+      return;
+    }
+
+    this.boundFormCount = formCount;
+    this.watchDraftForms();
+  }
+
+  public ngOnDestroy(): void {
+    this.formWatch.unsubscribe();
+  }
+
+  private watchDraftForms(): void {
+    this.formWatch.unsubscribe();
+    this.formWatch = new Subscription();
+
+    this.atlasForms?.forEach((form) => {
+      this.formWatch.add(form.form.valueChanges.subscribe(() => this.persistCurrentDraft()));
+    });
+
+    if (this.arkForm) {
+      this.formWatch.add(this.arkForm.form.valueChanges.subscribe(() => this.persistCurrentDraft()));
+    }
+  }
+
+  private persistCurrentDraft(): void {
+    if (!this.isCreate) {
+      return;
+    }
+
+    if (this.isImport && this.atlasForms) {
+      if (this.atlasForms.length !== this.importDrafts.length) {
+        return;
+      }
+
+      this.importSession.setDrafts(this.atlasForms.map((form) => form.readDraft()));
+      return;
+    }
+
+    const form = this.selectedGame === 'atlas' ? this.atlasForms?.first : this.arkForm;
+
+    if (!form) {
+      return;
+    }
+
+    this.importSession.setCreateDraft({
+      game: this.selectedGame,
+      values: form.form.getRawValue(),
+    });
   }
 
   public get arkGame(): 'ark-ascended' | 'ark-evolved' {
@@ -70,9 +165,24 @@ export class AdminServerFormComponent implements OnInit {
     return 'ark-ascended';
   }
 
-  public selectGame(game: AdminGame): void {
+  public get canSaveImport(): boolean {
+    if (!this.canSave || !this.atlasForms || this.atlasForms.length === 0) {
+      return false;
+    }
+
+    return this.atlasForms.toArray().every((form) => form.canSubmit);
+  }
+
+  public selectGame(game: AdminGame | ''): void {
     this.selectedGame = game;
     this.errorMessage = '';
+
+    if (this.isCreate && !this.isImport) {
+      this.importSession.setCreateDraft({
+        game,
+        values: this.createValues ?? {},
+      });
+    }
   }
 
   public saveServer(payload: CreateGameServerPayload): void {
@@ -80,7 +190,10 @@ export class AdminServerFormComponent implements OnInit {
 
     if (this.isCreate) {
       this.gameServers.createServer(payload).subscribe({
-        next: () => this.router.navigate(['/admin/servers']),
+        next: () => {
+          this.importSession.clearAll();
+          this.router.navigate(['/admin/servers']);
+        },
         error: (error: HttpErrorResponse) => {
           this.errorMessage = error.error?.message || error.message || 'Unable to create server';
         },
@@ -101,7 +214,30 @@ export class AdminServerFormComponent implements OnInit {
     });
   }
 
+  public saveImportedServers(): void {
+    if (!this.atlasForms || !this.canSaveImport) {
+      throw new Error('Imported Atlas servers are not ready to save');
+    }
+
+    this.errorMessage = '';
+    const servers = this.atlasForms.map((form) => form.readPayload());
+
+    this.gameServers.createServers({ servers }).subscribe({
+      next: () => {
+        this.importSession.clearAll();
+        this.router.navigate(['/admin/servers']);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorMessage = error.error?.message || error.message || 'Unable to create servers';
+      },
+    });
+  }
+
   public cancel(): void {
+    if (this.isCreate) {
+      this.importSession.clearAll();
+    }
+
     this.router.navigate(['/admin/servers']);
   }
 

@@ -19,9 +19,7 @@ const NEW_ADMIN_PERMISSIONS = [Permission.AdminView, Permission.HostView, Permis
 export class PermissionBackfillService implements OnApplicationBootstrap {
   private readonly logger = new Logger(PermissionBackfillService.name);
 
-  constructor(
-    @InjectModel(AdministrationUser.name) private readonly userModel: Model<AdministrationUserDocument>
-  ) {}
+  constructor(@InjectModel(AdministrationUser.name) private readonly userModel: Model<AdministrationUserDocument>) {}
 
   public async onApplicationBootstrap(): Promise<void> {
     await this.backfill();

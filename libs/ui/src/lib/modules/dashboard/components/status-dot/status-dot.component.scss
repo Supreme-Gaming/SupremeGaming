@@ -1,3 +1,5 @@
+@import 'libs/scss/colors';
+
 :host {
   display: inline-flex;
   align-items: center;
@@ -11,17 +13,17 @@
   vertical-align: middle;
 
   &.online {
-    background: #00e658;
-    box-shadow: 0 0 8px 3px #00e658;
+    background: $success;
+    box-shadow: 0 0 8px 3px $success;
   }
 
   &.offline {
-    background: #ff3d00;
-    box-shadow: 0 0 8px 3px #ff3d00;
+    background: $secondary;
+    box-shadow: 0 0 8px 3px $secondary;
   }
 
   &.busy {
-    background: #e6bc00;
-    box-shadow: 0 0 8px 3px #e6bc00;
+    background: $primary;
+    box-shadow: 0 0 8px 3px $primary;
   }
 }

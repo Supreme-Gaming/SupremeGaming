@@ -31,7 +31,7 @@ describe('ResourceCardComponent', () => {
       { loadPaths: [process.cwd()] }
     );
     styleElement = document.createElement('style');
-    styleElement.textContent = compiled.css;
+    styleElement.textContent = compiled.css.replace(/:host/g, 'supremegaming-resource-card');
     document.head.appendChild(styleElement);
 
     fixture = TestBed.createComponent(ResourceCardHostComponent);
@@ -56,5 +56,14 @@ describe('ResourceCardComponent', () => {
     expect(title.nextElementSibling).toBe(statusDot);
     expect(styles.justifyContent).not.toBe('space-between');
   });
-});
 
+  it('uses a rounded clipped panel', () => {
+    const card: HTMLElement = fixture.nativeElement.querySelector('.resource-card');
+    const host: HTMLElement = fixture.nativeElement.querySelector('supremegaming-resource-card');
+    const styles = getComputedStyle(card);
+
+    expect(getComputedStyle(host).display).toBe('block');
+    expect(styles.borderRadius).toBe('0.45rem');
+    expect(styles.overflow).toBe('hidden');
+  });
+});
