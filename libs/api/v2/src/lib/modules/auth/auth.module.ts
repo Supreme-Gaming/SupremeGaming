@@ -7,6 +7,7 @@ import { Redis } from 'ioredis';
 import { AUTH_RETURN_REDIS, AuthReturnStore } from './auth-return.store';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { PermissionBackfillService } from './permission-backfill.service';
 import { SteamGuard } from './guards/steam/steam.guard';
 import { AdministrationUser, AdministrationUserSchema } from './schemas/administration-user.schema';
 import { UserLink, UserLinkSchema } from './schemas/user-link.schema';
@@ -32,6 +33,7 @@ export class AuthModule {
       controllers: [AuthController],
       providers: [
         AuthService,
+        PermissionBackfillService,
         AuthReturnStore,
         SteamStrategy,
         JwtStrategy,

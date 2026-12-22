@@ -4,6 +4,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 
 import { AgentsService } from '../agents/agents.service';
+import { PERMISSIONS_KEY } from '../auth/decorators/permissions.decorator';
+import { Permission } from '../auth/enum/permissions.enum';
 import { HostConfigurationPublisher } from '../hosts/host-configuration.publisher';
 import { GameDataService } from './game-data.service';
 import { ServersController } from './servers.controller';
@@ -18,6 +20,7 @@ describe('ServersController', () => {
     getServerById: jest.fn(),
     getServerByProps: jest.fn(),
     createGameServer: jest.fn(),
+    createGameServers: jest.fn(),
     updateGameServer: jest.fn(),
     deleteGameServer: jest.fn(),
     executeServerCommand: jest.fn(),
@@ -54,6 +57,38 @@ describe('ServersController', () => {
     expect(serversService.getServerById).toHaveBeenCalledWith(serverId);
   });
 
+  it('returns the admin server record by id', async () => {
+    const serverId = '507f1f77bcf86cd799439011';
+    const server = { _id: serverId, port: 7777, game: 'ark', rconpass: 'secret' };
+    serversService.getServerById.mockResolvedValue(server);
+
+    await expect(controller.getAdminServerById({ id: serverId })).resolves.toEqual(server);
+    expect(serversService.getServerById).toHaveBeenCalledWith(serverId);
+  });
+
+  it('creates game servers in bulk', async () => {
+    const payload = {
+      servers: [{ host: '507f191e810c19729de860ea', port: 57500, rconport: 57501, game: 'atlas', rconpass: 'secret' }],
+    };
+    const created = [{ _id: 'server-1', ...payload.servers[0] }];
+    serversService.createGameServers.mockResolvedValue(created);
+
+    await expect(controller.createGameServers(payload as never)).resolves.toEqual(created);
+    expect(serversService.createGameServers).toHaveBeenCalledWith(payload.servers);
+  });
+
+  it('requires server.create to bulk create game servers', () => {
+    expect(Reflect.getMetadata(PERMISSIONS_KEY, ServersController.prototype.createGameServers)).toEqual([
+      Permission.ServerCreate,
+    ]);
+  });
+
+  it('requires admin.view to load the admin server record', () => {
+    expect(Reflect.getMetadata(PERMISSIONS_KEY, ServersController.prototype.getAdminServerById)).toEqual([
+      Permission.AdminView,
+    ]);
+  });
+
   it('keeps GET / registered so the list route is not captured by :id', () => {
     const methodNames = Object.getOwnPropertyNames(ServersController.prototype).filter((name) => name !== 'constructor');
     const getPaths = methodNames
@@ -73,6 +108,7 @@ describe('ServersController', () => {
 
     expect(getPaths).toContain('/');
     expect(getPaths).toContain(':id');
+    expect(getPaths).toContain(':id/admin');
   });
 
   it('has no remaining controller method that looks up by port', () => {

@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Routes, RouterModule, RouteReuseStrategy } from '@angular/router';
 
+import { AdminViewGuard } from '@supremegaming/common/ngx/auth';
 import { ReuseRouteStrategy } from '@supremegaming/common/ngx/core';
 
 const routes: Routes = [
@@ -23,6 +24,16 @@ const routes: Routes = [
     data: {
       meta: {
         title: 'Donate and Support the Community',
+      },
+    },
+  },
+  {
+    path: 'admin',
+    canActivate: [AdminViewGuard],
+    loadChildren: () => import('@supremegaming/pages/admin').then((m) => m.AdminModule),
+    data: {
+      meta: {
+        title: 'Admin',
       },
     },
   },

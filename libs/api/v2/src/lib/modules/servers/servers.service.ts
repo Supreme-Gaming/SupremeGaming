@@ -1,4 +1,10 @@
-import { ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
@@ -55,6 +61,32 @@ export class ServersService {
 
     const created = await new this.gsModel(server).save();
     await this.hostConfiguration.publishForHost(created.host);
+    return created;
+  }
+
+  public async createGameServers(servers: CreateGameServerDto[]) {
+    if (servers.length === 0) {
+      throw new BadRequestException('At least one game server is required');
+    }
+
+    const hostIds = [...new Set(servers.map((server) => String(server.host)))];
+
+    for (const hostId of hostIds) {
+      await this.requireHost(hostId);
+    }
+
+    this.assertNoBatchPortConflict(servers);
+
+    for (const server of servers) {
+      await this.assertNoPortConflict(server.host, [server.port, server.rconport]);
+    }
+
+    const created = await this.gsModel.insertMany(servers);
+
+    for (const hostId of hostIds) {
+      await this.hostConfiguration.publishForHost(hostId);
+    }
+
     return created;
   }
 
@@ -129,11 +161,26 @@ export class ServersService {
     return hs;
   }
 
-  private async assertNoPortConflict(
-    hostId: string | Types.ObjectId,
-    ports: number[],
-    excludeId?: string
-  ): Promise<void> {
+  private assertNoBatchPortConflict(servers: CreateGameServerDto[]): void {
+    const usedPorts = new Map<string, Set<number>>();
+
+    for (const server of servers) {
+      const hostId = String(server.host);
+      const ports = usedPorts.get(hostId) ?? new Set<number>();
+
+      for (const port of [server.port, server.rconport]) {
+        if (ports.has(port)) {
+          throw new ConflictException('A game server on this host already uses one of these ports');
+        }
+
+        ports.add(port);
+      }
+
+      usedPorts.set(hostId, ports);
+    }
+  }
+
+  private async assertNoPortConflict(hostId: string | Types.ObjectId, ports: number[], excludeId?: string): Promise<void> {
     const conflict = await this.gsModel
       .exists({
         host: hostId,

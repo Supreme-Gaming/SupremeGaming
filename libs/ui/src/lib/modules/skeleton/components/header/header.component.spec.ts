@@ -66,4 +66,27 @@ describe('HeaderComponent', () => {
     expect(fixture.nativeElement.querySelector('a[href*="/auth/steam"]')).not.toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Edgar');
   });
+
+  it('shows Admin when the session has admin.view', () => {
+    const session: UserSession = { id: 'user-1', permissions: ['admin.view'], displayName: 'Edgar' };
+
+    sessions.current.mockReturnValue(of(session));
+    render();
+
+    const admin = Array.from(fixture.nativeElement.querySelectorAll('a')).find((anchor: HTMLAnchorElement) =>
+      anchor.textContent?.includes('Admin')
+    ) as HTMLAnchorElement | undefined;
+
+    expect(admin).toBeDefined();
+    expect(admin?.getAttribute('href')).toBe('/admin');
+  });
+
+  it('hides Admin when the session lacks admin.view', () => {
+    const session: UserSession = { id: 'user-1', permissions: [], displayName: 'Edgar' };
+
+    sessions.current.mockReturnValue(of(session));
+    render();
+
+    expect(fixture.nativeElement.textContent).not.toContain('Admin');
+  });
 });

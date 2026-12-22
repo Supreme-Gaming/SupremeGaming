@@ -31,4 +31,8 @@ export class HeaderComponent implements OnInit {
       this.session = null;
     });
   }
+
+  public get canViewAdmin(): boolean {
+    return this.session?.permissions.includes('admin.view') === true;
+  }
 }

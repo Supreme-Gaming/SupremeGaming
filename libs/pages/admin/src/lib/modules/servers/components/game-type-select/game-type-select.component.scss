@@ -1,0 +1,20 @@
+@import 'libs/scss/colors';
+
+:host {
+  display: block;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 24rem;
+}
+
+select {
+  width: 100%;
+  padding: 0.45rem 0.25rem;
+  background-color: transparent;
+  border: none;
+  color: $support;
+  border-bottom: 2pt solid lighten($color: $base_lightened, $amount: 15%);
+}

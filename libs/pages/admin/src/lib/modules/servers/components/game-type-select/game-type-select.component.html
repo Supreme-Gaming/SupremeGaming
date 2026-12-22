@@ -1,0 +1,9 @@
+<label>
+  Game
+  <select [ngModel]="value" (ngModelChange)="selectGame($event)">
+    <option value="">Select a game</option>
+    <option value="ark-ascended">ARK: Survival Ascended</option>
+    <option value="ark-evolved">ARK: Survival Evolved</option>
+    <option value="atlas">Atlas</option>
+  </select>
+</label>

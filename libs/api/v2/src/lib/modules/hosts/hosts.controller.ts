@@ -18,7 +18,7 @@ export class HostsController {
 
   @Get()
   @ResponseDto(HostServerResponseDto)
-  @RequirePermissions(Permission.ServerCreate)
+  @RequirePermissions(Permission.HostView)
   @UseGuards(JwtGuard, PermissionsGuard)
   public getHostServers() {
     return this.service.getHostServers();
@@ -26,7 +26,7 @@ export class HostsController {
 
   @Post()
   @ResponseDto(HostServerResponseDto)
-  @RequirePermissions(Permission.ServerCreate)
+  @RequirePermissions(Permission.HostCreate)
   @UseGuards(JwtGuard, PermissionsGuard)
   public createHostServer(@Body() payload: CreateHostServerDto) {
     return this.service.createHostServer(payload);

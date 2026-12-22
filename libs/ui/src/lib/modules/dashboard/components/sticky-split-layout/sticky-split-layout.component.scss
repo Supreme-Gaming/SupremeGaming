@@ -1,0 +1,12 @@
+.sticky-split-layout {
+  align-items: flex-start;
+}
+
+.split-nav-column {
+  position: sticky;
+  top: 1rem;
+}
+
+.split-view-column {
+  min-width: 0;
+}

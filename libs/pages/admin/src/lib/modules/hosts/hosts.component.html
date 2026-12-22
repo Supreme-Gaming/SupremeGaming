@@ -1,0 +1,46 @@
+<div class="page-heading">
+  <h2>Game Hosts</h2>
+</div>
+
+<p class="empty-hosts" *ngIf="hosts.length === 0">No registered hosts.</p>
+
+<supremegaming-resource-card *ngFor="let host of hosts" [title]="hostTitle(host)">
+  <supremegaming-status-dot [status]="statusDot(host.status)" [label]="statusLabel(host.status)"></supremegaming-status-dot>
+  <div class="host-layout">
+    <div class="host-metrics">
+      <supremegaming-metric-stat
+        label="Last Heartbeat"
+        [uppercase]="false"
+        [value]="host.lastHeartbeat ? (host.lastHeartbeat | timeAgo) : 'Never'"
+      ></supremegaming-metric-stat>
+      <supremegaming-metric-stat label="CPU" [uppercase]="false" [value]="cpuLabel(host)"></supremegaming-metric-stat>
+      <supremegaming-usage-bar
+        *ngIf="host.system?.memory; else ramUnavailable"
+        label="RAM"
+        [usedPercent]="usedPercent(host.system.memory.freeBytes, host.system.memory.totalBytes)"
+        [caption]="usageCaption(host.system.memory.freeBytes, host.system.memory.totalBytes)"
+      ></supremegaming-usage-bar>
+      <ng-template #ramUnavailable>
+        <supremegaming-metric-stat label="RAM" value="Unavailable"></supremegaming-metric-stat>
+      </ng-template>
+      <ng-container *ngFor="let disk of host.system?.disks || []">
+        <supremegaming-usage-bar
+          [label]="'Disk ' + disk.path"
+          [usedPercent]="usedPercent(disk.freeBytes, disk.totalBytes)"
+          [caption]="usageCaption(disk.freeBytes, disk.totalBytes)"
+        ></supremegaming-usage-bar>
+      </ng-container>
+    </div>
+    <div class="host-details">
+      <supremegaming-metric-stat
+        label="Public IP"
+        [value]="host.system?.network?.publicIp || 'Unavailable'"
+      ></supremegaming-metric-stat>
+      <supremegaming-metric-stat
+        label="OS"
+        [uppercase]="false"
+        [value]="host.system?.os ? osLabel(host.system.os) : 'Unavailable'"
+      ></supremegaming-metric-stat>
+    </div>
+  </div>
+</supremegaming-resource-card>

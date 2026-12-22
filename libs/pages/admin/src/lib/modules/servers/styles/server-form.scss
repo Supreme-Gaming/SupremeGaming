@@ -1,0 +1,41 @@
+@import 'libs/scss/colors';
+@import 'libs/scss/mixins';
+@import 'libs/scss/modules/forms';
+
+form {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+label.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  input {
+    width: auto;
+    padding: 0;
+    border-bottom: none;
+  }
+}
+
+select {
+  width: 100%;
+  padding: 0.75rem 0.25rem;
+  background-color: transparent;
+  border: none;
+  color: $support;
+  border-bottom: 2pt solid lighten($color: $base_lightened, $amount: 15%);
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}

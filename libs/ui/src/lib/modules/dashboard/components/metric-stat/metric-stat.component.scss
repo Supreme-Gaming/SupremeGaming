@@ -1,0 +1,27 @@
+@import 'libs/scss/colors';
+
+.metric-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.metric-label {
+  color: $support_darkened;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  &.preserve-case {
+    text-transform: none;
+  }
+}
+
+.metric-value {
+  color: $support;
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

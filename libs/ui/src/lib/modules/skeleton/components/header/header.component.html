@@ -248,6 +248,9 @@
           <a>{{ session.displayName }} <span class="material-icons">keyboard_arrow_down</span></a>
           <div class="sub-menu">
             <ul>
+              <li *ngIf="canViewAdmin">
+                <a [routerLink]="['/admin']">Admin</a>
+              </li>
               <li>
                 <a href="" (click)="logout($event)">Logout</a>
               </li>

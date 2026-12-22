@@ -1,0 +1,32 @@
+---
+description: Keep feature folders maintainable by naming directories after the resource they hold.
+alwaysApply: true
+---
+
+# Feature folder organization
+
+Name folders after the resource, not after who uses it.
+
+- Each component lives in its own folder named after the component. That folder holds the component `.ts`, `.html`, `.scss`, and `.spec.ts`.
+- When a feature module owns more than one component, put those folders under `components/`.
+- Stylesheets used by more than one component live in `styles/`.
+- Form validators live in `validators/`.
+- Shared types live in `interfaces/`.
+- Create `styles/`, `validators/`, or `interfaces/` only when that kind of file exists.
+- A single helper used by one feature may sit at that feature root beside the module file.
+- The feature folder root keeps the NgModule and routing. Do not drop extra components or shared stylesheets beside the module file.
+
+```
+modules/servers/
+  servers.module.ts
+  components/
+    servers/
+    server-form/
+    ark-server-form/
+  styles/
+    server-form.scss
+  validators/
+    server-form.validators.ts
+```
+
+A single-component feature may keep that component in a folder named after the component. Do not add a second component or a shared stylesheet to that same folder.

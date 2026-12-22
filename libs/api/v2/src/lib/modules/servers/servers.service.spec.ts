@@ -1,4 +1,4 @@
-import { ConflictException, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 
@@ -17,6 +17,7 @@ describe('ServersService', () => {
   gsModel.findByIdAndUpdate = jest.fn();
   gsModel.findByIdAndDelete = jest.fn();
   gsModel.exists = jest.fn();
+  gsModel.insertMany = jest.fn();
   const hsModel = {
     findById: jest.fn(),
   };
@@ -82,6 +83,70 @@ describe('ServersService', () => {
 
       await expect(service.createGameServer(createPayload)).rejects.toBeInstanceOf(ConflictException);
       expect(save).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('createGameServers', () => {
+    const secondPayload: CreateGameServerDto = {
+      host: hostId,
+      port: 57518,
+      rconport: 57519,
+      game: 'atlas',
+      rconpass: 'secret',
+      mapName: 'B3',
+    };
+    const firstPayload: CreateGameServerDto = {
+      host: hostId,
+      port: 57500,
+      rconport: 57501,
+      game: 'atlas',
+      rconpass: 'secret',
+      mapName: 'A1',
+    };
+
+    it('rejects an empty batch', async () => {
+      await expect(service.createGameServers([])).rejects.toBeInstanceOf(BadRequestException);
+      expect(gsModel.insertMany).not.toHaveBeenCalled();
+    });
+
+    it('rejects a host that does not exist', async () => {
+      hsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
+
+      await expect(service.createGameServers([firstPayload])).rejects.toBeInstanceOf(UnprocessableEntityException);
+      expect(gsModel.insertMany).not.toHaveBeenCalled();
+    });
+
+    it('rejects when another server on the host already uses a port', async () => {
+      hsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue({ _id: hostId }) });
+      gsModel.exists.mockReturnValue({ exec: jest.fn().mockResolvedValue({ _id: serverId }) });
+
+      await expect(service.createGameServers([firstPayload])).rejects.toBeInstanceOf(ConflictException);
+      expect(gsModel.insertMany).not.toHaveBeenCalled();
+    });
+
+    it('rejects when two servers in the batch share a port on the same host', async () => {
+      hsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue({ _id: hostId }) });
+      gsModel.exists.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
+
+      await expect(
+        service.createGameServers([firstPayload, { ...secondPayload, port: firstPayload.port }])
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(gsModel.insertMany).not.toHaveBeenCalled();
+    });
+
+    it('inserts the batch and publishes each unique host once', async () => {
+      const created = [
+        { _id: 'a', host: hostId },
+        { _id: 'b', host: hostId },
+      ];
+      hsModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue({ _id: hostId }) });
+      gsModel.exists.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
+      gsModel.insertMany.mockResolvedValue(created);
+
+      await expect(service.createGameServers([firstPayload, secondPayload])).resolves.toEqual(created);
+      expect(gsModel.insertMany).toHaveBeenCalledWith([firstPayload, secondPayload]);
+      expect(hostConfiguration.publishForHost).toHaveBeenCalledTimes(1);
+      expect(hostConfiguration.publishForHost).toHaveBeenCalledWith(hostId);
     });
   });
 

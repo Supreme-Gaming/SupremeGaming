@@ -1,0 +1,29 @@
+@import 'libs/scss/colors';
+
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+.status-dot {
+  height: 0.3rem;
+  width: 0.3rem;
+  border-radius: 10rem;
+  display: block;
+  vertical-align: middle;
+
+  &.online {
+    background: $success;
+    box-shadow: 0 0 8px 3px $success;
+  }
+
+  &.offline {
+    background: $secondary;
+    box-shadow: 0 0 8px 3px $secondary;
+  }
+
+  &.busy {
+    background: $primary;
+    box-shadow: 0 0 8px 3px $primary;
+  }
+}

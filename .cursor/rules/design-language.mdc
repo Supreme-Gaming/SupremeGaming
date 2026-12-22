@@ -1,0 +1,31 @@
+---
+description: Follow the existing SupremeGaming visual language for surfaces, radius, color, and type.
+alwaysApply: true
+---
+
+# Design language
+
+Match nearby admin and dashboard UI. Tokens live in `libs/scss/_colors.scss` and `libs/scss/_fonts.scss`.
+
+## Surfaces
+
+- Page background is `$base`. Raised panels use `$base_lightened` or `lighten($base_lightened, 4-9%)`.
+- Panel borders are `1pt solid lighten($base_lightened, 10-12%)`.
+- Alternate adjacent panels with those two raised backgrounds when several expanded surfaces sit in a list.
+
+## Radius
+
+- Buttons, TOC/section nav, cards, dialogs, drop zones, and accordions use `border-radius: 0.45rem`.
+- Status dots and pills stay fully rounded (`999px` / `10rem` / `50%`).
+- Clip overflow on rounded panels so inner content follows the corner.
+
+## Type and icons
+
+- Body text is `$support`. Muted labels use `$support_darkened`.
+- Accent actions and active states use `$primary`. Errors use `$secondary`.
+- Icons use the existing `material-icons` font, including dialog close (`close`) and accordion chevrons (`expand_more` / `expand_less`).
+
+## Do not
+
+- Invent a new radius, palette, or icon set for one screen.
+- Use square corners on new admin panels, cards, dialogs, or accordions.

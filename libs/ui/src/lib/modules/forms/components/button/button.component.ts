@@ -12,8 +12,23 @@ export class ButtonComponent {
   @Input()
   public display: 'flex' | 'block' | 'inline' = 'inline';
 
+  @Input()
+  public size: 'compact' | 'medium' | 'large' = 'large';
+
+  @Input()
+  public variant: 'primary' | 'secondary' = 'primary';
+
+  @Input()
+  public icon = '';
+
+  @Input()
+  public disabled = false;
+
+  @Input()
+  public routerLink: string | string[] | null = null;
+
   @HostBinding('class')
-  public get getDisplay() {
-    return this.display;
+  public get hostClasses(): string {
+    return [this.display, this.size, this.variant, this.disabled ? 'disabled' : ''].filter(Boolean).join(' ');
   }
 }

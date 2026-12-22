@@ -1,0 +1,48 @@
+@import 'libs/scss/colors';
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.15rem 0 0.9rem;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.server-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+
+  th,
+  td {
+    padding: 0.4rem 0.55rem;
+    text-align: left;
+    border-bottom: 1pt solid $base_lightened;
+  }
+
+  th {
+    color: $support_darkened;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  tbody tr {
+    cursor: pointer;
+
+    &:hover {
+      background: lighten($base_lightened, 4%);
+    }
+  }
+}
