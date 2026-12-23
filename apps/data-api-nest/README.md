@@ -41,6 +41,8 @@ Mongo connects with `autoIndex: false`. `@supremegaming/api/v2` then calls `sync
 
 Startup requires `MONGO_URI` and `INTEGRATIONS_ENCRYPTION_KEY`. The encryption key is required to store shop database passwords.
 
+Shop connections now come from Admin Integrations. After boot, enter any existing `REWARDS_DB_*` values there for `ase-donations` and `atlas-donations`. A missing integration turns that game's donations off.
+
 `AppModule` loads those options through `AuthModule.forRoot`:
 
 ```ts

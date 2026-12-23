@@ -154,7 +154,11 @@ describe('IntegrationsService', () => {
   it('keeps the saved document when replace fails', async () => {
     connectionManager.replace.mockRejectedValue(new Error('connect failed'));
 
-    await expect(service.upsert('asa-donations', upsertPayload)).rejects.toThrow('connect failed');
+    await expect(service.upsert('asa-donations', upsertPayload)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.upsert('asa-donations', upsertPayload)).rejects.toMatchObject({
+      message:
+        'Donation integration credentials were stored, but the shop is currently unavailable: connect failed',
+    });
     expect(integrationModel.findOneAndUpdate).toHaveBeenCalled();
     expect(integrationModel.findOneAndDelete).not.toHaveBeenCalled();
   });
@@ -271,5 +275,19 @@ describe('IntegrationsService', () => {
     await expect(service.test('asa-donations', upsertPayload)).rejects.toMatchObject({
       message: 'connect ECONNREFUSED 127.0.0.1:3307',
     });
+  });
+
+  it('returns 400 when a stored password cannot be decrypted for a connection test', async () => {
+    integrationModel.findOne.mockReturnValue(
+      queryResult({
+        ...existingDocument,
+        passwordEncrypted: 'undecryptable-ciphertext',
+      })
+    );
+
+    await expect(service.test('asa-donations', { ...upsertPayload, password: '' })).rejects.toBeInstanceOf(
+      BadRequestException
+    );
+    expect(connectionManager.testConnection).not.toHaveBeenCalled();
   });
 });

@@ -62,15 +62,21 @@ export class IntegrationsService {
       throw new Error(`Failed to save donation integration ${integrationKey}`);
     }
 
-    await this.connectionManager.replace(integrationKey, {
-      key: integrationKey,
-      type: saved.type,
-      host: saved.host,
-      port: saved.port,
-      username: saved.username,
-      passwordEncrypted: saved.passwordEncrypted,
-      database: saved.database,
-    });
+    try {
+      await this.connectionManager.replace(integrationKey, {
+        key: integrationKey,
+        type: saved.type,
+        host: saved.host,
+        port: saved.port,
+        username: saved.username,
+        passwordEncrypted: saved.passwordEncrypted,
+        database: saved.database,
+      });
+    } catch (error) {
+      throw new BadRequestException(
+        `Donation integration credentials were stored, but the shop is currently unavailable: ${this.errorMessage(error)}`
+      );
+    }
 
     return this.toRecord(saved);
   }
@@ -83,7 +89,13 @@ export class IntegrationsService {
     const port = payload.port ?? existing?.port;
     const username = payload.username ?? existing?.username;
     const database = payload.database ?? existing?.database;
-    const password = this.resolveTestPassword(payload.password, existing?.passwordEncrypted);
+    let password: string | undefined;
+
+    try {
+      password = this.resolveTestPassword(payload.password, existing?.passwordEncrypted);
+    } catch (error) {
+      throw new BadRequestException(this.errorMessage(error));
+    }
 
     if (!host || port === undefined || !username || !database || !password) {
       throw new BadRequestException('Connection test requires host, port, username, password, and database');
@@ -99,7 +111,7 @@ export class IntegrationsService {
         database,
       });
     } catch (error) {
-      throw new BadRequestException(error instanceof Error ? error.message : String(error));
+      throw new BadRequestException(this.errorMessage(error));
     }
   }
 
@@ -137,6 +149,10 @@ export class IntegrationsService {
     }
 
     return undefined;
+  }
+
+  private errorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : String(error);
   }
 
   private toRecord(document: IntegrationDocument): IntegrationRecord {

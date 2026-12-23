@@ -182,12 +182,15 @@ describe('PaymentsService', () => {
   it('credits ASA points by EosId', async () => {
     const eosId = '00026d7a000000000000000000000000';
     const existing = donationRecord();
+    const player = { EosId: eosId, Points: 10 };
     donationModel.findOne.mockReturnValue(queryResult(existing));
     gamePlayerModel.findById.mockReturnValue(queryResult({ _id: playerDocumentId, game: 'ark-ascended', eosId }));
     shopConnections.playerRepository.mockReturnValue(playerRepo);
-    playerRepo.findOne.mockResolvedValue({ EosId: eosId, Points: 10 });
+    playerRepo.findOne.mockResolvedValue(player);
     await service.getOrderDetails(paypalOrder.id);
     expect(playerRepo.findOne).toHaveBeenCalledWith({ where: { EosId: eosId } });
+    expect(player.Points).toBe(160);
+    expect(playerRepo.save).toHaveBeenCalledWith(player);
   });
 
   it('grants rewards points using the steamId on the Mongo player document', async () => {
