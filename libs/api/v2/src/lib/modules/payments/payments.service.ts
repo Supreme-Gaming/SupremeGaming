@@ -1,14 +1,15 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { InjectModel } from '@nestjs/mongoose';
-import { InjectRepository } from '@nestjs/typeorm';
 import { Model } from 'mongoose';
 import { firstValueFrom } from 'rxjs';
 import { Repository } from 'typeorm';
 
 import { IPayPalRestOrder, LoggerService, PaypalRestService } from '@supremegaming/api/core';
-import { PlayerEntity } from '@supremegaming/common/entities/v1';
+import { AsaPlayerEntity, PlayerEntity } from '@supremegaming/common/entities/v1';
 
+import { DONATION_INTEGRATIONS, integrationKeyForGame } from '../integrations/donation-integrations';
+import { ShopConnectionManager } from '../integrations/shop-connection.manager';
 import { GameServerPlayer, GameServerPlayerDocument } from '../servers/schemas/game-server-player.schema';
 import { summarizeDonation } from './donation-summary';
 import { Donation, DonationDocument } from './schemas/donation.schema';
@@ -24,13 +25,16 @@ interface PayPalPurchaseUnit {
   payments: { captures: Array<{ id: string }> };
 }
 
+type ShopPlayerRepository = Repository<PlayerEntity> | Repository<AsaPlayerEntity>;
+type ShopPlayer = PlayerEntity | AsaPlayerEntity;
+
 @Injectable()
 export class PaymentsService {
   constructor(
     @InjectModel(Donation.name) private readonly donationModel: Model<DonationDocument>,
     @InjectModel(DonationEvent.name) private readonly eventModel: Model<DonationEventDocument>,
     @InjectModel(GameServerPlayer.name) private readonly gamePlayerModel: Model<GameServerPlayerDocument>,
-    @InjectRepository(PlayerEntity, 'rewards') private readonly playerRepo: Repository<PlayerEntity>,
+    private readonly shopConnections: ShopConnectionManager,
     private readonly ls: LoggerService,
     private readonly pp: PaypalRestService,
     private readonly httpClient: HttpService
@@ -65,8 +69,15 @@ export class PaymentsService {
   }
 
   private async createDonation(order: Awaited<ReturnType<PaymentsService['serializeOrder']>>) {
+    const payload: typeof order & { game?: string } = { ...order };
+    const gamePlayer = await this.gamePlayerModel.findById(order.playerGuid).exec();
+
+    if (gamePlayer?.game) {
+      payload.game = gamePlayer.game;
+    }
+
     try {
-      return await this.donationModel.create(order);
+      return await this.donationModel.create(payload);
     } catch (err) {
       if (!this.isDuplicateKeyError(err)) {
         throw err;
@@ -141,18 +152,19 @@ export class PaymentsService {
 
     this.ls.debug(`Disbursing donation ${donation._id}`, 'PaymentsService');
 
-    const steamId = await this.steamIdForDonation(donation);
+    const shopTarget = await this.shopTargetForDonation(donation);
 
-    if (!steamId) {
+    if (!shopTarget) {
       return;
     }
 
-    const player = await this.playerRepo.findOne({ where: { SteamId: steamId } });
+    const { identity, identityColumn, playerRepo } = shopTarget;
+    const player = await this.findShopPlayer(playerRepo, identityColumn, identity);
     const pointTotalToAdd = this.totalPointsFromOrder(donation);
 
     if (player && pointTotalToAdd > 0) {
       const oldPoints = player.Points;
-      this.ls.debug(`Adding ${pointTotalToAdd} points to player ${player.SteamId}`, 'PaymentsService');
+      this.ls.debug(`Adding ${pointTotalToAdd} points to player ${identity}`, 'PaymentsService');
       player.Points += pointTotalToAdd;
 
       const details = {
@@ -162,7 +174,7 @@ export class PaymentsService {
       let granted = false;
 
       try {
-        await this.playerRepo.save(player);
+        await this.saveShopPlayer(playerRepo, identityColumn, player);
         granted = true;
 
         await this.recordGrant(donationRef, details);
@@ -187,12 +199,12 @@ export class PaymentsService {
         this.ls.error(err, 'PaymentsService');
       }
     } else {
-      this.ls.error(`disburseDonation(): Player not found for donation disbursement, ${steamId}`, 'PaymentsService');
+      this.ls.error(`disburseDonation(): Player not found for donation disbursement, ${identity}`, 'PaymentsService');
     }
   }
 
-  /** Resolve the rewards Steam ID from the Mongo player document stored on the donation. */
-  private async steamIdForDonation(donation: DonationDocument) {
+  /** Resolve shop identity and repository from the Mongo player document stored on the donation. */
+  private async shopTargetForDonation(donation: DonationDocument) {
     const gamePlayer = await this.gamePlayerModel.findById(donation.playerGuid).exec();
 
     if (!gamePlayer) {
@@ -203,15 +215,66 @@ export class PaymentsService {
       return null;
     }
 
-    if (!gamePlayer.steamId) {
+    const integrationKey = integrationKeyForGame(gamePlayer.game);
+
+    if (!integrationKey) {
       this.ls.error(
-        `disburseDonation(): Player document ${donation.playerGuid} is missing a steamId`,
+        `disburseDonation(): Unknown donation game ${gamePlayer.game} for player ${donation.playerGuid}`,
         'PaymentsService'
       );
       return null;
     }
 
-    return gamePlayer.steamId;
+    const definition = DONATION_INTEGRATIONS[integrationKey];
+    const identity = gamePlayer[definition.identityField];
+
+    if (!identity) {
+      this.ls.error(
+        `disburseDonation(): Player document ${donation.playerGuid} is missing a ${definition.identityField}`,
+        'PaymentsService'
+      );
+      return null;
+    }
+
+    const playerRepo = this.shopConnections.playerRepository(gamePlayer.game);
+
+    if (!playerRepo) {
+      this.ls.error(
+        `disburseDonation(): Shop repository is not live for game ${gamePlayer.game}`,
+        'PaymentsService'
+      );
+      return null;
+    }
+
+    return {
+      identity,
+      identityColumn: definition.identityColumn,
+      playerRepo,
+    };
+  }
+
+  private async findShopPlayer(
+    playerRepo: ShopPlayerRepository,
+    identityColumn: 'SteamId' | 'EosId',
+    identity: string
+  ): Promise<ShopPlayer | null> {
+    if (identityColumn === 'EosId') {
+      return (playerRepo as Repository<AsaPlayerEntity>).findOne({ where: { EosId: identity } });
+    }
+
+    return (playerRepo as Repository<PlayerEntity>).findOne({ where: { SteamId: identity } });
+  }
+
+  private async saveShopPlayer(
+    playerRepo: ShopPlayerRepository,
+    identityColumn: 'SteamId' | 'EosId',
+    player: ShopPlayer
+  ) {
+    if (identityColumn === 'EosId') {
+      return (playerRepo as Repository<AsaPlayerEntity>).save(player as AsaPlayerEntity);
+    }
+
+    return (playerRepo as Repository<PlayerEntity>).save(player as PlayerEntity);
   }
 
   private async recordGrant(ref: string, details: { oldPoints: number; newPoints: number }) {
