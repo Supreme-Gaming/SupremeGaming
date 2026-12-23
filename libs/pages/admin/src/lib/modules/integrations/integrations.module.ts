@@ -7,14 +7,17 @@ import { UiDashboardModule, UIFormsModule } from '@supremegaming/ui';
 
 import { AdminIntegrationFormComponent } from './components/integration-form/integration-form.component';
 import { AdminIntegrationsComponent } from './components/integrations/integrations.component';
+import { IntegrationsManageGuard } from './integrations-manage.guard';
 
 const routes: Routes = [
   {
     path: '',
+    canActivate: [IntegrationsManageGuard],
     component: AdminIntegrationsComponent,
   },
   {
     path: ':key',
+    canActivate: [IntegrationsManageGuard],
     component: AdminIntegrationFormComponent,
   },
 ];
