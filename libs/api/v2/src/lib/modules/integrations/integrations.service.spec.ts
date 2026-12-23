@@ -263,4 +263,13 @@ describe('IntegrationsService', () => {
     );
     expect(connectionManager.testConnection).not.toHaveBeenCalled();
   });
+
+  it('returns 400 with the driver error when a connection test fails', async () => {
+    connectionManager.testConnection.mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:3307'));
+
+    await expect(service.test('asa-donations', upsertPayload)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.test('asa-donations', upsertPayload)).rejects.toMatchObject({
+      message: 'connect ECONNREFUSED 127.0.0.1:3307',
+    });
+  });
 });

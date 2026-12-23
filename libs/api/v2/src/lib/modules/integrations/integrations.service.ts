@@ -89,14 +89,18 @@ export class IntegrationsService {
       throw new BadRequestException('Connection test requires host, port, username, password, and database');
     }
 
-    await this.connectionManager.testConnection({
-      key: integrationKey,
-      host,
-      port,
-      username,
-      password,
-      database,
-    });
+    try {
+      await this.connectionManager.testConnection({
+        key: integrationKey,
+        host,
+        port,
+        username,
+        password,
+        database,
+      });
+    } catch (error) {
+      throw new BadRequestException(error instanceof Error ? error.message : String(error));
+    }
   }
 
   /** Deletes a stored integration and closes its live connection. */
