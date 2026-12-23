@@ -22,7 +22,13 @@ export function encryptIntegrationPassword(plain: string): string {
 /** Decrypts an iv.tag.ciphertext payload. Throws if the payload was tampered with. */
 export function decryptIntegrationPassword(payload: string): string {
   const key = deriveEncryptionKey();
-  const [ivPart, tagPart, cipherPart] = payload.split('.');
+  const parts = payload.split('.');
+
+  if (parts.length !== 3) {
+    throw new Error('Invalid encrypted integration password payload');
+  }
+
+  const [ivPart, tagPart, cipherPart] = parts;
 
   if (!ivPart || !tagPart || !cipherPart) {
     throw new Error('Invalid encrypted integration password payload');
