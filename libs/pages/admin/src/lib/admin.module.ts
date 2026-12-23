@@ -34,6 +34,15 @@ const routes: Routes = [
           },
         },
       },
+      {
+        path: 'integrations',
+        loadChildren: () => import('./modules/integrations/integrations.module').then((m) => m.AdminIntegrationsModule),
+        data: {
+          meta: {
+            title: 'Admin Integrations',
+          },
+        },
+      },
     ],
   },
 ];

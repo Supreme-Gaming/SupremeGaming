@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 
+import { SessionService } from '@supremegaming/common/ngx/auth';
 import { SectionNavSection } from '@supremegaming/ui';
 
 @Component({
@@ -7,8 +8,8 @@ import { SectionNavSection } from '@supremegaming/ui';
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.scss'],
 })
-export class AdminComponent {
-  public readonly tocSections: SectionNavSection[] = [
+export class AdminComponent implements OnInit {
+  public tocSections: SectionNavSection[] = [
     {
       heading: 'Infrastructure',
       items: [
@@ -17,4 +18,25 @@ export class AdminComponent {
       ],
     },
   ];
+
+  constructor(private readonly sessions: SessionService) {}
+
+  public ngOnInit(): void {
+    this.sessions.hasPermission('integrations.manage').subscribe((allowed) => {
+      if (!allowed) {
+        return;
+      }
+
+      this.tocSections = [
+        {
+          heading: 'Infrastructure',
+          items: [
+            { label: 'Hosts', icon: 'dns', routerLink: ['hosts'] },
+            { label: 'Servers', icon: 'sports_esports', routerLink: ['servers'] },
+            { label: 'Integrations', icon: 'cable', routerLink: ['integrations'] },
+          ],
+        },
+      ];
+    });
+  }
 }
