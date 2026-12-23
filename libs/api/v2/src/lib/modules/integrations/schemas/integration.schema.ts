@@ -25,6 +25,9 @@ export class Integration {
 
   @Prop({ required: true })
   database: string;
+
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export type IntegrationDocument = HydratedDocument<Integration>;
