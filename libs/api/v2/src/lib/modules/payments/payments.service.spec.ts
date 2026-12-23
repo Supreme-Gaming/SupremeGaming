@@ -98,6 +98,7 @@ describe('PaymentsService', () => {
   };
   const shopConnections = {
     playerRepository: jest.fn(),
+    liveDonationGames: jest.fn(),
   };
   const gamePlayerModel = {
     findById: jest.fn(),
@@ -534,5 +535,16 @@ describe('PaymentsService', () => {
     donationModel.findById.mockReturnValue({ lean: jest.fn().mockReturnValue(queryResult(null)) });
 
     await expect(service.getPaymentDetails(donationId.toString())).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('returns the manager live donation games', () => {
+    const games = [
+      { game: 'ark-evolved', integrationKey: 'ase-donations' },
+      { game: 'ark-ascended', integrationKey: 'asa-donations' },
+    ];
+    shopConnections.liveDonationGames.mockReturnValue(games);
+
+    expect(service.getDonationGames()).toEqual(games);
+    expect(shopConnections.liveDonationGames).toHaveBeenCalledWith();
   });
 });

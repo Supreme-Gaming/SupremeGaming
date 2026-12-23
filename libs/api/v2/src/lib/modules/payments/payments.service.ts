@@ -54,6 +54,10 @@ export class PaymentsService {
     return donation;
   }
 
+  public getDonationGames() {
+    return this.shopConnections.liveDonationGames();
+  }
+
   public async getOrderDetails(id: string) {
     const order = await this.serializeOrder(id);
     const donation = await this.donationModel.findOne({ ppId: order.ppId }).exec();

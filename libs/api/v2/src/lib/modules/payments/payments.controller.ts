@@ -25,6 +25,11 @@ export class PaymentsController {
     return this.ps.getOrderDetails(params.id);
   }
 
+  @Get('donation-games')
+  public getDonationGames() {
+    return this.ps.getDonationGames();
+  }
+
   @Get(':id')
   @RequirePermissions(Permission.PaymentsRead)
   @UseGuards(JwtGuard, PermissionsGuard)
