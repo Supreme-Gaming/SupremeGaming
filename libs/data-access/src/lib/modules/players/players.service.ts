@@ -16,6 +16,7 @@ interface PlayerListQuery {
   steamId?: string;
   offset?: number;
   limit?: number;
+  identified?: boolean;
 }
 
 @Injectable({
@@ -31,13 +32,19 @@ export class PlayersService {
     return this.http.get<PlayerLookup>(`${this.v2Url}/${id}`);
   }
 
-  public searchPlayers(game: string | undefined, term: string, offset = 0): Observable<Array<PlayerLookup>> {
+  public searchPlayers(
+    game: string | undefined,
+    term: string,
+    offset = 0,
+    identified = false
+  ): Observable<Array<PlayerLookup>> {
     const q = term.trim().slice(0, SEARCH_TERM_LIMIT);
 
     return this.getPlayers({
       game,
       q: q.length > 0 ? q : undefined,
       offset: offset > 0 ? offset : undefined,
+      identified: identified ? true : undefined,
     });
   }
 

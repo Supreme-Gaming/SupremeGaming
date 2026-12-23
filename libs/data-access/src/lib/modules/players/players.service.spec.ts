@@ -39,6 +39,7 @@ describe('PlayersService', () => {
     expect(request.request.params.has('q')).toBe(false);
     expect(request.request.params.has('offset')).toBe(false);
     expect(request.request.params.has('limit')).toBe(false);
+    expect(request.request.params.has('identified')).toBe(false);
     request.flush([]);
   });
 
@@ -51,6 +52,7 @@ describe('PlayersService', () => {
     expect(request.request.params.get('q')).toBe('Ada');
     expect(request.request.params.get('offset')).toBe('25');
     expect(request.request.params.has('limit')).toBe(false);
+    expect(request.request.params.has('identified')).toBe(false);
     request.flush([]);
   });
 
@@ -62,6 +64,27 @@ describe('PlayersService', () => {
     expect(request.request.params.get('game')).toBe('atlas');
     expect(request.request.params.get('q')).toBe('Pathfinder');
     expect(request.request.params.get('offset')).toBe('25');
+    expect(request.request.params.has('identified')).toBe(false);
+    request.flush([]);
+  });
+
+  it('omits identified on explorer search', () => {
+    service.searchPlayers('atlas', 'Ada').subscribe();
+
+    const request = http.expectOne((call) => call.url === 'http://api/players');
+
+    expect(request.request.params.has('identified')).toBe(false);
+    request.flush([]);
+  });
+
+  it('sends identified=true when searchPlayers is asked for identified players', () => {
+    service.searchPlayers('atlas', 'Ada', 0, true).subscribe();
+
+    const request = http.expectOne((call) => call.url === 'http://api/players');
+
+    expect(request.request.params.get('game')).toBe('atlas');
+    expect(request.request.params.get('q')).toBe('Ada');
+    expect(request.request.params.get('identified')).toBe('true');
     request.flush([]);
   });
 });

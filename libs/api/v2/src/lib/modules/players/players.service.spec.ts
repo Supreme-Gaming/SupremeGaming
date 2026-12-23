@@ -266,6 +266,92 @@ describe('PlayersService', () => {
     expect(stages[limitAt].$limit).toBe(SEARCH_PAGE_DEFAULT_LIMIT);
   });
 
+  it('keeps atlas players with a non-empty steamId when identified is true', async () => {
+    mockSearch([]);
+
+    await service.search({ game: 'atlas', identified: true });
+
+    expect(pipeline()[0].$match).toEqual({
+      $and: [{ game: 'atlas' }, { steamId: { $type: 'string', $ne: '' } }],
+    });
+  });
+
+  it('keeps ark-evolved players with a non-empty steamId when identified is true', async () => {
+    mockSearch([]);
+
+    await service.search({ game: 'ark-evolved', identified: true });
+
+    expect(pipeline()[0].$match).toEqual({
+      $and: [{ game: 'ark-evolved' }, { steamId: { $type: 'string', $ne: '' } }],
+    });
+  });
+
+  it('keeps ark-ascended players with a non-empty eosId when identified is true', async () => {
+    mockSearch([]);
+
+    await service.search({ game: 'ark-ascended', identified: true });
+
+    expect(pipeline()[0].$match).toEqual({
+      $and: [{ game: 'ark-ascended' }, { eosId: { $type: 'string', $ne: '' } }],
+    });
+  });
+
+  it('matches nothing for an unknown game when identified is true', async () => {
+    mockSearch([]);
+
+    await service.search({ game: 'conan', identified: true });
+
+    expect(pipeline()[0].$match).toEqual({
+      $and: [{ game: 'conan' }, { _id: { $in: [] } }],
+    });
+  });
+
+  it('applies the per-game identifier rule when identified is true and game is omitted', async () => {
+    mockSearch([]);
+
+    await service.search({ identified: true });
+
+    expect(pipeline()[0].$match).toEqual({
+      $or: [
+        { game: { $in: ['atlas', 'ark-evolved'] }, steamId: { $type: 'string', $ne: '' } },
+        { game: 'ark-ascended', eosId: { $type: 'string', $ne: '' } },
+      ],
+    });
+  });
+
+  it('keeps q and pagination when identified is true', async () => {
+    mockSearch([]);
+
+    await service.search({ game: 'atlas', q: 'Ada', identified: true, offset: 25, limit: 25 });
+
+    const match = pipeline()[0].$match as { $and: Array<Record<string, unknown>> };
+    const skipAt = pipeline().findIndex((stage) => stage.$skip !== undefined);
+
+    expect(match.$and[0].game).toBe('atlas');
+    expect(match.$and[0].$or).toEqual([
+      { characterName: expect.any(RegExp) },
+      { playerName: expect.any(RegExp) },
+    ]);
+    expect(match.$and[1]).toEqual({ steamId: { $type: 'string', $ne: '' } });
+    expect(pipeline()[skipAt].$skip).toBe(25);
+    expect(pipeline()[skipAt + 1].$limit).toBe(25);
+  });
+
+  it('does not add an identifier match when identified is omitted or false', async () => {
+    mockSearch([]);
+
+    await service.search({ game: 'atlas' });
+
+    expect(pipeline()[0].$match).toEqual({ game: 'atlas' });
+
+    mockSearch([]);
+    playerModel.aggregate.mockClear();
+
+    await service.search({ game: 'atlas', identified: false });
+
+    expect(pipeline()[0].$match).toEqual({ game: 'atlas' });
+  });
+
   it('ors a typed term across name fields and then skips', async () => {
     mockSearch([]);
 

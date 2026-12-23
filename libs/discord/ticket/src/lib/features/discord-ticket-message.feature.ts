@@ -1,13 +1,10 @@
 import { Message, TextChannel, Attachment, PartialMessage } from 'discord.js';
-import { Repository, getRepository } from 'typeorm';
 
-import { TicketEntity } from '../entities/ticket.entity';
-import { TicketMessageEntity } from '../entities/ticket-message.entity';
+import { TicketStore } from '../ticket-store';
 
 import { DiscordServerTicketMessageAttachment } from './discord-ticket-message-attachment.feature';
 
 export class TicketMessage {
-  private _repo: Repository<TicketMessageEntity>;
   private _type: DiscordTicketMessageConstructorOptions['type'];
 
   private _messageContent: string;
@@ -21,7 +18,6 @@ export class TicketMessage {
   private _channelName: string;
 
   constructor(message: Message | PartialMessage, type: DiscordTicketMessageConstructorOptions['type']) {
-    this._repo = getRepository(TicketMessageEntity);
     this._type = type;
 
     this.applyMetadata(message);
@@ -35,11 +31,11 @@ export class TicketMessage {
     }
 
     if (this._type === 'create') {
-      this.createTicketMessage();
+      await this.createTicketMessage();
     } else if (this._type === 'edit') {
-      this.updateTicketMessage();
+      await this.updateTicketMessage();
     } else if (this._type === 'delete') {
-      this.deleteTicketMessage();
+      await this.deleteTicketMessage();
     }
   }
 
@@ -69,23 +65,18 @@ export class TicketMessage {
 
   private async createTicketMessage() {
     try {
-      const existingTicket = await this.getExistingDbTicket();
+      await TicketStore.fromConnection().createMessage({
+        serverId: this._serverId,
+        channelId: this._channelId,
+        createdBy: this._createdBy,
+        authorName: this._authorName,
+        messageId: this._messageId,
+        content: this._messageContent,
+      });
 
-      // the server id and channel id, insert new ticket message into db.
-      if (existingTicket) {
-        this._repo.insert({
-          content: this._messageContent,
-          createdBy: this._createdBy,
-          authorName: this._authorName,
-          messageId: this._messageId,
-          serverId: this._serverId,
-          ticketId: existingTicket.ticketId,
-        });
-
-        // Process any attachments in the message
-        if (this._messageAttachments.length > 0) {
-          new DiscordServerTicketMessageAttachment(this._serverId, this._messageId, this._messageAttachments).insert();
-        }
+      // Process any attachments in the message
+      if (this._messageAttachments.length > 0) {
+        await new DiscordServerTicketMessageAttachment(this._serverId, this._messageId, this._messageAttachments).insert();
       }
     } catch (err) {
       console.log(err);
@@ -100,15 +91,7 @@ export class TicketMessage {
    */
   private async updateTicketMessage() {
     try {
-      const existingMessage = await this.getExistingDbMessage();
-
-      if (existingMessage) {
-        existingMessage.edited = true;
-        existingMessage.content = this._messageContent;
-        existingMessage.updatedAt = new Date();
-
-        getRepository(TicketMessageEntity).save(existingMessage);
-      }
+      await TicketStore.fromConnection().markMessageEdited(this._serverId, this._messageId, this._messageContent);
     } catch (err) {
       console.log(err);
       throw new Error('Error updating ticket message.');
@@ -120,14 +103,7 @@ export class TicketMessage {
    */
   private async deleteTicketMessage() {
     try {
-      const existingMessage = await this.getExistingDbMessage();
-
-      if (existingMessage) {
-        existingMessage.deleted = true;
-        existingMessage.updatedAt = new Date();
-
-        getRepository(TicketMessageEntity).save(existingMessage);
-      }
+      await TicketStore.fromConnection().markMessageDeleted(this._serverId, this._messageId);
     } catch (err) {
       console.log(err);
       throw new Error('Error deleting ticket message.');
@@ -144,39 +120,6 @@ export class TicketMessage {
    */
   private originTicketChannel() {
     return this._channelName.includes('ticket-');
-  }
-
-  /**
-   * Finds an existing db ticket by server id and channel id, if any.
-   *
-   * Server ID and Channel ID represent a compound primary key.
-   */
-  private async getExistingDbTicket() {
-    return await getRepository(TicketEntity).findOne({
-      where: {
-        serverId: this._serverId,
-        channelId: this._channelId,
-      },
-    });
-  }
-
-  /**
-   * Finds an existing db ticket message by server id and message id, if any.
-   *
-   * Both values are assumed to be present in class state since this method is only called
-   * when updating/deleting actions occur.
-   *
-   * @private
-   * @returns
-   * @memberof DiscordServerTicketMessage
-   */
-  private async getExistingDbMessage() {
-    return this._repo.findOne({
-      where: {
-        serverId: this._serverId,
-        messageId: this._messageId,
-      },
-    });
   }
 }
 

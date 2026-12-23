@@ -1,0 +1,34 @@
+# Local MySQL 5.7 for restoring the production dump.
+# Official mysql:5.7 is amd64-only; platform is set so this also runs on ARM hosts.
+#
+# To run:
+#   docker compose -f mysql.docker-compose.yml up -d
+#
+# Restore application schemas from repo root after the container is healthy.
+# Skip the dump's mysql and sys system schemas so local root access stays intact.
+
+services:
+  mysql:
+    image: mysql:5.7
+    platform: linux/amd64
+    container_name: sg-mysql
+    restart: unless-stopped
+    ports:
+      - '3306:3306'
+    environment:
+      MYSQL_ROOT_PASSWORD: localdev
+      MYSQL_ROOT_HOST: '%'
+    volumes:
+      - mysql-data:/var/lib/mysql
+    command:
+      - --character-set-server=latin1
+      - --collation-server=latin1_swedish_ci
+      - --sql-mode=NO_AUTO_VALUE_ON_ZERO
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-plocaldev']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mysql-data:

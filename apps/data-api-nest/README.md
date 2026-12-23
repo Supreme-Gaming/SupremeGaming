@@ -45,7 +45,7 @@ Mongo connects with `autoIndex: false`. `@supremegaming/api/v2` then calls `sync
 import { ApiV2Module, AuthModule, userAuthOptions } from '@supremegaming/api/v2';
 
 @Module({
-  imports: [mongoDb, AuthModule.forRoot(userAuthOptions()), ApiV2Module],
+  imports: [mongoDb, rewardsDb, AuthModule.forRoot(userAuthOptions()), ApiV2Module],
 })
 export class AppModule {}
 ```

@@ -1,5 +1,5 @@
-import { Type } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
 
 import { TrimString } from '@supremegaming/common/nest';
 
@@ -56,4 +56,19 @@ export class PlayerSearchQueryDto extends SearchPageQueryDto {
   @ValidateNested()
   @Type(() => ServerRelationFilterDto)
   public server?: ServerRelationFilterDto;
+
+  @Transform(({ value }) => {
+    if (value === true || value === 'true') {
+      return true;
+    }
+
+    if (value === false || value === 'false') {
+      return false;
+    }
+
+    return value;
+  })
+  @IsOptional()
+  @IsBoolean()
+  public identified?: boolean;
 }
