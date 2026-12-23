@@ -23,6 +23,8 @@ export class AdminIntegrationFormComponent implements OnInit {
   public record?: IntegrationRecord;
   public errorMessage = '';
   public statusMessage = '';
+  public loadReady = false;
+  public loadFailed = false;
 
   public readonly form = this.fb.group({
     host: [INTEGRATION_FORM_DEFAULTS.host, Validators.required],
@@ -50,6 +52,7 @@ export class AdminIntegrationFormComponent implements OnInit {
     this.form.patchValue({ database: this.slot.database });
     this.form.controls.password.setValidators([Validators.required]);
     this.form.controls.password.updateValueAndValidity({ emitEvent: false });
+    this.form.disable({ emitEvent: false });
 
     this.integrations.get(this.slot.key).subscribe({
       next: (record) => {
@@ -63,19 +66,24 @@ export class AdminIntegrationFormComponent implements OnInit {
         });
         this.form.controls.password.clearValidators();
         this.form.controls.password.updateValueAndValidity({ emitEvent: false });
+        this.form.enable({ emitEvent: false });
+        this.loadReady = true;
       },
       error: (error: HttpErrorResponse) => {
         if (error.status === 404) {
+          this.form.enable({ emitEvent: false });
+          this.loadReady = true;
           return;
         }
 
+        this.loadFailed = true;
         this.errorMessage = apiErrorMessage(error, 'Unable to load integration');
       },
     });
   }
 
   public get canSubmit(): boolean {
-    return this.form.valid;
+    return this.loadReady && !this.loadFailed && this.form.valid;
   }
 
   public save(): void {
@@ -94,6 +102,10 @@ export class AdminIntegrationFormComponent implements OnInit {
   }
 
   public test(): void {
+    if (!this.canSubmit) {
+      throw new Error('Integration form is not ready to test');
+    }
+
     this.errorMessage = '';
     this.statusMessage = '';
     this.integrations.test(this.slot.key, this.payload()).subscribe({

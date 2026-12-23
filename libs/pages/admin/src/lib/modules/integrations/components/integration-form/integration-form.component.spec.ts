@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 
 import { IntegrationRecord } from '@supremegaming/common/interfaces';
 import { IntegrationsService } from '@supremegaming/data-access';
@@ -190,5 +190,50 @@ describe('AdminIntegrationFormComponent', () => {
     fixture.nativeElement.querySelector('button[type="submit"]').click();
 
     expect(router.navigate).toHaveBeenCalledWith(['/admin/integrations']);
+  });
+
+  it('blocks save and test until the integration load finishes', async () => {
+    const pending = new Subject<IntegrationRecord>();
+    routeKey = 'asa-donations';
+    integrationsService.get.mockReturnValue(pending.asObservable());
+    await render();
+
+    fixture.componentInstance.form.patchValue({ password: 'shop-secret' });
+    fixture.detectChanges();
+
+    const save: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
+    const testButton: HTMLButtonElement = Array.from(
+      fixture.nativeElement.querySelectorAll('supremegaming-button') as NodeListOf<HTMLElement>
+    )
+      .find((button) => button.textContent?.includes('Test'))
+      ?.querySelector('button') as HTMLButtonElement;
+
+    expect(save.disabled).toBe(true);
+    expect(testButton.disabled).toBe(true);
+    expect(() => fixture.componentInstance.save()).toThrow();
+    expect(() => fixture.componentInstance.test()).toThrow();
+    expect(integrationsService.save).not.toHaveBeenCalled();
+    expect(integrationsService.test).not.toHaveBeenCalled();
+
+    pending.next(storedAsa);
+    pending.complete();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement.querySelector('[formcontrolname="host"]') as HTMLInputElement).value).toBe(
+      'db.internal'
+    );
+    expect(save.disabled).toBe(false);
+  });
+
+  it('does not offer a create form when loading the integration fails', async () => {
+    routeKey = 'asa-donations';
+    integrationsService.get.mockReturnValue(
+      throwError(() => ({ status: 500, error: { message: 'Unable to decrypt stored integration' } }))
+    );
+    await render();
+
+    expect(fixture.nativeElement.textContent).toContain('Unable to decrypt stored integration');
+    expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    expect(integrationsService.save).not.toHaveBeenCalled();
   });
 });

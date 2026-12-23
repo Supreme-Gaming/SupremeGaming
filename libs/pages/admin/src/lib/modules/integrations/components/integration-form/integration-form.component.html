@@ -2,7 +2,7 @@
   <h2>{{ record ? 'Edit' : 'Configure' }} {{ slot?.label }} integration</h2>
 </div>
 
-<form [formGroup]="form" (ngSubmit)="save()">
+<form *ngIf="!loadFailed" [formGroup]="form" (ngSubmit)="save()">
   <label>
     Host
     <input formControlName="host" type="text" />
