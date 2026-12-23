@@ -8,4 +8,5 @@ export enum Permission {
   HostView = 'host.view',
   HostCreate = 'host.create',
   PaymentsRead = 'payments.read',
+  IntegrationsManage = 'integrations.manage',
 }

@@ -5,7 +5,13 @@ import { Model } from 'mongoose';
 import { Permission } from './enum/permissions.enum';
 import { AdministrationUser, AdministrationUserDocument } from './schemas/administration-user.schema';
 
-const NEW_ADMIN_PERMISSIONS = [Permission.AdminView, Permission.HostView, Permission.HostCreate, Permission.PaymentsRead];
+const NEW_ADMIN_PERMISSIONS = [
+  Permission.AdminView,
+  Permission.HostView,
+  Permission.HostCreate,
+  Permission.PaymentsRead,
+  Permission.IntegrationsManage,
+];
 
 @Injectable()
 export class PermissionBackfillService implements OnApplicationBootstrap {

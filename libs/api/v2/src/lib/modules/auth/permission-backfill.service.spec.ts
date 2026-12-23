@@ -28,6 +28,7 @@ describe('PermissionBackfillService', () => {
         Permission.HostView,
         Permission.HostCreate,
         Permission.PaymentsRead,
+        Permission.IntegrationsManage,
       ])
     );
     expect(sudoAdmin.save).toHaveBeenCalled();
@@ -40,6 +41,7 @@ describe('PermissionBackfillService', () => {
         Permission.HostView,
         Permission.HostCreate,
         Permission.PaymentsRead,
+        Permission.IntegrationsManage,
       ],
       save: jest.fn(),
     };
