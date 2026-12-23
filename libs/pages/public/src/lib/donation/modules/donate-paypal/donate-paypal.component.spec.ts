@@ -15,7 +15,7 @@ describe('DonatePaypalComponent', () => {
 
   beforeEach(async () => {
     donationGames = jest.fn().mockReturnValue(
-      of([{ game: 'atlas', integrationKey: 'atlas-donations' }])
+      of([{ game: 'atlas', connectorKey: 'atlas-donations' }])
     );
 
     await TestBed.configureTestingModule({

@@ -1,6 +1,6 @@
 ---
 description: When designing or implementing behavior in this Nx workspace, name the owning library in the answer. Recommend a new library when the work is a separate responsibility, and propose its project name, directory, and import path from the existing path convention.
-alwaysApply: false
+alwaysApply: true
 ---
 
 # Recommend a library home

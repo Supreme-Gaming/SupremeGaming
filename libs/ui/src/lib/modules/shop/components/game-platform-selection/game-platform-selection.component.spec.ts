@@ -14,8 +14,8 @@ describe('GamePlatformSelectionComponent', () => {
   beforeEach(async () => {
     donationGames = jest.fn().mockReturnValue(
       of([
-        { game: 'atlas', integrationKey: 'atlas-donations' },
-        { game: 'ark-evolved', integrationKey: 'ase-donations' },
+        { game: 'atlas', connectorKey: 'atlas-donations' },
+        { game: 'ark-evolved', connectorKey: 'ase-donations' },
       ])
     );
 
@@ -47,8 +47,8 @@ describe('GamePlatformSelectionComponent', () => {
   it('loads enabled donation games from DonationService including ASA', () => {
     donationGames.mockReturnValue(
       of([
-        { game: 'atlas', integrationKey: 'atlas-donations' },
-        { game: 'ark-ascended', integrationKey: 'asa-donations' },
+        { game: 'atlas', connectorKey: 'atlas-donations' },
+        { game: 'ark-ascended', connectorKey: 'asa-donations' },
       ])
     );
 

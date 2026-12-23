@@ -8,8 +8,8 @@ import { Repository } from 'typeorm';
 import { IPayPalRestOrder, LoggerService, PaypalRestService } from '@supremegaming/api/core';
 import { AsaPlayerEntity, PlayerEntity } from '@supremegaming/common/entities/v1';
 
-import { DONATION_INTEGRATIONS, integrationKeyForGame } from '../integrations/donation-integrations';
-import { ShopConnectionManager } from '../integrations/shop-connection.manager';
+import { DONATION_CONNECTORS, connectorKeyForGame } from '../connectors/donation-connectors';
+import { ShopConnectionManager } from '../connectors/shop-connection.manager';
 import { GameServerPlayer, GameServerPlayerDocument } from '../servers/schemas/game-server-player.schema';
 import { summarizeDonation } from './donation-summary';
 import { Donation, DonationDocument } from './schemas/donation.schema';
@@ -219,9 +219,9 @@ export class PaymentsService {
       return null;
     }
 
-    const integrationKey = integrationKeyForGame(gamePlayer.game);
+    const connectorKey = connectorKeyForGame(gamePlayer.game);
 
-    if (!integrationKey) {
+    if (!connectorKey) {
       this.ls.error(
         `disburseDonation(): Unknown donation game ${gamePlayer.game} for player ${donation.playerGuid}`,
         'PaymentsService'
@@ -229,7 +229,7 @@ export class PaymentsService {
       return null;
     }
 
-    const definition = DONATION_INTEGRATIONS[integrationKey];
+    const definition = DONATION_CONNECTORS[connectorKey];
     const identity = gamePlayer[definition.identityField];
 
     if (!identity) {

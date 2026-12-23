@@ -33,7 +33,7 @@ describe('DonationService', () => {
 
   it('loads donation game availability from the v2 API', () => {
     const games: DonationGameAvailability[] = [
-      { game: 'ark-ascended', integrationKey: 'asa-donations' },
+      { game: 'ark-ascended', connectorKey: 'asa-donations' },
     ];
     let result: DonationGameAvailability[] | undefined;
 

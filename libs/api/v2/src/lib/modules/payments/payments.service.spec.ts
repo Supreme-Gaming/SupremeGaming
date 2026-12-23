@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 
 import { LoggerService, PaypalRestService } from '@supremegaming/api/core';
 
-import { ShopConnectionManager } from '../integrations/shop-connection.manager';
+import { ShopConnectionManager } from '../connectors/shop-connection.manager';
 import { GameServerPlayer } from '../servers/schemas/game-server-player.schema';
 import { PaymentsService } from './payments.service';
 import { Donation } from './schemas/donation.schema';
@@ -542,8 +542,8 @@ describe('PaymentsService', () => {
 
   it('returns the manager live donation games', () => {
     const games = [
-      { game: 'ark-evolved', integrationKey: 'ase-donations' },
-      { game: 'ark-ascended', integrationKey: 'asa-donations' },
+      { game: 'ark-evolved', connectorKey: 'ase-donations' },
+      { game: 'ark-ascended', connectorKey: 'asa-donations' },
     ];
     shopConnections.liveDonationGames.mockReturnValue(games);
 

@@ -39,9 +39,9 @@ https://steamcommunity.com/dev/apikey
 
 Mongo connects with `autoIndex: false`. `@supremegaming/api/v2` then calls `syncMongoIndexes` from `@supremegaming/utilities/mongo` on startup so collection indexes match the current schemas.
 
-Startup requires `MONGO_URI` and `INTEGRATIONS_ENCRYPTION_KEY`. The encryption key is required to store shop database passwords.
+Startup requires `MONGO_URI` and `CONNECTORS_ENCRYPTION_KEY`. The encryption key is required to store shop database passwords.
 
-Shop connections now come from Admin Integrations. After boot, enter any existing `REWARDS_DB_*` values there for `ase-donations` and `atlas-donations`. A missing integration turns that game's donations off.
+Shop connections now come from Admin Connectors. After boot, enter any existing `REWARDS_DB_*` values there for `ase-donations` and `atlas-donations`. A missing connector turns that game's donations off.
 
 `AppModule` loads those options through `AuthModule.forRoot`:
 

@@ -12,9 +12,12 @@ Name folders after the resource, not after who uses it.
 - Stylesheets used by more than one component live in `styles/`.
 - Form validators live in `validators/`.
 - Shared types live in `interfaces/`.
-- Create `styles/`, `validators/`, or `interfaces/` only when that kind of file exists.
+- Route guards live in `guards/`.
+- Create `styles/`, `validators/`, `interfaces/`, `guards/`, or `helpers/` only when that kind of file exists.
 - A single helper used by one feature may sit at that feature root beside the module file.
-- The feature folder root keeps the NgModule and routing. Do not drop extra components or shared stylesheets beside the module file.
+- When a feature has two or more helpers, put them in `helpers/`.
+- The feature folder root keeps the NgModule and routing. Do not drop extra components, guards, or shared stylesheets beside the module file.
+- Plans, specs, and task briefs include the target folder tree. Reviewers reject a layout that violates this rule.
 
 ```
 modules/servers/
@@ -27,6 +30,8 @@ modules/servers/
     server-form.scss
   validators/
     server-form.validators.ts
+  guards/
+    servers-manage.guard.ts
 ```
 
 A single-component feature may keep that component in a folder named after the component. Do not add a second component or a shared stylesheet to that same folder.

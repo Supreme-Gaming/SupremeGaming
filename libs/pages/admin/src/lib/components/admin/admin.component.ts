@@ -22,7 +22,7 @@ export class AdminComponent implements OnInit {
   constructor(private readonly sessions: SessionService) {}
 
   public ngOnInit(): void {
-    this.sessions.hasPermission('integrations.manage').subscribe((allowed) => {
+    this.sessions.hasPermission('connectors.manage').subscribe((allowed) => {
       if (!allowed) {
         return;
       }
@@ -33,7 +33,7 @@ export class AdminComponent implements OnInit {
           items: [
             { label: 'Hosts', icon: 'dns', routerLink: ['hosts'] },
             { label: 'Servers', icon: 'sports_esports', routerLink: ['servers'] },
-            { label: 'Integrations', icon: 'cable', routerLink: ['integrations'] },
+            { label: 'Connectors', icon: 'cable', routerLink: ['connectors'] },
           ],
         },
       ];

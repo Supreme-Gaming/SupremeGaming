@@ -57,7 +57,7 @@ describe('PaymentsController', () => {
   });
 
   it('returns live donation games', async () => {
-    const games = [{ game: 'ark-ascended', integrationKey: 'asa-donations' }];
+    const games = [{ game: 'ark-ascended', connectorKey: 'asa-donations' }];
     paymentsService.getDonationGames.mockResolvedValue(games);
 
     await expect(controller.getDonationGames()).resolves.toEqual(games);

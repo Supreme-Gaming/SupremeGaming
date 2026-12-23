@@ -5,7 +5,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { UiDashboardModule } from '@supremegaming/ui';
 
 import { AdminComponent } from './components/admin/admin.component';
-import { IntegrationsManageGuard } from './modules/integrations/integrations-manage.guard';
+import { ConnectorsManageGuard } from './modules/connectors/guards/connectors-manage.guard';
 
 const routes: Routes = [
   {
@@ -36,12 +36,12 @@ const routes: Routes = [
         },
       },
       {
-        path: 'integrations',
-        canActivate: [IntegrationsManageGuard],
-        loadChildren: () => import('./modules/integrations/integrations.module').then((m) => m.AdminIntegrationsModule),
+        path: 'connectors',
+        canActivate: [ConnectorsManageGuard],
+        loadChildren: () => import('./modules/connectors/connectors.module').then((m) => m.AdminConnectorsModule),
         data: {
           meta: {
-            title: 'Admin Integrations',
+            title: 'Admin Connectors',
           },
         },
       },

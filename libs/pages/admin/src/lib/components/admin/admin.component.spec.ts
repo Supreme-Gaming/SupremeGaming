@@ -42,12 +42,12 @@ describe('AdminComponent', () => {
     expect(text).toContain('Servers');
     expect(text).not.toContain('Game Hosts');
     expect(text).not.toContain('Game Servers');
-    expect(text).not.toContain('Integrations');
+    expect(text).not.toContain('Connectors');
     expect(icons).toEqual(['dns', 'sports_esports']);
     expect(fixture.nativeElement.querySelector('.admin-toc a')).toBeNull();
   });
 
-  it('adds the Integrations nav item when the session has integrations.manage', async () => {
+  it('adds the Connectors nav item when the session has connectors.manage', async () => {
     sessions.hasPermission.mockReturnValue(of(true));
     await render();
 
@@ -56,8 +56,8 @@ describe('AdminComponent', () => {
       icon.textContent?.trim()
     );
 
-    expect(sessions.hasPermission).toHaveBeenCalledWith('integrations.manage');
-    expect(text).toContain('Integrations');
+    expect(sessions.hasPermission).toHaveBeenCalledWith('connectors.manage');
+    expect(text).toContain('Connectors');
     expect(icons).toEqual(['dns', 'sports_esports', 'cable']);
   });
 });

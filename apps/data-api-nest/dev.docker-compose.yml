@@ -15,8 +15,8 @@ services:
     ports:
       - ${API_PORT}:${API_PORT}
     environment:
-      # Integrations encryption. Required to store shop database passwords.
-      INTEGRATIONS_ENCRYPTION_KEY: ${INTEGRATIONS_ENCRYPTION_KEY}
+      # Connectors encryption. Required to store shop database passwords.
+      CONNECTORS_ENCRYPTION_KEY: ${CONNECTORS_ENCRYPTION_KEY}
 
       # MongoDB Connection
       MONGO_URI: ${MONGO_URI}

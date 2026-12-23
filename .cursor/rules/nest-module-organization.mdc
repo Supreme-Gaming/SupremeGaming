@@ -1,0 +1,28 @@
+---
+description: Keep Nest feature modules in libs/api organized by resource folders.
+alwaysApply: true
+---
+
+# Nest module organization
+
+Each v2 API resource lives in `libs/api/v2/src/lib/modules/<resource>/`.
+
+- The module file, service, and controller stay at the resource root.
+- Mongoose schemas live in `schemas/`.
+- Request and response DTOs live in `dto/`.
+- Guards live in `guards/`.
+- A helper used only by that resource may sit at the resource root.
+- Shared crypto, secret storage, or other cross-module behavior belongs in its own library once a second module needs it.
+- Persist encrypted secrets as `secretCiphertext`. Write-only request fields keep the secret's real name, such as `password` or `clientSecret`.
+- Plans, specs, and task briefs include the target folder tree. Reviewers reject a layout that violates this rule.
+
+```
+modules/connectors/
+  connectors.module.ts
+  connectors.service.ts
+  connectors.controller.ts
+  schemas/
+    connector.schema.ts
+  dto/
+    upsert-connector.dto.ts
+```
