@@ -80,7 +80,7 @@ export class DonationRecipientSelectionComponent implements OnInit {
         switchMap(([nowTerm, lastTerm]) =>
           iif(
             () => Boolean(this.game) && nowTerm.length > 0 && nowTerm !== lastTerm,
-            this.ps.searchPlayers(this.game, nowTerm).pipe(map((players) => players.slice(0, 10))),
+            this.ps.searchPlayers(this.game, nowTerm, 0, true).pipe(map((players) => players.slice(0, 10))),
             of([])
           )
         ),
