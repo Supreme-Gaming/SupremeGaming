@@ -1,29 +1,34 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+
+import { DonationService } from '@supremegaming/data-access';
 
 import { IDonationGame } from '../../interfaces/shop.interfaces';
+
+const DONATION_GAME_CARDS: Record<string, IDonationGame> = {
+  atlas: { name: 'ATLAS', iconPath: 'assets/images/games/atlas.png', game: 'atlas' },
+  'ark-evolved': { name: 'Ark', iconPath: 'assets/images/games/ark.png', game: 'ark-evolved' },
+  'ark-ascended': { name: 'ARK: Survival Ascended', iconPath: 'assets/images/games/ark-asa.png', game: 'ark-ascended' },
+};
 
 @Component({
   selector: 'supremegaming-game-platform-selection',
   templateUrl: './game-platform-selection.component.html',
   styleUrls: ['./game-platform-selection.component.scss'],
 })
-export class GamePlatformSelectionComponent {
+export class GamePlatformSelectionComponent implements OnInit {
   @Output() public gameSelected = new EventEmitter<IDonationGame>();
 
   @Input() public savedGame: IDonationGame;
 
-  public games: Array<IDonationGame> = [
-    {
-      name: 'ATLAS',
-      iconPath: 'assets/images/games/atlas.png',
-      game: 'atlas',
-    },
-    {
-      name: 'Ark',
-      iconPath: 'assets/images/games/ark.png',
-      game: 'ark-evolved',
-    },
-  ];
+  public games: Array<IDonationGame> = [];
+
+  constructor(private readonly donationService: DonationService) {}
+
+  public ngOnInit() {
+    this.donationService.donationGames().subscribe((availableGames) => {
+      this.games = availableGames.map((availableGame) => DONATION_GAME_CARDS[availableGame.game]);
+    });
+  }
 
   public setActiveGame(game: IDonationGame) {
     this.gameSelected.emit(game);
