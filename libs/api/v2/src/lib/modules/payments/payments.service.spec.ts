@@ -9,13 +9,15 @@ import { of } from 'rxjs';
 import { LoggerService, PaypalRestService } from '@supremegaming/api/core';
 import { PlayerEntity } from '@supremegaming/common/entities/v1';
 
+import { GameServerPlayer } from '../servers/schemas/game-server-player.schema';
 import { PaymentsService } from './payments.service';
 import { Donation } from './schemas/donation.schema';
 import { DonationEvent } from './schemas/donation-event.schema';
 
 const donationId = new Types.ObjectId('507f1f77bcf86cd799439011');
+const playerDocumentId = '507f1f77bcf86cd799439012';
 const steamId = '76561198000000000';
-const playerGuid = `${steamId}-1`;
+const tribeDocumentId = '507f1f77bcf86cd799439013';
 
 const paypalOrder = {
   id: 'PAYPAL-1',
@@ -33,9 +35,9 @@ const paypalOrder = {
       payments: { captures: [{ id: 'CAP-1' }] },
       items: [
         { name: 'IGN:Ada' },
-        { name: `Player Guid:${playerGuid}` },
+        { name: `Player Id:${playerDocumentId}` },
         { name: 'Tribe Name:Tribe' },
-        { name: 'Tribe Guid:tribe-1' },
+        { name: `Tribe Id:${tribeDocumentId}` },
         { name: 'Map:TheIsland' },
         { name: 'Total Points: 150' },
       ],
@@ -66,9 +68,9 @@ function donationRecord(overrides: Record<string, unknown> = {}) {
     processed: 'false',
     game: null,
     characterName: 'Ada',
-    playerGuid,
+    playerGuid: playerDocumentId,
     tribeName: 'Tribe',
-    tribeGuid: 'tribe-1',
+    tribeGuid: tribeDocumentId,
     map: 'TheIsland',
     save: jest.fn(),
     ...overrides,
@@ -95,6 +97,9 @@ describe('PaymentsService', () => {
     findOne: jest.fn(),
     save: jest.fn(),
   };
+  const gamePlayerModel = {
+    findById: jest.fn(),
+  };
   const paypal = {
     getOrderDetails: jest.fn(),
   };
@@ -113,6 +118,7 @@ describe('PaymentsService', () => {
     eventModel.findOne.mockReturnValue(queryResult(null));
     eventModel.create.mockResolvedValue({});
     playerRepo.save.mockImplementation(async (player) => player);
+    gamePlayerModel.findById.mockReturnValue(queryResult({ _id: playerDocumentId, steamId }));
     httpClient.post.mockReturnValue(of({}));
 
     const module: TestingModule = await Test.createTestingModule({
@@ -121,6 +127,7 @@ describe('PaymentsService', () => {
         { provide: getModelToken(Donation.name), useValue: donationModel },
         { provide: getModelToken(DonationEvent.name), useValue: eventModel },
         { provide: getRepositoryToken(PlayerEntity, 'rewards'), useValue: playerRepo },
+        { provide: getModelToken(GameServerPlayer.name), useValue: gamePlayerModel },
         { provide: PaypalRestService, useValue: paypal },
         { provide: LoggerService, useValue: logger },
         { provide: HttpService, useValue: httpClient },
@@ -144,9 +151,9 @@ describe('PaymentsService', () => {
         ppId: paypalOrder.id,
         clientId: 'CAP-1',
         characterName: 'Ada',
-        playerGuid,
+        playerGuid: playerDocumentId,
         tribeName: 'Tribe',
-        tribeGuid: 'tribe-1',
+        tribeGuid: tribeDocumentId,
         map: 'TheIsland',
         total: '10.00',
         processed: 'false',
@@ -154,7 +161,21 @@ describe('PaymentsService', () => {
         payer: paypalOrder.payer,
       })
     );
+    expect(gamePlayerModel.findById).toHaveBeenCalledWith(playerDocumentId);
     expect(playerRepo.findOne).toHaveBeenCalledWith({ where: { SteamId: steamId } });
+  });
+
+  it('grants rewards points using the steamId on the Mongo player document', async () => {
+    const existing = donationRecord();
+    const player = { SteamId: steamId, Points: 25 };
+    donationModel.findOne.mockReturnValue(queryResult(existing));
+    playerRepo.findOne.mockResolvedValue(player);
+
+    await service.getOrderDetails(paypalOrder.id);
+
+    expect(gamePlayerModel.findById).toHaveBeenCalledWith(playerDocumentId);
+    expect(playerRepo.findOne).toHaveBeenCalledWith({ where: { SteamId: steamId } });
+    expect(player.Points).toBe(175);
   });
 
   it('reuses an existing donation with the same ppId', async () => {
@@ -211,6 +232,32 @@ describe('PaymentsService', () => {
     expect(existing.save).not.toHaveBeenCalled();
     expect(playerRepo.save).not.toHaveBeenCalled();
     expect(eventModel.create).not.toHaveBeenCalled();
+    expect(logger.error).toHaveBeenCalled();
+  });
+
+  it('leaves the donation unprocessed when the Mongo player document is missing', async () => {
+    const existing = donationRecord();
+    donationModel.findOne.mockReturnValue(queryResult(existing));
+    gamePlayerModel.findById.mockReturnValue(queryResult(null));
+
+    await service.getOrderDetails(paypalOrder.id);
+
+    expect(playerRepo.findOne).not.toHaveBeenCalled();
+    expect(existing.processed).toBe('false');
+    expect(playerRepo.save).not.toHaveBeenCalled();
+    expect(logger.error).toHaveBeenCalled();
+  });
+
+  it('leaves the donation unprocessed when the Mongo player has no steamId', async () => {
+    const existing = donationRecord();
+    donationModel.findOne.mockReturnValue(queryResult(existing));
+    gamePlayerModel.findById.mockReturnValue(queryResult({ _id: playerDocumentId }));
+
+    await service.getOrderDetails(paypalOrder.id);
+
+    expect(playerRepo.findOne).not.toHaveBeenCalled();
+    expect(existing.processed).toBe('false');
+    expect(playerRepo.save).not.toHaveBeenCalled();
     expect(logger.error).toHaveBeenCalled();
   });
 
@@ -342,9 +389,9 @@ describe('PaymentsService', () => {
         ppId: 'PAYPAL-1',
         clientId: 'CAP-1',
         characterName: 'Ada',
-        playerGuid,
+        playerGuid: playerDocumentId,
         tribeName: 'Tribe',
-        tribeGuid: 'tribe-1',
+        tribeGuid: tribeDocumentId,
         map: 'TheIsland',
         total: '10.00',
         processed: 'true',

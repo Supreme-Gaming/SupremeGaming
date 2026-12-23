@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { IPayPalRestOrder, LoggerService, PaypalRestService } from '@supremegaming/api/core';
 import { PlayerEntity } from '@supremegaming/common/entities/v1';
 
+import { GameServerPlayer, GameServerPlayerDocument } from '../servers/schemas/game-server-player.schema';
 import { summarizeDonation } from './donation-summary';
 import { Donation, DonationDocument } from './schemas/donation.schema';
 import { DonationEvent, DonationEventDocument } from './schemas/donation-event.schema';
@@ -28,6 +29,7 @@ export class PaymentsService {
   constructor(
     @InjectModel(Donation.name) private readonly donationModel: Model<DonationDocument>,
     @InjectModel(DonationEvent.name) private readonly eventModel: Model<DonationEventDocument>,
+    @InjectModel(GameServerPlayer.name) private readonly gamePlayerModel: Model<GameServerPlayerDocument>,
     @InjectRepository(PlayerEntity, 'rewards') private readonly playerRepo: Repository<PlayerEntity>,
     private readonly ls: LoggerService,
     private readonly pp: PaypalRestService,
@@ -103,9 +105,9 @@ export class PaymentsService {
       total: transaction.amount.value || null,
       processed: 'false',
       characterName: this.readItemValue(transaction.items, 'IGN'),
-      playerGuid: this.readItemValue(transaction.items, 'Player Guid'),
+      playerGuid: this.readItemValue(transaction.items, 'Player Id'),
       tribeName: this.readItemValue(transaction.items, 'Tribe Name'),
-      tribeGuid: this.readItemValue(transaction.items, 'Tribe Guid'),
+      tribeGuid: this.readItemValue(transaction.items, 'Tribe Id'),
       map: this.readItemValue(transaction.items, 'Map'),
     };
   }
@@ -139,7 +141,12 @@ export class PaymentsService {
 
     this.ls.debug(`Disbursing donation ${donation._id}`, 'PaymentsService');
 
-    const [steamId] = donation.playerGuid.split('-');
+    const steamId = await this.steamIdForDonation(donation);
+
+    if (!steamId) {
+      return;
+    }
+
     const player = await this.playerRepo.findOne({ where: { SteamId: steamId } });
     const pointTotalToAdd = this.totalPointsFromOrder(donation);
 
@@ -182,6 +189,29 @@ export class PaymentsService {
     } else {
       this.ls.error(`disburseDonation(): Player not found for donation disbursement, ${steamId}`, 'PaymentsService');
     }
+  }
+
+  /** Resolve the rewards Steam ID from the Mongo player document stored on the donation. */
+  private async steamIdForDonation(donation: DonationDocument) {
+    const gamePlayer = await this.gamePlayerModel.findById(donation.playerGuid).exec();
+
+    if (!gamePlayer) {
+      this.ls.error(
+        `disburseDonation(): Player document not found for donation disbursement, ${donation.playerGuid}`,
+        'PaymentsService'
+      );
+      return null;
+    }
+
+    if (!gamePlayer.steamId) {
+      this.ls.error(
+        `disburseDonation(): Player document ${donation.playerGuid} is missing a steamId`,
+        'PaymentsService'
+      );
+      return null;
+    }
+
+    return gamePlayer.steamId;
   }
 
   private async recordGrant(ref: string, details: { oldPoints: number; newPoints: number }) {
