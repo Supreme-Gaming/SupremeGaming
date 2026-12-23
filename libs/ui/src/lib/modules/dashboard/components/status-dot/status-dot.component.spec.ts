@@ -48,6 +48,17 @@ describe('StatusDotComponent', () => {
     expect(fixture.nativeElement.querySelector('.status-dot').classList).toContain('offline');
   });
 
+  it('paints the offline marker failure red', () => {
+    fixture.componentInstance.status = 'offline';
+    fixture.detectChanges();
+
+    const dot: HTMLElement = fixture.nativeElement.querySelector('.status-dot');
+    const styles = getComputedStyle(dot);
+
+    expect(styles.backgroundColor).toBe('rgb(255, 61, 0)');
+    expect(styles.boxShadow).toContain('#ff3d00');
+  });
+
   it('renders the busy marker', () => {
     fixture.componentInstance.status = 'busy';
     fixture.detectChanges();

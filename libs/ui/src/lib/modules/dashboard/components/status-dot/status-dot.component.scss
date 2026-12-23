@@ -18,8 +18,8 @@
   }
 
   &.offline {
-    background: $secondary;
-    box-shadow: 0 0 8px 3px $secondary;
+    background: $failure;
+    box-shadow: 0 0 8px 3px $failure;
   }
 
   &.busy {

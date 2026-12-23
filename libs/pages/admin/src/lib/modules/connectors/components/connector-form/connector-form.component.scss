@@ -6,12 +6,7 @@
 form {
   display: grid;
   gap: 0.85rem;
-  max-width: 24rem;
-  padding: 0.95rem;
-  overflow: hidden;
-  background: $base_lightened;
-  border: 1pt solid lighten($base_lightened, 12%);
-  border-radius: 0.45rem;
+  margin-top: 1rem;
 }
 
 label {

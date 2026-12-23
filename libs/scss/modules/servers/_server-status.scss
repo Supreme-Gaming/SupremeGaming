@@ -20,8 +20,8 @@
     }
 
     &.offline {
-      background: #ff3d00;
-      box-shadow: 0 0 8px 3px #ff3d00;
+      background: $failure;
+      box-shadow: 0 0 8px 3px $failure;
     }
 
     &.busy {

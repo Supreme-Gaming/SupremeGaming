@@ -6,7 +6,7 @@ import { ConnectorRecord, DonationConnectorKey } from '@supremegaming/common/int
 import { ConnectorsService } from '@supremegaming/data-access';
 
 import { apiErrorMessage } from '../../helpers/api-error-message';
-import { DONATION_CONNECTOR_SLOTS, DonationConnectorSlot } from '../../helpers/donation-connector-slots';
+import { DONATION_CONNECTOR_SLOTS } from '../../helpers/donation-connector-slots';
 
 @Component({
   selector: 'supremegaming-admin-connectors',
@@ -50,10 +50,6 @@ export class AdminConnectorsComponent implements OnInit {
         this.errorMessage = apiErrorMessage(error, 'Unable to delete connector');
       },
     });
-  }
-
-  public slotStatus(slot: DonationConnectorSlot): string {
-    return this.recordFor(slot.key) ? 'Configured' : 'Not configured';
   }
 
   private load(): void {

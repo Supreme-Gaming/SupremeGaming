@@ -4,12 +4,7 @@
 
 <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
 
-<article class="connector-slot" *ngFor="let slot of slots; let index = index" [class.alt]="index % 2 === 1">
-  <header class="connector-slot-header">
-    <h3>{{ slot.label }}</h3>
-    <span class="slot-status">{{ slotStatus(slot) }}</span>
-  </header>
-
+<supremegaming-resource-card *ngFor="let slot of slots" [title]="slot.label">
   <div class="slot-metrics" *ngIf="recordFor(slot.key) as record">
     <supremegaming-metric-stat label="Host" [uppercase]="false" [value]="record.host"></supremegaming-metric-stat>
     <supremegaming-metric-stat label="Port" [uppercase]="false" [value]="'' + record.port"></supremegaming-metric-stat>
@@ -33,4 +28,4 @@
       Delete
     </supremegaming-button>
   </div>
-</article>
+</supremegaming-resource-card>
