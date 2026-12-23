@@ -20,9 +20,15 @@ export class DonatePaypalComponent implements OnInit {
   constructor(private readonly ss: ShopService, private readonly ds: DonationService) {}
 
   public ngOnInit() {
-    this.ds.donationGames().subscribe((games) => {
-      this.donationsLoaded = true;
-      this.donationsUnavailable = games.length === 0;
+    this.ds.donationGames().subscribe({
+      next: (games) => {
+        this.donationsLoaded = true;
+        this.donationsUnavailable = games.length === 0;
+      },
+      error: () => {
+        this.donationsLoaded = true;
+        this.donationsUnavailable = true;
+      },
     });
   }
 

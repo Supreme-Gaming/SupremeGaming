@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { catchError, of } from 'rxjs';
 
 import { DonationService } from '@supremegaming/data-access';
 
@@ -25,9 +26,12 @@ export class GamePlatformSelectionComponent implements OnInit {
   constructor(private readonly donationService: DonationService) {}
 
   public ngOnInit() {
-    this.donationService.donationGames().subscribe((availableGames) => {
-      this.games = availableGames.map((availableGame) => DONATION_GAME_CARDS[availableGame.game]);
-    });
+    this.donationService
+      .donationGames()
+      .pipe(catchError(() => of([])))
+      .subscribe((availableGames) => {
+        this.games = availableGames.map((availableGame) => DONATION_GAME_CARDS[availableGame.game]);
+      });
   }
 
   public setActiveGame(game: IDonationGame) {

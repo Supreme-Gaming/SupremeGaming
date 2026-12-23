@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { DonationService } from '@supremegaming/data-access';
 
@@ -71,6 +71,17 @@ describe('GamePlatformSelectionComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
+    expect(fixture.nativeElement.querySelectorAll('.game-card').length).toBe(0);
+  });
+
+  it('leaves games empty when donationGames fails', () => {
+    donationGames.mockReturnValue(throwError(() => new Error('donation games unavailable')));
+
+    fixture = TestBed.createComponent(GamePlatformSelectionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.games).toEqual([]);
     expect(fixture.nativeElement.querySelectorAll('.game-card').length).toBe(0);
   });
 });

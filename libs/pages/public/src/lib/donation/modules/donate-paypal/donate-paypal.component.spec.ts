@@ -1,7 +1,7 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { DonationService } from '@supremegaming/data-access';
 import { ShopService } from '@supremegaming/ui';
@@ -54,6 +54,17 @@ describe('DonatePaypalComponent', () => {
 
   it('shows unavailable copy and hides the wizard when no donation games are live', () => {
     donationGames.mockReturnValue(of([]));
+
+    fixture = TestBed.createComponent(DonatePaypalComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Donations are unavailable.');
+    expect(fixture.nativeElement.querySelector('supremegaming-game-platform-selection')).toBeNull();
+  });
+
+  it('shows unavailable copy and hides the wizard when donationGames fails', () => {
+    donationGames.mockReturnValue(throwError(() => new Error('donation games unavailable')));
 
     fixture = TestBed.createComponent(DonatePaypalComponent);
     component = fixture.componentInstance;
