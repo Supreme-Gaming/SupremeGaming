@@ -39,13 +39,15 @@ https://steamcommunity.com/dev/apikey
 
 Mongo connects with `autoIndex: false`. `@supremegaming/api/v2` then calls `syncMongoIndexes` from `@supremegaming/utilities/mongo` on startup so collection indexes match the current schemas.
 
+Startup requires `MONGO_URI` and `INTEGRATIONS_ENCRYPTION_KEY`. The encryption key is required to store shop database passwords.
+
 `AppModule` loads those options through `AuthModule.forRoot`:
 
 ```ts
 import { ApiV2Module, AuthModule, userAuthOptions } from '@supremegaming/api/v2';
 
 @Module({
-  imports: [mongoDb, rewardsDb, AuthModule.forRoot(userAuthOptions()), ApiV2Module],
+  imports: [mongoDb, AuthModule.forRoot(userAuthOptions()), ApiV2Module],
 })
 export class AppModule {}
 ```

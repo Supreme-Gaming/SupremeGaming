@@ -7,6 +7,7 @@ export * from './lib/modules/hosts/hosts.module';
 export * from './lib/modules/servers/servers.module';
 export * from './lib/modules/payments/payments.module';
 export * from './lib/modules/integrations/integrations.module';
+export { assertIntegrationsEncryptionKey } from './lib/modules/integrations/integration-crypto';
 export * from './lib/modules/payments/payments.dtos';
 
 export * from './lib/modules/auth/types/types';
