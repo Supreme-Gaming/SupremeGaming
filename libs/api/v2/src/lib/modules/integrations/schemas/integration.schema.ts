@@ -5,10 +5,10 @@ import { DonationIntegrationKey } from '@supremegaming/common/interfaces';
 
 @Schema({ timestamps: true, collection: 'integrations' })
 export class Integration {
-  @Prop({ required: true, unique: true })
+  @Prop({ type: String, required: true, unique: true })
   key: DonationIntegrationKey;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   type: 'mariadb';
 
   @Prop({ required: true })
