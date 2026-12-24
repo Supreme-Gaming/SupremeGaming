@@ -28,7 +28,10 @@
           "apps/supremegaming-angular/src/.dockerignore",
           "apps/supremegaming-angular/src/.nginx"
         ],
-        "styles": ["apps/supremegaming-angular/src/styles.scss"],
+        "styles": [
+          "apps/supremegaming-angular/src/theme.css",
+          "apps/supremegaming-angular/src/styles.scss"
+        ],
         "scripts": [],
         "allowedCommonJsDependencies": ["webfontloader"]
       },
