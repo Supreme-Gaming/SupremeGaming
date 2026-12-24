@@ -1,4 +1,3 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -37,12 +36,14 @@ describe('PlayerSearchListComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ReactiveFormsModule, RouterTestingModule, PlayerSearchListComponent],
       providers: [{ provide: PlayersService, useValue: playersService }],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PlayerSearchListComponent);
     component = fixture.componentInstance;
     component.game = 'atlas';
+    component.placeholder = 'Type to search Atlas players by pathfinder name, steam name, steam id, player id, etc.';
+    component.columnsVisible = ['characterName', 'tribeName', 'mapName', 'fileUpdated'];
+    component.columnLabels = ['Pathfinder Name', 'Company', 'Grid', 'Last Online'];
   });
 
   it('searches atlas players with the v2 page API', () => {
@@ -71,5 +72,30 @@ describe('PlayerSearchListComponent', () => {
     expect(playersService.searchPlayers).toHaveBeenNthCalledWith(1, 'atlas', '', 0);
     expect(playersService.searchPlayers).toHaveBeenNthCalledWith(2, 'atlas', '', SEARCH_PAGE_LIMIT);
     expect(component.rows).toHaveLength(SEARCH_PAGE_LIMIT + 1);
+  });
+
+  it('renders a Helm search input and keeps the current placeholder', () => {
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('input[hlmInput], [data-slot="input"]') as HTMLInputElement;
+
+    expect(input).not.toBeNull();
+    expect(input.getAttribute('placeholder')).toBe(
+      'Type to search Atlas players by pathfinder name, steam name, steam id, player id, etc.'
+    );
+    expect(fixture.nativeElement.querySelector('.search-container')).toBeNull();
+  });
+
+  it('renders search results in a Helm table and keeps the current column labels', () => {
+    playersService.searchPlayers.mockReturnValue(of([player('p1')]));
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent;
+
+    expect(fixture.nativeElement.querySelector('table[hlmTable], [data-slot="table"]')).not.toBeNull();
+    expect(text).toContain('Pathfinder Name');
+    expect(text).toContain('Company');
+    expect(text).toContain('Grid');
+    expect(text).toContain('Last Online');
   });
 });

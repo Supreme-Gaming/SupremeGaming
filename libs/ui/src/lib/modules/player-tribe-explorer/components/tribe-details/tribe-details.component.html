@@ -1,15 +1,11 @@
-<div class="overview">
-  @if (tribe | async; as tr) {
-    <div class="details">
-      <div>
-        <div class="name">
-          <h2>{{ tr.name }}</h2>
-        </div>
-      </div>
-      <div>
+<div class="flex flex-col gap-8 md:flex-row">
+  <div class="flex-1">
+    @if (tribe | async; as tr) {
+      <h2 class="mb-4 text-xl font-semibold">{{ tr.name }}</h2>
+      <div class="space-y-2">
         @if ((tribeOwner | async); as owner) {
           <p>
-            <span class="player-attribute">Owner</span>:
+            <span class="font-semibold">Owner</span>:
             @if (owner.id) {
               <a [routerLink]="[playerDetailsRoute, owner.id]">{{ owner.characterName }}</a>
             } @else {
@@ -21,28 +17,28 @@
           <p>{{ tr.mapName }}</p>
         }
       </div>
-      <div class="metadata">
-        <p class="player-attribute-metadata">Tribe ID: <code>{{ tr.tribeId }}</code></p>
+      <div class="text-muted-foreground mt-3 text-sm">
+        <p>Tribe ID: <code>{{ tr.tribeId }}</code></p>
       </div>
-    </div>
-  }
-</div>
+    }
+  </div>
 
-<div class="membership wire-container">
-  @if (game === 'atlas') {
-    <h2>Company Members</h2>
-  }
-  @if (game !== 'atlas') {
-    <h2>Tribe Members</h2>
-  }
+  <div class="flex-[2]">
+    @if (game === 'atlas') {
+      <h2 class="mb-4 text-xl font-semibold">Company Members</h2>
+    }
+    @if (game !== 'atlas') {
+      <h2 class="mb-4 text-xl font-semibold">Tribe Members</h2>
+    }
 
-  <supremegaming-player-table
-    [data]="tribeMembers | async"
-    [showAvatar]="showAvatar"
-    [showCount]="showCount"
-    [columnsVisible]="columnsVisible"
-    [columnLabels]="columnLabels"
-    [playerDetailsRoute]="playerDetailsRoute"
-    [tribeDetailsRoute]="tribeDetailsRoute"
-  ></supremegaming-player-table>
+    <supremegaming-player-table
+      [data]="tribeMembers | async"
+      [showAvatar]="showAvatar"
+      [showCount]="showCount"
+      [columnsVisible]="columnsVisible"
+      [columnLabels]="columnLabels"
+      [playerDetailsRoute]="playerDetailsRoute"
+      [tribeDetailsRoute]="tribeDetailsRoute"
+    ></supremegaming-player-table>
+  </div>
 </div>

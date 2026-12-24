@@ -1,11 +1,39 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, ChangeDetectionStrategy, OnInit } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs/operators';
+
+import { HlmTabsImports } from '@supremegaming/ui/helm/tabs';
 
 @Component({
     selector: 'supremegaming-atlas-players-and-tribes',
     templateUrl: './atlas-players-and-tribes.component.html',
     styleUrls: ['./atlas-players-and-tribes.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, RouterLinkActive, RouterOutlet]
+    imports: [RouterLink, RouterOutlet, HlmTabsImports]
 })
-export class AtlasPlayersAndTribesComponent {}
+export class AtlasPlayersAndTribesComponent implements OnInit {
+  public activeTab = 'online';
+
+  constructor(private readonly router: Router) {}
+
+  public ngOnInit(): void {
+    this.syncTab(this.router.url);
+    this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe((event) => {
+      this.syncTab(event.urlAfterRedirects);
+    });
+  }
+
+  private syncTab(url: string): void {
+    if (url.includes('/pathfinders')) {
+      this.activeTab = 'pathfinders';
+      return;
+    }
+
+    if (url.includes('/companies')) {
+      this.activeTab = 'companies';
+      return;
+    }
+
+    this.activeTab = 'online';
+  }
+}

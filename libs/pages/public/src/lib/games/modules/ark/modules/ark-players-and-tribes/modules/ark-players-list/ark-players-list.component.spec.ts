@@ -1,6 +1,10 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
+import { of } from 'rxjs';
+
+import { PlayersService } from '@supremegaming/data-access';
+import { PlayerSearchListComponent } from '@supremegaming/ui';
 
 import { ArkPlayersListComponent } from './ark-players-list.component';
 
@@ -10,9 +14,8 @@ describe('ArkPlayersListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ArkPlayersListComponent],
-      providers: [{ provide: ActivatedRoute, useValue: { snapshot: { data: { game: 'ark-evolved' } }, parent: null } }],
-      schemas: [NO_ERRORS_SCHEMA],
+      imports: [RouterTestingModule, ArkPlayersListComponent],
+      providers: [{ provide: PlayersService, useValue: { searchPlayers: () => of([]) } }],
     }).compileComponents();
   });
 
@@ -24,5 +27,15 @@ describe('ArkPlayersListComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('keeps the Ark survivor search placeholder and column labels', () => {
+    const list = fixture.debugElement.query(By.directive(PlayerSearchListComponent)).componentInstance;
+
+    expect(list.placeholder).toBe(
+      'Type to search Ark players by character name, steam name, steam id, player id, etc.'
+    );
+    expect(list.columnLabels).toEqual(['Survivor Name', 'Level', 'Tribe Name', 'Map', 'Last Online']);
+    expect(list.columnsVisible).toEqual(['characterName', 'level', 'tribeName', 'mapName', 'fileUpdated']);
   });
 });

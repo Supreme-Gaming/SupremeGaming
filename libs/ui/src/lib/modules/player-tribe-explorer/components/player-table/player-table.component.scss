@@ -1,17 +1,14 @@
-@import 'libs/scss/mixins';
-@import '../../styles/virtual-table';
-
-.character-profile-picture {
-  margin-right: 1.25rem;
-
-  img {
-    height: 1.75rem;
-    width: 1.75rem;
-    border-radius: 99rem;
-  }
+.virtual-row {
+  height: 72px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border);
 }
 
-.name-and-avatar {
-  @include flexbox();
-  @include align-items(center);
+.virtual-row:hover {
+  background: var(--muted);
+}
+
+.list-viewport {
+  height: calc(100vh - 16rem);
+  min-height: 20rem;
 }

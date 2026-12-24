@@ -13,7 +13,7 @@ import { AsyncPipe } from '@angular/common';
 @Component({
     selector: 'supremegaming-tribe-details',
     templateUrl: './tribe-details.component.html',
-    styleUrls: ['../player-details/player-details.component.scss', './tribe-details.component.scss'],
+    styleUrls: ['./tribe-details.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, PlayerTableComponent, AsyncPipe]
 })

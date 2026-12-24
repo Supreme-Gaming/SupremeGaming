@@ -1,4 +1,3 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -35,12 +34,14 @@ describe('TribeSearchListComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ReactiveFormsModule, RouterTestingModule, TribeSearchListComponent],
       providers: [{ provide: TribesService, useValue: tribesService }],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TribeSearchListComponent);
     component = fixture.componentInstance;
     component.game = 'atlas';
+    component.placeholder = 'Type to search Atlas companys by name, company id, etc.';
+    component.columnsVisible = ['name', 'memberCount'];
+    component.columnLabels = ['Company', 'Members'];
   });
 
   it('searches atlas companies with the v2 page API', () => {
@@ -69,5 +70,26 @@ describe('TribeSearchListComponent', () => {
     expect(tribesService.searchTribes).toHaveBeenNthCalledWith(1, 'atlas', '', 0);
     expect(tribesService.searchTribes).toHaveBeenNthCalledWith(2, 'atlas', '', SEARCH_PAGE_LIMIT);
     expect(component.rows).toHaveLength(SEARCH_PAGE_LIMIT + 1);
+  });
+
+  it('renders a Helm search input and keeps the current placeholder', () => {
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('input[hlmInput], [data-slot="input"]') as HTMLInputElement;
+
+    expect(input).not.toBeNull();
+    expect(input.getAttribute('placeholder')).toBe('Type to search Atlas companys by name, company id, etc.');
+    expect(fixture.nativeElement.querySelector('.search-container')).toBeNull();
+  });
+
+  it('renders search results in a Helm table and keeps the current column labels', () => {
+    tribesService.searchTribes.mockReturnValue(of([tribe('t1')]));
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent;
+
+    expect(fixture.nativeElement.querySelector('table[hlmTable], [data-slot="table"]')).not.toBeNull();
+    expect(text).toContain('Company');
+    expect(text).toContain('Members');
   });
 });

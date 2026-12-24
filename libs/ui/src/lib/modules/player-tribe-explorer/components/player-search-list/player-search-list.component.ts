@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 
 import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
+import { HlmInputImports } from '@supremegaming/ui/helm/input';
 
 import { AbstractSearchListComponent } from '../abstract-search-list/abstract-search-list.component';
 import { PlayerTableComponent } from '../player-table/player-table.component';
@@ -14,7 +15,7 @@ import { PlayerTableComponent } from '../player-table/player-table.component';
     templateUrl: './player-search-list.component.html',
     styleUrls: ['./player-search-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, PlayerTableComponent]
+    imports: [ReactiveFormsModule, PlayerTableComponent, HlmInputImports]
 })
 export class PlayerSearchListComponent extends AbstractSearchListComponent<PlayerLookup> implements OnInit {
   constructor(

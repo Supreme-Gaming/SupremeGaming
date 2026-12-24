@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 
 import { TribeLookup } from '@supremegaming/common/interfaces';
 import { TribesService } from '@supremegaming/data-access';
+import { HlmInputImports } from '@supremegaming/ui/helm/input';
 
 import { AbstractSearchListComponent } from '../abstract-search-list/abstract-search-list.component';
 import { TribeTableComponent } from '../tribe-table/tribe-table.component';
@@ -14,7 +15,7 @@ import { TribeTableComponent } from '../tribe-table/tribe-table.component';
     templateUrl: './tribe-search-list.component.html',
     styleUrls: ['./tribe-search-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, TribeTableComponent]
+    imports: [ReactiveFormsModule, TribeTableComponent, HlmInputImports]
 })
 export class TribeSearchListComponent extends AbstractSearchListComponent<TribeLookup> implements OnInit {
   constructor(

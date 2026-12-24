@@ -1,33 +1,27 @@
-<form [formGroup]="form">
-  <div class="search-container">
-    <input formControlName="search" type="text" [placeholder]="placeholder" autofocus />
-  </div>
+<form [formGroup]="form" class="mb-6">
+  <input hlmInput formControlName="search" type="text" [placeholder]="placeholder" autofocus />
 </form>
 
 @if (showResults) {
-  <div class="wire-container">
-    @if (loading && rows.length === 0) {
-      <p>Loading...</p>
-    }
-    @if (rows.length > 0) {
-      <supremegaming-player-table
-        #results
-        [data]="rows"
-        [virtualScroll]="true"
-        [showAvatar]="showAvatar"
-        [showCount]="showCount"
-        [columnsVisible]="columnsVisible"
-        [columnLabels]="columnLabels"
-        [playerDetailsRoute]="playerDetailsRoute"
-        [tribeDetailsRoute]="tribeDetailsRoute"
-        (nearEnd)="loadMore()"
-      ></supremegaming-player-table>
-    }
-  </div>
+  @if (loading && rows.length === 0) {
+    <p>Loading...</p>
+  }
+  @if (rows.length > 0) {
+    <supremegaming-player-table
+      #results
+      [data]="rows"
+      [virtualScroll]="true"
+      [showAvatar]="showAvatar"
+      [showCount]="showCount"
+      [columnsVisible]="columnsVisible"
+      [columnLabels]="columnLabels"
+      [playerDetailsRoute]="playerDetailsRoute"
+      [tribeDetailsRoute]="tribeDetailsRoute"
+      (nearEnd)="loadMore()"
+    ></supremegaming-player-table>
+  }
 }
 
-<div class="search-feedback">
-  @if (showEmpty) {
-    <p>There's nothing here Jim...</p>
-  }
-</div>
+@if (showEmpty) {
+  <p class="text-muted-foreground py-10 text-center text-2xl font-semibold opacity-25">There's nothing here Jim...</p>
+}
