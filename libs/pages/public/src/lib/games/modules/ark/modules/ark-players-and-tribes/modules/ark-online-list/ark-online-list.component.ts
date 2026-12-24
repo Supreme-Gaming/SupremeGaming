@@ -8,9 +8,10 @@ import { ServersService } from '@supremegaming/data-access';
 import { explorerGame } from '../../explorer-game';
 
 @Component({
-  selector: 'supremegaming-ark-online-list',
-  templateUrl: './ark-online-list.component.html',
-  styleUrls: ['./ark-online-list.component.scss'],
+    selector: 'supremegaming-ark-online-list',
+    templateUrl: './ark-online-list.component.html',
+    styleUrls: ['./ark-online-list.component.scss'],
+    standalone: false
 })
 export class ArkOnlineListComponent implements OnInit {
   public game: string;

@@ -7,9 +7,10 @@ import { parseAtlasGridImport } from '../../atlas-grid-import';
 import { AdminGame } from '../game-type-select/game-type-select.component';
 
 @Component({
-  selector: 'supremegaming-server-import-dialog',
-  templateUrl: './server-import-dialog.component.html',
-  styleUrls: ['./server-import-dialog.component.scss'],
+    selector: 'supremegaming-server-import-dialog',
+    templateUrl: './server-import-dialog.component.html',
+    styleUrls: ['./server-import-dialog.component.scss'],
+    standalone: false
 })
 export class ServerImportDialogComponent {
   public selectedGame: AdminGame | '' = '';

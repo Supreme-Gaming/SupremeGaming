@@ -9,9 +9,10 @@ import { apiErrorMessage } from '../../helpers/api-error-message';
 import { DONATION_CONNECTOR_SLOTS } from '../../helpers/donation-connector-slots';
 
 @Component({
-  selector: 'supremegaming-admin-connectors',
-  templateUrl: './connectors.component.html',
-  styleUrls: ['./connectors.component.scss'],
+    selector: 'supremegaming-admin-connectors',
+    templateUrl: './connectors.component.html',
+    styleUrls: ['./connectors.component.scss'],
+    standalone: false
 })
 export class AdminConnectorsComponent implements OnInit {
   public readonly slots = DONATION_CONNECTOR_SLOTS;

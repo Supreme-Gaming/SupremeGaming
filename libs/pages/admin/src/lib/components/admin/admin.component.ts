@@ -4,9 +4,10 @@ import { SessionService } from '@supremegaming/common/ngx/auth';
 import { SectionNavSection } from '@supremegaming/ui';
 
 @Component({
-  selector: 'supremegaming-admin',
-  templateUrl: './admin.component.html',
-  styleUrls: ['./admin.component.scss'],
+    selector: 'supremegaming-admin',
+    templateUrl: './admin.component.html',
+    styleUrls: ['./admin.component.scss'],
+    standalone: false
 })
 export class AdminComponent implements OnInit {
   public tocSections: SectionNavSection[] = [

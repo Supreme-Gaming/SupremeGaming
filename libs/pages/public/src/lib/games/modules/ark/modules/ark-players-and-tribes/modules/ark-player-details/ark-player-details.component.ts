@@ -6,9 +6,10 @@ import { pluck } from 'rxjs/operators';
 import { explorerGame } from '../../explorer-game';
 
 @Component({
-  selector: 'supremegaming-ark-player-details',
-  templateUrl: './ark-player-details.component.html',
-  styleUrls: ['./ark-player-details.component.scss'],
+    selector: 'supremegaming-ark-player-details',
+    templateUrl: './ark-player-details.component.html',
+    styleUrls: ['./ark-player-details.component.scss'],
+    standalone: false
 })
 export class ArkPlayerDetailsComponent implements OnInit {
   public game: string;

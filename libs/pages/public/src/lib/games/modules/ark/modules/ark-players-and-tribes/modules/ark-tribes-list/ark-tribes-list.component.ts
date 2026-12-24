@@ -4,9 +4,10 @@ import { ActivatedRoute } from '@angular/router';
 import { explorerGame } from '../../explorer-game';
 
 @Component({
-  selector: 'supremegaming-ark-tribes-list',
-  templateUrl: './ark-tribes-list.component.html',
-  styleUrls: ['./ark-tribes-list.component.scss'],
+    selector: 'supremegaming-ark-tribes-list',
+    templateUrl: './ark-tribes-list.component.html',
+    styleUrls: ['./ark-tribes-list.component.scss'],
+    standalone: false
 })
 export class ArkTribesListComponent {
   public game: string;

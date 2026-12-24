@@ -5,9 +5,10 @@ import { GameServer } from '@supremegaming/common/interfaces';
 import { ServersService } from '@supremegaming/data-access';
 
 @Component({
-  selector: 'supremegaming-ark-overview',
-  templateUrl: './ark-overview.component.html',
-  styleUrls: ['./ark-overview.component.scss'],
+    selector: 'supremegaming-ark-overview',
+    templateUrl: './ark-overview.component.html',
+    styleUrls: ['./ark-overview.component.scss'],
+    standalone: false
 })
 export class ArkOverviewComponent implements OnInit {
   public servers: Observable<Array<GameServer>>;

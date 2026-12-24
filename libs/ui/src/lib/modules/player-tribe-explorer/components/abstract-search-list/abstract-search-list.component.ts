@@ -10,7 +10,8 @@ import { AbstractResourceTableComponent } from '../abstract-resource-table/abstr
 export const SEARCH_PAGE_LIMIT = 25;
 
 @Component({
-  template: '',
+    template: '',
+    standalone: false
 })
 export abstract class AbstractSearchListComponent<D> extends AbstractResourceTableComponent<D> implements OnInit, OnDestroy {
   /**

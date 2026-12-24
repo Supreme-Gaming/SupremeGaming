@@ -3,9 +3,10 @@ import { Component, OnInit } from '@angular/core';
 import { SessionService, UserSession } from '@supremegaming/common/ngx/auth';
 
 @Component({
-  selector: 'supremegaming-header',
-  templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss'],
+    selector: 'supremegaming-header',
+    templateUrl: './header.component.html',
+    styleUrls: ['./header.component.scss'],
+    standalone: false
 })
 export class HeaderComponent implements OnInit {
   public session: UserSession | null = null;

@@ -3,9 +3,10 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'supremegaming-content-fragment',
-  templateUrl: './content-fragment.component.html',
-  styleUrls: ['./content-fragment.component.scss'],
+    selector: 'supremegaming-content-fragment',
+    templateUrl: './content-fragment.component.html',
+    styleUrls: ['./content-fragment.component.scss'],
+    standalone: false
 })
 export class ContentFragmentComponent implements OnInit {
   @Input()

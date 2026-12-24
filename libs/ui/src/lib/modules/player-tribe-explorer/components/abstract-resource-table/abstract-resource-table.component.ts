@@ -4,7 +4,8 @@ import { Component, EventEmitter, Input, OnChanges, Output, ViewChild } from '@a
 import { AbstractRoutableResourceComponent } from '../abstract-routable-resource/abstract-routable-resource.component';
 
 @Component({
-  template: '',
+    template: '',
+    standalone: false
 })
 export abstract class AbstractResourceTableComponent<T> extends AbstractRoutableResourceComponent implements OnChanges {
   public readonly rowHeight = 72;

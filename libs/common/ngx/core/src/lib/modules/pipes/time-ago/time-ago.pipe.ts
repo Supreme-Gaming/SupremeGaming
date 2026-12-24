@@ -1,8 +1,9 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'timeAgo',
-  pure: false,
+    name: 'timeAgo',
+    pure: false,
+    standalone: false
 })
 export class TimeAgoPipe implements PipeTransform {
   public transform(value: string | Date, now: string | number | Date = Date.now()): string {

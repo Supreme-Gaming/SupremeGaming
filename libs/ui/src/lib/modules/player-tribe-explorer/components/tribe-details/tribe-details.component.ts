@@ -8,9 +8,10 @@ import { TribesService } from '@supremegaming/data-access';
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
 
 @Component({
-  selector: 'supremegaming-tribe-details',
-  templateUrl: './tribe-details.component.html',
-  styleUrls: ['../player-details/player-details.component.scss', './tribe-details.component.scss'],
+    selector: 'supremegaming-tribe-details',
+    templateUrl: './tribe-details.component.html',
+    styleUrls: ['../player-details/player-details.component.scss', './tribe-details.component.scss'],
+    standalone: false
 })
 export class TribeDetailsComponent extends AbstractResourceTableComponent<TribeLookup> implements OnInit {
   @Input()

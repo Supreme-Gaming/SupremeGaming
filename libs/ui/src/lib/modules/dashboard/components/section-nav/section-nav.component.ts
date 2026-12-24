@@ -12,9 +12,10 @@ export interface SectionNavSection {
 }
 
 @Component({
-  selector: 'supremegaming-section-nav',
-  templateUrl: './section-nav.component.html',
-  styleUrls: ['./section-nav.component.scss'],
+    selector: 'supremegaming-section-nav',
+    templateUrl: './section-nav.component.html',
+    styleUrls: ['./section-nav.component.scss'],
+    standalone: false
 })
 export class SectionNavComponent {
   @Input()

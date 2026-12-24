@@ -11,9 +11,10 @@ import { GAME_SERVER_STATUS, ServersService } from '@supremegaming/data-access';
 import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
 @Component({
-  selector: 'supremegaming-server-grid-tile-overview',
-  templateUrl: './server-grid-tile-overview.component.html',
-  styleUrls: ['./server-grid-tile-overview.component.scss'],
+    selector: 'supremegaming-server-grid-tile-overview',
+    templateUrl: './server-grid-tile-overview.component.html',
+    styleUrls: ['./server-grid-tile-overview.component.scss'],
+    standalone: false
 })
 export class ServerGridTileOverviewComponent implements OnInit {
   @Input()

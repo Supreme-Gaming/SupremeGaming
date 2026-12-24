@@ -9,6 +9,7 @@ import { AbstractSearchListComponent, SEARCH_PAGE_LIMIT } from './abstract-searc
 
 @Component({
   template: '',
+  standalone: false,
 })
 class TestSearchListComponent extends AbstractSearchListComponent<string> {
   public pages: Record<number, Array<string>> = {};

@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'atlasGridColumnIndex',
+    name: 'atlasGridColumnIndex',
+    standalone: false
 })
 export class AtlasGridColumnIndexPipe implements PipeTransform {
   transform(name: string, columns: Array<string>): number {

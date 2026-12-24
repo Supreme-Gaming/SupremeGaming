@@ -19,9 +19,10 @@ import { AtlasServerFormComponent } from '../atlas-server-form/atlas-server-form
 import { AdminGame } from '../game-type-select/game-type-select.component';
 
 @Component({
-  selector: 'supremegaming-admin-server-form',
-  templateUrl: './server-form.component.html',
-  styleUrls: ['./server-form.component.scss'],
+    selector: 'supremegaming-admin-server-form',
+    templateUrl: './server-form.component.html',
+    styleUrls: ['./server-form.component.scss'],
+    standalone: false
 })
 export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDestroy {
   @ViewChildren(AtlasServerFormComponent)

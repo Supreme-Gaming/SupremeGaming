@@ -14,9 +14,10 @@ import {
 } from '../../helpers/donation-connector-slots';
 
 @Component({
-  selector: 'supremegaming-admin-connector-form',
-  templateUrl: './connector-form.component.html',
-  styleUrls: ['./connector-form.component.scss'],
+    selector: 'supremegaming-admin-connector-form',
+    templateUrl: './connector-form.component.html',
+    styleUrls: ['./connector-form.component.scss'],
+    standalone: false
 })
 export class AdminConnectorFormComponent implements OnInit {
   public slot!: DonationConnectorSlot;

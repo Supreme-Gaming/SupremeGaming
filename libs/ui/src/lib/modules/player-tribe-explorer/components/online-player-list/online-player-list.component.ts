@@ -8,9 +8,10 @@ import { ServersService } from '@supremegaming/data-access';
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
 
 @Component({
-  selector: 'supremegaming-online-player-list',
-  templateUrl: './online-player-list.component.html',
-  styleUrls: ['./online-player-list.component.scss'],
+    selector: 'supremegaming-online-player-list',
+    templateUrl: './online-player-list.component.html',
+    styleUrls: ['./online-player-list.component.scss'],
+    standalone: false
 })
 export class OnlinePlayerListComponent extends AbstractResourceTableComponent<PlayerLookup> implements OnInit {
   @Input()

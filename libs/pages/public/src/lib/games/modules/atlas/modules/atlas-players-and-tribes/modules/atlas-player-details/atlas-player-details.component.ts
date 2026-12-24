@@ -4,9 +4,10 @@ import { Observable } from 'rxjs';
 import { pluck } from 'rxjs/operators';
 
 @Component({
-  selector: 'supremegaming-atlas-player-details',
-  templateUrl: './atlas-player-details.component.html',
-  styleUrls: ['./atlas-player-details.component.scss'],
+    selector: 'supremegaming-atlas-player-details',
+    templateUrl: './atlas-player-details.component.html',
+    styleUrls: ['./atlas-player-details.component.scss'],
+    standalone: false
 })
 export class AtlasPlayerDetailsComponent implements OnInit {
   public playerId: Observable<string>;

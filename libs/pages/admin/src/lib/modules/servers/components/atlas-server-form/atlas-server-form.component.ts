@@ -13,9 +13,10 @@ import {
 } from '../../validators/server-form.validators';
 
 @Component({
-  selector: 'supremegaming-atlas-server-form',
-  templateUrl: './atlas-server-form.component.html',
-  styleUrls: ['../../styles/server-form.scss'],
+    selector: 'supremegaming-atlas-server-form',
+    templateUrl: './atlas-server-form.component.html',
+    styleUrls: ['../../styles/server-form.scss'],
+    standalone: false
 })
 export class AtlasServerFormComponent implements OnChanges {
   @Input()

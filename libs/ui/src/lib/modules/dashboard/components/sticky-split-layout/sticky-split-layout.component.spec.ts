@@ -10,6 +10,7 @@ import { StickySplitLayoutComponent } from './sticky-split-layout.component';
       <section class="split-view">Host cards</section>
     </supremegaming-sticky-split-layout>
   `,
+  standalone: false,
 })
 class StickySplitLayoutHostComponent {}
 

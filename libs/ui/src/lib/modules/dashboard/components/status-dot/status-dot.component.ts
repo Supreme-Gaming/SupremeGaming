@@ -1,9 +1,10 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'supremegaming-status-dot',
-  templateUrl: './status-dot.component.html',
-  styleUrls: ['./status-dot.component.scss'],
+    selector: 'supremegaming-status-dot',
+    templateUrl: './status-dot.component.html',
+    styleUrls: ['./status-dot.component.scss'],
+    standalone: false
 })
 export class StatusDotComponent {
   @Input()

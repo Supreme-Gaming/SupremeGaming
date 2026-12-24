@@ -6,9 +6,10 @@ import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { DonationService } from '@supremegaming/data-access';
 
 @Component({
-  selector: 'supremegaming-donate-paypal',
-  templateUrl: './donate-paypal.component.html',
-  styleUrls: ['./donate-paypal.component.scss'],
+    selector: 'supremegaming-donate-paypal',
+    templateUrl: './donate-paypal.component.html',
+    styleUrls: ['./donate-paypal.component.scss'],
+    standalone: false
 })
 export class DonatePaypalComponent implements OnInit {
   public selectedGame: Observable<IDonationGame> = this.ss.game;

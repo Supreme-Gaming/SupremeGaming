@@ -8,9 +8,10 @@ import { GameServersService, HostServersService } from '@supremegaming/data-acce
 import { ServerImportDialogComponent } from '../server-import-dialog/server-import-dialog.component';
 
 @Component({
-  selector: 'supremegaming-admin-servers',
-  templateUrl: './servers.component.html',
-  styleUrls: ['./servers.component.scss'],
+    selector: 'supremegaming-admin-servers',
+    templateUrl: './servers.component.html',
+    styleUrls: ['./servers.component.scss'],
+    standalone: false
 })
 export class AdminServersComponent implements OnInit {
   public servers: RegisteredGameServer[] = [];

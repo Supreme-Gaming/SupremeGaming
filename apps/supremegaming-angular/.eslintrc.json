@@ -24,7 +24,8 @@
             "prefix": "sg",
             "style": "kebab-case"
           }
-        ]
+        ],
+        "@angular-eslint/prefer-standalone": "off"
       }
     },
     {

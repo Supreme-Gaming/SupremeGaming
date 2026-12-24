@@ -7,9 +7,10 @@ import { ServersService } from '@supremegaming/data-access';
 import { shareReplay } from 'rxjs/operators';
 
 @Component({
-  selector: 'supremegaming-server-overview',
-  templateUrl: './server-overview.component.html',
-  styleUrls: ['./server-overview.component.scss'],
+    selector: 'supremegaming-server-overview',
+    templateUrl: './server-overview.component.html',
+    styleUrls: ['./server-overview.component.scss'],
+    standalone: false
 })
 export class ServerOverviewComponent implements OnInit {
   @Input()

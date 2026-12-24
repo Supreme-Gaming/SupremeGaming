@@ -2,9 +2,10 @@ import { DialogRef } from '@angular/cdk/dialog';
 import { Component, EventEmitter, Input, Optional, Output } from '@angular/core';
 
 @Component({
-  selector: 'supremegaming-dialog',
-  templateUrl: './dialog.component.html',
-  styleUrls: ['./dialog.component.scss'],
+    selector: 'supremegaming-dialog',
+    templateUrl: './dialog.component.html',
+    styleUrls: ['./dialog.component.scss'],
+    standalone: false
 })
 export class DialogComponent {
   @Input()

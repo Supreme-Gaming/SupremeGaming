@@ -9,9 +9,10 @@ import { TribesService } from '@supremegaming/data-access';
 import { AbstractSearchListComponent } from '../abstract-search-list/abstract-search-list.component';
 
 @Component({
-  selector: 'supremegaming-tribe-search-list',
-  templateUrl: './tribe-search-list.component.html',
-  styleUrls: ['./tribe-search-list.component.scss'],
+    selector: 'supremegaming-tribe-search-list',
+    templateUrl: './tribe-search-list.component.html',
+    styleUrls: ['./tribe-search-list.component.scss'],
+    standalone: false
 })
 export class TribeSearchListComponent extends AbstractSearchListComponent<TribeLookup> implements OnInit {
   constructor(

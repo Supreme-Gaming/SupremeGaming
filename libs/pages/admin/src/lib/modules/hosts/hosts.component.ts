@@ -8,9 +8,10 @@ import { HostServersService } from '@supremegaming/data-access';
 import { formatBytes } from '../../utilities/format-bytes';
 
 @Component({
-  selector: 'supremegaming-admin-hosts',
-  templateUrl: './hosts.component.html',
-  styleUrls: ['./hosts.component.scss'],
+    selector: 'supremegaming-admin-hosts',
+    templateUrl: './hosts.component.html',
+    styleUrls: ['./hosts.component.scss'],
+    standalone: false
 })
 export class AdminHostsComponent implements OnInit, OnDestroy {
   public hosts: HostServerRecord[] = [];

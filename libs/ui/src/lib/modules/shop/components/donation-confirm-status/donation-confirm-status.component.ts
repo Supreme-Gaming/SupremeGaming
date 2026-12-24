@@ -18,9 +18,10 @@ import { IDonationStatus } from '@supremegaming/common/interfaces';
 import { DonationService } from '@supremegaming/data-access';
 
 @Component({
-  selector: 'supremegaming-donation-confirm-status',
-  templateUrl: './donation-confirm-status.component.html',
-  styleUrls: ['./donation-confirm-status.component.scss'],
+    selector: 'supremegaming-donation-confirm-status',
+    templateUrl: './donation-confirm-status.component.html',
+    styleUrls: ['./donation-confirm-status.component.scss'],
+    standalone: false
 })
 export class DonationConfirmStatusComponent implements OnInit {
   public orderId: Observable<string>;

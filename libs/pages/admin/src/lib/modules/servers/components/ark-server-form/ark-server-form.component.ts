@@ -6,9 +6,10 @@ import { AdminGameServerRecord, CreateGameServerPayload, HostServerRecord } from
 import { mongoIdValidator, requiredPortValidators } from '../../validators/server-form.validators';
 
 @Component({
-  selector: 'supremegaming-ark-server-form',
-  templateUrl: './ark-server-form.component.html',
-  styleUrls: ['../../styles/server-form.scss'],
+    selector: 'supremegaming-ark-server-form',
+    templateUrl: './ark-server-form.component.html',
+    styleUrls: ['../../styles/server-form.scss'],
+    standalone: false
 })
 export class ArkServerFormComponent implements OnChanges {
   @Input()

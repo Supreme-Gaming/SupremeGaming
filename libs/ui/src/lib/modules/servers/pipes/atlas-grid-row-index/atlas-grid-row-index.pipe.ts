@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'atlasGridRowIndex',
+    name: 'atlasGridRowIndex',
+    standalone: false
 })
 export class AtlasGridRowIndexPipe implements PipeTransform {
   transform(name: string, rows: Array<string>): number {

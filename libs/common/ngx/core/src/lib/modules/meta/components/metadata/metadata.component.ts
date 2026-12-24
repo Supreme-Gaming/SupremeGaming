@@ -6,8 +6,9 @@ import { MetaService } from '../../meta.service';
 import { EnvironmentService } from '../../../environment/environment.service';
 
 @Component({
-  selector: 'supremegaming-metadata',
-  template: '',
+    selector: 'supremegaming-metadata',
+    template: '',
+    standalone: false
 })
 export class MetadataComponent implements OnInit {
   constructor(

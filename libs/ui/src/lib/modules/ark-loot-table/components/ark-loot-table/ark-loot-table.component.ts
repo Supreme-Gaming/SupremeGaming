@@ -23,9 +23,10 @@ import {
 import { ArkSupplyDropsService } from '@supremegaming/data-access';
 
 @Component({
-  selector: 'supremegaming-ark-loot-table',
-  templateUrl: './ark-loot-table.component.html',
-  styleUrls: ['./ark-loot-table.component.scss'],
+    selector: 'supremegaming-ark-loot-table',
+    templateUrl: './ark-loot-table.component.html',
+    styleUrls: ['./ark-loot-table.component.scss'],
+    standalone: false
 })
 export class ArkLootTableComponent implements OnInit {
   public itemDictionary: Observable<KeyedArkItemDictionary>;

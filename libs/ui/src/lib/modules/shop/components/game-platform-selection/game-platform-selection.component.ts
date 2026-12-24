@@ -12,9 +12,10 @@ const DONATION_GAME_CARDS: Record<string, IDonationGame> = {
 };
 
 @Component({
-  selector: 'supremegaming-game-platform-selection',
-  templateUrl: './game-platform-selection.component.html',
-  styleUrls: ['./game-platform-selection.component.scss'],
+    selector: 'supremegaming-game-platform-selection',
+    templateUrl: './game-platform-selection.component.html',
+    styleUrls: ['./game-platform-selection.component.scss'],
+    standalone: false
 })
 export class GamePlatformSelectionComponent implements OnInit {
   @Output() public gameSelected = new EventEmitter<IDonationGame>();

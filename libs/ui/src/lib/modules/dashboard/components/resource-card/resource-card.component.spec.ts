@@ -14,6 +14,7 @@ import { ResourceCardComponent } from './resource-card.component';
       <span class="metrics">8 GB free</span>
     </supremegaming-resource-card>
   `,
+  standalone: false,
 })
 class ResourceCardHostComponent {}
 

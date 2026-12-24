@@ -3,9 +3,10 @@ import { fromEvent, of } from 'rxjs';
 import { switchMap, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
-  selector: 'supremegaming-header-item',
-  templateUrl: './header-item.component.html',
-  styleUrls: ['./header-item.component.scss'],
+    selector: 'supremegaming-header-item',
+    templateUrl: './header-item.component.html',
+    styleUrls: ['./header-item.component.scss'],
+    standalone: false
 })
 export class HeaderItemComponent implements OnInit {
   @HostBinding('class.active')

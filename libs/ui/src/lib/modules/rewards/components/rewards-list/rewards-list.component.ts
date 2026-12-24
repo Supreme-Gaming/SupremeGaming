@@ -25,9 +25,10 @@ import { RewardsService } from '@supremegaming/data-access';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 
 @Component({
-  selector: 'supremegaming-rewards-list',
-  templateUrl: './rewards-list.component.html',
-  styleUrls: ['./rewards-list.component.scss'],
+    selector: 'supremegaming-rewards-list',
+    templateUrl: './rewards-list.component.html',
+    styleUrls: ['./rewards-list.component.scss'],
+    standalone: false
 })
 export class RewardsListComponent implements OnInit {
   @Input()

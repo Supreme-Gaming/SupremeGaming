@@ -3,9 +3,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ICartItem, IDonationPackage, IDonationPackageEvent } from '../../interfaces/shop.interfaces';
 
 @Component({
-  selector: 'supremegaming-donation-package-selection',
-  templateUrl: './donation-package-selection.component.html',
-  styleUrls: ['./donation-package-selection.component.scss'],
+    selector: 'supremegaming-donation-package-selection',
+    templateUrl: './donation-package-selection.component.html',
+    styleUrls: ['./donation-package-selection.component.scss'],
+    standalone: false
 })
 export class DonationPackageSelectionComponent {
   @Output()

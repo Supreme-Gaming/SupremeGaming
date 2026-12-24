@@ -16,9 +16,10 @@ import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
 
 @Component({
-  selector: 'supremegaming-donation-recipient-selection',
-  templateUrl: './donation-recipient-selection.component.html',
-  styleUrls: ['./donation-recipient-selection.component.scss'],
+    selector: 'supremegaming-donation-recipient-selection',
+    templateUrl: './donation-recipient-selection.component.html',
+    styleUrls: ['./donation-recipient-selection.component.scss'],
+    standalone: false
 })
 export class DonationRecipientSelectionComponent implements OnInit {
   @Input()

@@ -5,9 +5,10 @@ import { GameServer } from '@supremegaming/common/interfaces';
 import { ServersService } from '@supremegaming/data-access';
 
 @Component({
-  selector: 'supremegaming-atlas-online-list',
-  templateUrl: './atlas-online-list.component.html',
-  styleUrls: ['./atlas-online-list.component.scss'],
+    selector: 'supremegaming-atlas-online-list',
+    templateUrl: './atlas-online-list.component.html',
+    styleUrls: ['./atlas-online-list.component.scss'],
+    standalone: false
 })
 export class AtlasOnlineListComponent implements OnInit {
   public servers: Observable<Array<GameServer>>;

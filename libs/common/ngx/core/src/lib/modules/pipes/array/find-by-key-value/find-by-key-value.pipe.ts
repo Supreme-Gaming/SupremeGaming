@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'findByKeyValue',
+    name: 'findByKeyValue',
+    standalone: false
 })
 export class FindByKeyValuePipe<T, U> implements PipeTransform {
   transform(collection: Array<T>, item: Array<T>, key: string, value?: U): unknown {

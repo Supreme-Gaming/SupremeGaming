@@ -8,6 +8,7 @@ import { SectionNavComponent, SectionNavSection } from './section-nav.component'
 
 @Component({
   template: '',
+  standalone: false,
 })
 class BlankRouteComponent {}
 

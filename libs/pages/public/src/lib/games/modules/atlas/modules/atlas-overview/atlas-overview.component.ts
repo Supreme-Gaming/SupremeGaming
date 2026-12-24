@@ -6,9 +6,10 @@ import { ServersService } from '@supremegaming/data-access';
 import { GameServer } from '@supremegaming/common/interfaces';
 
 @Component({
-  selector: 'supremegaming-atlas-overview',
-  templateUrl: './atlas-overview.component.html',
-  styleUrls: ['./atlas-overview.component.scss'],
+    selector: 'supremegaming-atlas-overview',
+    templateUrl: './atlas-overview.component.html',
+    styleUrls: ['./atlas-overview.component.scss'],
+    standalone: false
 })
 export class AtlasOverviewComponent implements OnInit {
   public servers: Observable<Array<GameServer>>;

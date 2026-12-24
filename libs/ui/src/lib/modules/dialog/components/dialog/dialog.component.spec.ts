@@ -9,6 +9,7 @@ import { DialogComponent } from './dialog.component';
       <p>Dialog body</p>
     </supremegaming-dialog>
   `,
+  standalone: false,
 })
 class HostComponent {
   public closed = false;

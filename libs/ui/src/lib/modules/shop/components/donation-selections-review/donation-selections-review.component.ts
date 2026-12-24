@@ -9,9 +9,10 @@ import { EnvironmentService } from '@supremegaming/common/ngx/core';
 import { ICartItem } from '../../interfaces/shop.interfaces';
 
 @Component({
-  selector: 'supremegaming-donation-selections-review',
-  templateUrl: './donation-selections-review.component.html',
-  styleUrls: ['./donation-selections-review.component.scss'],
+    selector: 'supremegaming-donation-selections-review',
+    templateUrl: './donation-selections-review.component.html',
+    styleUrls: ['./donation-selections-review.component.scss'],
+    standalone: false
 })
 export class DonationSelectionsReviewComponent implements OnInit, OnChanges {
   @Input()
