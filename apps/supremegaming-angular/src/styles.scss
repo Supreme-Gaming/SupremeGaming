@@ -137,8 +137,8 @@ section.root {
 //
 // Deep penetrating sub-menu header styles
 //
-.right-content,
-.left-content {
+.right-content#{$helm-legacy-scope},
+.left-content#{$helm-legacy-scope} {
   color: $support;
 
   @include flexbox();

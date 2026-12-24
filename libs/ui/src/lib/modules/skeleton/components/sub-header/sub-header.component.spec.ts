@@ -21,4 +21,11 @@ describe('SubHeaderComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('renders a Helm navigation host around projected links', () => {
+    const fixture = TestBed.createComponent(SubHeaderComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-slot]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.container12')).toBeNull();
+  });
 });
