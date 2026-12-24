@@ -57,27 +57,27 @@ td#{$helm-legacy-scope} {
   margin: 0;
   padding: 0;
 }
-article,
-aside,
-figure,
-figure img,
-figcaption,
-hgroup,
-footer,
-header,
-nav,
-section,
-video,
-object {
+article#{$helm-legacy-scope},
+aside#{$helm-legacy-scope},
+figure#{$helm-legacy-scope},
+figure img#{$helm-legacy-scope},
+figcaption#{$helm-legacy-scope},
+hgroup#{$helm-legacy-scope},
+footer#{$helm-legacy-scope},
+header#{$helm-legacy-scope},
+nav#{$helm-legacy-scope},
+section#{$helm-legacy-scope},
+video#{$helm-legacy-scope},
+object#{$helm-legacy-scope} {
   display: block;
 }
-a img {
+a img#{$helm-legacy-scope} {
   border: 0;
 }
-figure {
+figure#{$helm-legacy-scope} {
   position: relative;
 }
-figure img {
+figure img#{$helm-legacy-scope} {
   width: 100%;
 }
 .container12,

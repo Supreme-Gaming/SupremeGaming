@@ -1,8 +1,10 @@
 @import 'libs/scss/helm-scope';
 
+// Converted Helm flex hosts often lack data-slot, so keep leftover wrap on unconverted helpers only.
+$helm-flex-legacy-wrap-scope: '#{$helm-legacy-scope}:not(.flex-col):not(.flex-wrap):not([class*="items-"]):not([class*="gap-"])';
+
 .flex#{$helm-legacy-scope} {
   @include flexbox();
-  @include flex-wrap(wrap);
 
   &.flex-column {
     @include flex-direction(column);
@@ -47,4 +49,8 @@
   &.self-align {
     @include align-self(stretch);
   }
+}
+
+.flex#{$helm-flex-legacy-wrap-scope} {
+  @include flex-wrap(wrap);
 }
