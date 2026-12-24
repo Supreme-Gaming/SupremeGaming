@@ -6,6 +6,8 @@ export * from './lib/config/user-auth.config';
 export * from './lib/modules/hosts/hosts.module';
 export * from './lib/modules/servers/servers.module';
 export * from './lib/modules/payments/payments.module';
+export * from './lib/modules/connectors/connectors.module';
+export { assertConnectorsEncryptionKey } from './lib/modules/connectors/connector-crypto';
 export * from './lib/modules/payments/payments.dtos';
 
 export * from './lib/modules/auth/types/types';

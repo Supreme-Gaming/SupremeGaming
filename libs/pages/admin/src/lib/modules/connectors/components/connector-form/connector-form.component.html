@@ -1,0 +1,36 @@
+<div class="page-heading">
+  <h2>{{ record ? 'Edit' : 'Configure' }} {{ slot?.label }} connector</h2>
+</div>
+
+<form *ngIf="!loadFailed" [formGroup]="form" (ngSubmit)="save()">
+  <label>
+    Host
+    <input formControlName="host" type="text" />
+  </label>
+  <label>
+    Port
+    <input formControlName="port" type="number" />
+  </label>
+  <label>
+    Username
+    <input formControlName="username" type="text" />
+  </label>
+  <label>
+    Password
+    <input formControlName="password" type="password" autocomplete="new-password" />
+  </label>
+  <label>
+    Database
+    <input formControlName="database" type="text" />
+  </label>
+  <div class="form-actions">
+    <supremegaming-button size="medium" variant="secondary" icon="close" (click)="cancel()">Cancel</supremegaming-button>
+    <supremegaming-button size="medium" variant="secondary" icon="cable" [disabled]="!canSubmit" (click)="test()">
+      Test
+    </supremegaming-button>
+    <supremegaming-button type="submit" size="medium" icon="save" [disabled]="!canSubmit">Save</supremegaming-button>
+  </div>
+</form>
+
+<p *ngIf="statusMessage" class="status">{{ statusMessage }}</p>
+<p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>

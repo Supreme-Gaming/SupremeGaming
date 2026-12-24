@@ -49,6 +49,14 @@ export class DonationRecipientSelectionComponent implements OnInit {
 
   constructor(private readonly ps: PlayersService) {}
 
+  public get identityLabel(): string {
+    return this.game === 'ark-ascended' ? 'EOS ID' : 'Steam ID';
+  }
+
+  public get searchPlaceholder(): string {
+    return `Search by in-game name or ${this.identityLabel}`;
+  }
+
   public ngOnInit() {
     const termChange = this.searchTerm.valueChanges.pipe(shareReplay());
 

@@ -3,7 +3,7 @@ import { NestFactory, Reflector } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import morgan from 'morgan';
 
-import { ResponseValidationInterceptor } from '@supremegaming/api/v2';
+import { assertConnectorsEncryptionKey, ResponseValidationInterceptor } from '@supremegaming/api/v2';
 
 import { AppModule } from './app/app.module';
 import { environment } from './environments/environment';
@@ -11,17 +11,9 @@ import { environment } from './environments/environment';
 /** ASA tribe logs routinely exceed Express's default 100kb JSON limit. */
 const JSON_BODY_LIMIT = '25mb';
 
-const REQUIRED_CONNECTION_ENV = [
-  'MONGO_URI',
-  'REWARDS_DB_TYPE',
-  'REWARDS_DB_HOST',
-  'REWARDS_DB_PORT',
-  'REWARDS_DB_USERNAME',
-  'REWARDS_DB_PASSWORD',
-  'REWARDS_DB_DATABASE',
-] as const;
+const REQUIRED_CONNECTION_ENV = ['MONGO_URI', 'CONNECTORS_ENCRYPTION_KEY'] as const;
 
-/** Fail startup when a required Mongo or rewards connection value is missing. */
+/** Fail startup when a required Mongo or connectors encryption value is missing. */
 function assertRequiredConnectionEnv(): void {
   for (const name of REQUIRED_CONNECTION_ENV) {
     if (process.env[name] === undefined || process.env[name] === '') {
@@ -32,6 +24,7 @@ function assertRequiredConnectionEnv(): void {
 
 async function bootstrap() {
   assertRequiredConnectionEnv();
+  assertConnectorsEncryptionKey();
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,

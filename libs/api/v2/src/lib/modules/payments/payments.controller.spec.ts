@@ -1,4 +1,4 @@
-import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { RequestMethod } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
@@ -13,6 +13,7 @@ describe('PaymentsController', () => {
     getOrderDetails: jest.fn(),
     getPayments: jest.fn(),
     getPaymentDetails: jest.fn(),
+    getDonationGames: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -55,6 +56,22 @@ describe('PaymentsController', () => {
     ]);
   });
 
+  it('returns live donation games', async () => {
+    const games = [{ game: 'ark-ascended', connectorKey: 'asa-donations' }];
+    paymentsService.getDonationGames.mockResolvedValue(games);
+
+    await expect(controller.getDonationGames()).resolves.toEqual(games);
+    expect(paymentsService.getDonationGames).toHaveBeenCalledWith();
+  });
+
+  it('does not require permissions to list donation games', () => {
+    expect(Reflect.getMetadata(PERMISSIONS_KEY, PaymentsController.prototype.getDonationGames)).toBeUndefined();
+  });
+
+  it('does not require guards to list donation games', () => {
+    expect(Reflect.getMetadata(GUARDS_METADATA, PaymentsController.prototype.getDonationGames)).toBeUndefined();
+  });
+
   it('keeps GET / and GET status/:id registered so :id does not capture them', () => {
     const methodNames = Object.getOwnPropertyNames(PaymentsController.prototype).filter((name) => name !== 'constructor');
     const getPaths = methodNames
@@ -74,6 +91,8 @@ describe('PaymentsController', () => {
 
     expect(getPaths).toContain('/');
     expect(getPaths).toContain('status/:id');
+    expect(getPaths).toContain('donation-games');
     expect(getPaths).toContain(':id');
+    expect(getPaths.indexOf('donation-games')).toBeLessThan(getPaths.indexOf(':id'));
   });
 });

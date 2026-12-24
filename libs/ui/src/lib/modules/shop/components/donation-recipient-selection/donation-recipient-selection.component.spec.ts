@@ -36,4 +36,22 @@ describe('DonationRecipientSelectionComponent', () => {
 
     expect(playersService.searchPlayers).toHaveBeenCalledWith('atlas', 'Ada', 0, true);
   }));
+
+  it('uses EOS ID copy when the selected game is ark-ascended', () => {
+    component.game = 'ark-ascended';
+    fixture.detectChanges();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+
+    expect(input.placeholder).toBe('Search by in-game name or EOS ID');
+    expect(fixture.nativeElement.textContent).toContain('EOS ID');
+    expect(fixture.nativeElement.textContent).not.toContain('Steam ID');
+  });
+
+  it('keeps Steam ID copy for atlas recipients', () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+
+    expect(input.placeholder).toBe('Search by in-game name or Steam ID');
+    expect(fixture.nativeElement.textContent).toContain('Steam ID');
+  });
 });

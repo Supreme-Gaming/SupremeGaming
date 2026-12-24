@@ -2,13 +2,12 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HttpService } from '@nestjs/axios';
 import { getModelToken } from '@nestjs/mongoose';
-import { getRepositoryToken } from '@nestjs/typeorm';
 import { Types } from 'mongoose';
 import { of } from 'rxjs';
 
 import { LoggerService, PaypalRestService } from '@supremegaming/api/core';
-import { PlayerEntity } from '@supremegaming/common/entities/v1';
 
+import { ShopConnectionManager } from '../connectors/shop-connection.manager';
 import { GameServerPlayer } from '../servers/schemas/game-server-player.schema';
 import { PaymentsService } from './payments.service';
 import { Donation } from './schemas/donation.schema';
@@ -97,6 +96,10 @@ describe('PaymentsService', () => {
     findOne: jest.fn(),
     save: jest.fn(),
   };
+  const shopConnections = {
+    playerRepository: jest.fn(),
+    liveDonationGames: jest.fn(),
+  };
   const gamePlayerModel = {
     findById: jest.fn(),
   };
@@ -118,7 +121,8 @@ describe('PaymentsService', () => {
     eventModel.findOne.mockReturnValue(queryResult(null));
     eventModel.create.mockResolvedValue({});
     playerRepo.save.mockImplementation(async (player) => player);
-    gamePlayerModel.findById.mockReturnValue(queryResult({ _id: playerDocumentId, steamId }));
+    shopConnections.playerRepository.mockReturnValue(playerRepo);
+    gamePlayerModel.findById.mockReturnValue(queryResult({ _id: playerDocumentId, game: 'ark-evolved', steamId }));
     httpClient.post.mockReturnValue(of({}));
 
     const module: TestingModule = await Test.createTestingModule({
@@ -126,7 +130,7 @@ describe('PaymentsService', () => {
         PaymentsService,
         { provide: getModelToken(Donation.name), useValue: donationModel },
         { provide: getModelToken(DonationEvent.name), useValue: eventModel },
-        { provide: getRepositoryToken(PlayerEntity, 'rewards'), useValue: playerRepo },
+        { provide: ShopConnectionManager, useValue: shopConnections },
         { provide: getModelToken(GameServerPlayer.name), useValue: gamePlayerModel },
         { provide: PaypalRestService, useValue: paypal },
         { provide: LoggerService, useValue: logger },
@@ -162,7 +166,31 @@ describe('PaymentsService', () => {
       })
     );
     expect(gamePlayerModel.findById).toHaveBeenCalledWith(playerDocumentId);
+    expect(shopConnections.playerRepository).toHaveBeenCalledWith('ark-evolved');
     expect(playerRepo.findOne).toHaveBeenCalledWith({ where: { SteamId: steamId } });
+  });
+
+  it('persists game from the Mongo player document', async () => {
+    const created = donationRecord();
+    donationModel.findOne.mockReturnValue(queryResult(null));
+    donationModel.create.mockResolvedValue(created);
+    gamePlayerModel.findById.mockReturnValue(queryResult({ _id: playerDocumentId, game: 'ark-evolved', steamId }));
+    await service.getOrderDetails(paypalOrder.id);
+    expect(donationModel.create).toHaveBeenCalledWith(expect.objectContaining({ game: 'ark-evolved' }));
+  });
+
+  it('credits ASA points by EosId', async () => {
+    const eosId = '00026d7a000000000000000000000000';
+    const existing = donationRecord();
+    const player = { EosId: eosId, Points: 10 };
+    donationModel.findOne.mockReturnValue(queryResult(existing));
+    gamePlayerModel.findById.mockReturnValue(queryResult({ _id: playerDocumentId, game: 'ark-ascended', eosId }));
+    shopConnections.playerRepository.mockReturnValue(playerRepo);
+    playerRepo.findOne.mockResolvedValue(player);
+    await service.getOrderDetails(paypalOrder.id);
+    expect(playerRepo.findOne).toHaveBeenCalledWith({ where: { EosId: eosId } });
+    expect(player.Points).toBe(160);
+    expect(playerRepo.save).toHaveBeenCalledWith(player);
   });
 
   it('grants rewards points using the steamId on the Mongo player document', async () => {
@@ -251,7 +279,7 @@ describe('PaymentsService', () => {
   it('leaves the donation unprocessed when the Mongo player has no steamId', async () => {
     const existing = donationRecord();
     donationModel.findOne.mockReturnValue(queryResult(existing));
-    gamePlayerModel.findById.mockReturnValue(queryResult({ _id: playerDocumentId }));
+    gamePlayerModel.findById.mockReturnValue(queryResult({ _id: playerDocumentId, game: 'ark-evolved' }));
 
     await service.getOrderDetails(paypalOrder.id);
 
@@ -259,6 +287,73 @@ describe('PaymentsService', () => {
     expect(existing.processed).toBe('false');
     expect(playerRepo.save).not.toHaveBeenCalled();
     expect(logger.error).toHaveBeenCalled();
+  });
+
+  it('leaves the donation unprocessed when the ASA Mongo player has no eosId', async () => {
+    const existing = donationRecord();
+    donationModel.findOne.mockReturnValue(queryResult(existing));
+    gamePlayerModel.findById.mockReturnValue(queryResult({ _id: playerDocumentId, game: 'ark-ascended' }));
+
+    await service.getOrderDetails(paypalOrder.id);
+
+    expect(playerRepo.findOne).not.toHaveBeenCalled();
+    expect(existing.processed).toBe('false');
+    expect(playerRepo.save).not.toHaveBeenCalled();
+    expect(logger.error).toHaveBeenCalled();
+  });
+
+  it('leaves the donation unprocessed when the live shop repository is missing', async () => {
+    const existing = donationRecord();
+    donationModel.findOne.mockReturnValue(queryResult(existing));
+    shopConnections.playerRepository.mockReturnValue(null);
+
+    await service.getOrderDetails(paypalOrder.id);
+
+    expect(playerRepo.findOne).not.toHaveBeenCalled();
+    expect(existing.processed).toBe('false');
+    expect(playerRepo.save).not.toHaveBeenCalled();
+    expect(logger.error).toHaveBeenCalled();
+  });
+
+  it('resolves identity from the Mongo player when donation.game is null', async () => {
+    const existing = donationRecord({ game: null });
+    const player = { SteamId: steamId, Points: 25 };
+    donationModel.findOne.mockReturnValue(queryResult(existing));
+    playerRepo.findOne.mockResolvedValue(player);
+
+    await service.getOrderDetails(paypalOrder.id);
+
+    expect(gamePlayerModel.findById).toHaveBeenCalledWith(playerDocumentId);
+    expect(shopConnections.playerRepository).toHaveBeenCalledWith('ark-evolved');
+    expect(playerRepo.findOne).toHaveBeenCalledWith({ where: { SteamId: steamId } });
+    expect(player.Points).toBe(175);
+  });
+
+  it('credits Atlas points by SteamId', async () => {
+    const existing = donationRecord();
+    const player = { SteamId: steamId, Points: 10 };
+    donationModel.findOne.mockReturnValue(queryResult(existing));
+    gamePlayerModel.findById.mockReturnValue(queryResult({ _id: playerDocumentId, game: 'atlas', steamId }));
+    playerRepo.findOne.mockResolvedValue(player);
+
+    await service.getOrderDetails(paypalOrder.id);
+
+    expect(shopConnections.playerRepository).toHaveBeenCalledWith('atlas');
+    expect(playerRepo.findOne).toHaveBeenCalledWith({ where: { SteamId: steamId } });
+    expect(player.Points).toBe(160);
+  });
+
+  it('creates the donation without a game when the Mongo player is missing', async () => {
+    const created = donationRecord();
+    donationModel.findOne.mockReturnValue(queryResult(null));
+    donationModel.create.mockResolvedValue(created);
+    gamePlayerModel.findById.mockReturnValue(queryResult(null));
+
+    await service.getOrderDetails(paypalOrder.id);
+
+    expect(donationModel.create.mock.calls[0][0].game).toBeUndefined();
+    expect(created.processed).toBe('false');
+    expect(playerRepo.save).not.toHaveBeenCalled();
   });
 
   it('leaves the donation unprocessed when the rewards save fails', async () => {
@@ -443,5 +538,16 @@ describe('PaymentsService', () => {
     donationModel.findById.mockReturnValue({ lean: jest.fn().mockReturnValue(queryResult(null)) });
 
     await expect(service.getPaymentDetails(donationId.toString())).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('returns the manager live donation games', () => {
+    const games = [
+      { game: 'ark-evolved', connectorKey: 'ase-donations' },
+      { game: 'ark-ascended', connectorKey: 'asa-donations' },
+    ];
+    shopConnections.liveDonationGames.mockReturnValue(games);
+
+    expect(service.getDonationGames()).toEqual(games);
+    expect(shopConnections.liveDonationGames).toHaveBeenCalledWith();
   });
 });

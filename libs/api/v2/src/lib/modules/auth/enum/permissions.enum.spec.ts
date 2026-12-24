@@ -6,8 +6,9 @@ describe('Permission', () => {
     expect(Permission.HostView).toBe('host.view');
     expect(Permission.HostCreate).toBe('host.create');
     expect(Permission.PaymentsRead).toBe('payments.read');
+    expect(Permission.ConnectorsManage).toBe('connectors.manage');
     expect(Object.values(Permission)).toEqual(
-      expect.arrayContaining(['admin.view', 'host.view', 'host.create', 'payments.read'])
+      expect.arrayContaining(['admin.view', 'host.view', 'host.create', 'payments.read', 'connectors.manage'])
     );
   });
 });

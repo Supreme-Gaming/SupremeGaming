@@ -5,7 +5,13 @@ import { Model } from 'mongoose';
 import { Permission } from './enum/permissions.enum';
 import { AdministrationUser, AdministrationUserDocument } from './schemas/administration-user.schema';
 
-const NEW_ADMIN_PERMISSIONS = [Permission.AdminView, Permission.HostView, Permission.HostCreate, Permission.PaymentsRead];
+const NEW_ADMIN_PERMISSIONS = [
+  Permission.AdminView,
+  Permission.HostView,
+  Permission.HostCreate,
+  Permission.PaymentsRead,
+  Permission.ConnectorsManage,
+];
 
 @Injectable()
 export class PermissionBackfillService implements OnApplicationBootstrap {
@@ -17,8 +23,10 @@ export class PermissionBackfillService implements OnApplicationBootstrap {
     await this.backfill();
   }
 
-  /** Grant the new admin, host, and payments permissions to the sudo admin, the first user in ascending _id order. */
+  /** Rename integrations.manage, then grant missing admin permissions to the sudo admin. */
   public async backfill(): Promise<void> {
+    await this.renameLegacyPermission();
+
     const sudoAdmin = await this.userModel.findOne().sort({ _id: 1 }).exec();
 
     if (!sudoAdmin) {
@@ -35,5 +43,17 @@ export class PermissionBackfillService implements OnApplicationBootstrap {
     sudoAdmin.permissions = [...permissions, ...missing];
     await sudoAdmin.save();
     this.logger.log('Granted new admin permissions to the sudo admin');
+  }
+
+  private async renameLegacyPermission(): Promise<void> {
+    const users = await this.userModel.find({ permissions: 'integrations.manage' }).exec();
+
+    for (const user of users) {
+      const permissions = (user.permissions ?? []).map((permission) =>
+        permission === 'integrations.manage' ? Permission.ConnectorsManage : permission
+      );
+      user.permissions = [...new Set(permissions)];
+      await user.save();
+    }
   }
 }

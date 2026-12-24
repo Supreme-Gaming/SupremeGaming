@@ -23,6 +23,7 @@ Match nearby admin and dashboard UI. Tokens live in `libs/scss/_colors.scss` and
 
 - Body text is `$support`. Muted labels use `$support_darkened`.
 - Accent actions and active states use `$primary`. Errors use `$secondary`.
+- Status-dot offline uses `$failure`.
 - Icons use the existing `material-icons` font, including dialog close (`close`) and accordion chevrons (`expand_more` / `expand_less`).
 
 ## Do not
