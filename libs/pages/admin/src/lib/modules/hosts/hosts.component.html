@@ -7,7 +7,12 @@
     <article hlmCard>
       <div hlmCardHeader>
         <h3 hlmCardTitle>{{ hostTitle(host) }}</h3>
-        <span hlmBadge>{{ statusLabel(host.status) }}</span>
+        <span
+          hlmBadge
+          hlmCardAction
+          [class.bg-success]="host.status === 'ready'"
+          [class.bg-failure]="host.status === 'offline'"
+        >{{ statusLabel(host.status) }}</span>
       </div>
       <div hlmCardContent class="flex flex-col gap-3">
         <div>

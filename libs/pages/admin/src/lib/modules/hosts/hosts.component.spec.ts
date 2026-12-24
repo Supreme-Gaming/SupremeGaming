@@ -56,6 +56,8 @@ describe('AdminHostsComponent', () => {
     expect(fixture.nativeElement.querySelector('supremegaming-usage-bar')).toBeNull();
     expect(fixture.nativeElement.querySelector('[hlmBadge], hlm-badge, [data-slot="badge"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('hlm-progress, [hlmProgress]')).toBeTruthy();
+    expect(statusBadge().classList.contains('bg-success')).toBe(true);
+    expect(statusBadge().classList.contains('bg-failure')).toBe(false);
     expect(heading.textContent).toContain('box-1');
     expect(heading.textContent).not.toContain('agent-1');
     expect(agentMentions).toBe(0);
@@ -74,6 +76,50 @@ describe('AdminHostsComponent', () => {
     expect(text).toContain('RAM');
     expect(text).toContain('Disk /');
     expect(fixture.nativeElement.querySelector('h2')?.textContent).toContain('Game Hosts');
+
+    fixture.destroy();
+  }));
+
+  it('marks ready hosts with success styling', fakeAsync(() => {
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    const badge = statusBadge();
+
+    expect(fixture.nativeElement.textContent).toContain('Host is ready');
+    expect(badge.classList.contains('bg-success')).toBe(true);
+    expect(badge.classList.contains('bg-failure')).toBe(false);
+
+    fixture.destroy();
+  }));
+
+  it('marks offline hosts with failure styling', fakeAsync(() => {
+    hosts.getHosts.mockReturnValue(of([{ ...host, status: 'offline' }]));
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    const badge = statusBadge();
+
+    expect(fixture.nativeElement.textContent).toContain('Host is offline');
+    expect(badge.classList.contains('bg-failure')).toBe(true);
+    expect(badge.classList.contains('bg-success')).toBe(false);
+
+    fixture.destroy();
+  }));
+
+  it('keeps registering hosts on the default badge', fakeAsync(() => {
+    hosts.getHosts.mockReturnValue(of([{ ...host, status: 'registering' }]));
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    const badge = statusBadge();
+
+    expect(fixture.nativeElement.textContent).toContain('Host is registering');
+    expect(badge.classList.contains('bg-success')).toBe(false);
+    expect(badge.classList.contains('bg-failure')).toBe(false);
 
     fixture.destroy();
   }));
@@ -144,4 +190,14 @@ describe('AdminHostsComponent', () => {
 
     fixture.destroy();
   }));
+
+  function statusBadge(): HTMLElement {
+    const badge: HTMLElement | null = fixture.nativeElement.querySelector('[data-slot="badge"]');
+
+    if (!badge) {
+      throw new Error('Host status badge is required');
+    }
+
+    return badge;
+  }
 });
