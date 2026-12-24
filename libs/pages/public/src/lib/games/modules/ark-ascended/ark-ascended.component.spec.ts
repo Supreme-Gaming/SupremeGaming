@@ -1,5 +1,5 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { ArkAscendedComponent } from './ark-ascended.component';
 
@@ -9,8 +9,7 @@ describe('ArkAscendedComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ArkAscendedComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      imports: [RouterTestingModule, ArkAscendedComponent],
     }).compileComponents();
   });
 
@@ -22,5 +21,12 @@ describe('ArkAscendedComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('keeps the ark ascended links without 1140 grid chrome', () => {
+    const text = fixture.nativeElement.textContent;
+
+    expect(text).toContain('Players & Tribes');
+    expect(fixture.nativeElement.querySelector('.column12')).toBeNull();
   });
 });

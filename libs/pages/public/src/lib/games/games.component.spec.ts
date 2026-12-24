@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { GamesComponent } from './games.component';
 
@@ -7,8 +8,8 @@ describe('GamesComponent', () => {
   let fixture: ComponentFixture<GamesComponent>;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({
-      imports: [GamesComponent],
+    await TestBed.configureTestingModule({
+      imports: [RouterTestingModule, GamesComponent],
     }).compileComponents();
   });
 
@@ -20,5 +21,10 @@ describe('GamesComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('renders the games outlet without 1140 grid chrome', () => {
+    expect(fixture.nativeElement.querySelector('.container12')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.column12')).toBeNull();
   });
 });
