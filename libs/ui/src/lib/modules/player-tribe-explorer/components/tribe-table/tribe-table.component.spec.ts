@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
+
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 
 import { TribeLookup } from '@supremegaming/common/interfaces';
 
@@ -62,5 +65,30 @@ describe('TribeTableComponent', () => {
     expect(text).toContain('Tribe Name');
     expect(text).toContain('Members');
     expect(text).toContain('Map');
+  });
+
+  it('puts virtual headers and rows on the same column template', async () => {
+    component.virtualScroll = true;
+    fixture.detectChanges();
+
+    const viewport = fixture.debugElement.query(By.directive(CdkVirtualScrollViewport));
+    const viewportElement = viewport.nativeElement as HTMLElement;
+
+    Object.defineProperty(viewportElement, 'clientHeight', { configurable: true, value: 400 });
+    Object.defineProperty(viewportElement, 'clientWidth', { configurable: true, value: 800 });
+    viewport.componentInstance.checkViewportSize();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const header = fixture.nativeElement.querySelector('.virtual-header') as HTMLElement;
+    const row = fixture.nativeElement.querySelector('.virtual-row') as HTMLElement;
+
+    expect(header).not.toBeNull();
+    expect(row).not.toBeNull();
+    expect(header.style.gridTemplateColumns).toBe(component.columnTemplate);
+    expect(row.style.gridTemplateColumns).toBe(component.columnTemplate);
+    expect(header.style.gridTemplateColumns).toBe(row.style.gridTemplateColumns);
+    expect(component.rowHeight).toBe(72);
   });
 });

@@ -1,3 +1,21 @@
+.virtual-table,
+.virtual-table thead {
+  display: block;
+  width: 100%;
+}
+
+.virtual-header {
+  display: grid;
+  width: 100%;
+  align-items: center;
+}
+
+.virtual-header th {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .virtual-row {
   height: 72px;
   box-sizing: border-box;

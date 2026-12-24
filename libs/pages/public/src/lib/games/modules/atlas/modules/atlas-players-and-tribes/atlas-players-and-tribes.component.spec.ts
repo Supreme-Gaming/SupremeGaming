@@ -1,7 +1,15 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { AtlasPlayersAndTribesComponent } from './atlas-players-and-tribes.component';
+
+@Component({
+  template: '',
+  standalone: true,
+})
+class BlankRouteComponent {}
 
 describe('AtlasPlayersAndTribesComponent', () => {
   let component: AtlasPlayersAndTribesComponent;
@@ -9,7 +17,14 @@ describe('AtlasPlayersAndTribesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, AtlasPlayersAndTribesComponent],
+      imports: [
+        RouterTestingModule.withRoutes([
+          { path: '', component: BlankRouteComponent },
+          { path: 'pathfinders', component: BlankRouteComponent },
+          { path: 'companies', component: BlankRouteComponent },
+        ]),
+        AtlasPlayersAndTribesComponent,
+      ],
     }).compileComponents();
   });
 
@@ -34,5 +49,17 @@ describe('AtlasPlayersAndTribesComponent', () => {
     expect(text).toContain('Companies');
     expect(fixture.nativeElement.querySelector('.tabs')).toBeNull();
     expect(fixture.nativeElement.querySelector('.tab')).toBeNull();
+  });
+
+  it('stops updating the active tab from router events after destroy', async () => {
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/pathfinders');
+    expect(component.activeTab).toBe('pathfinders');
+
+    fixture.destroy();
+
+    await router.navigateByUrl('/companies');
+    expect(component.activeTab).toBe('pathfinders');
   });
 });

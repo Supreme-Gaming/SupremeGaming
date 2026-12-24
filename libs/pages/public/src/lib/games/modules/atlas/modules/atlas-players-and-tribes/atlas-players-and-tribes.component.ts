@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DestroyRef, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
@@ -14,13 +15,21 @@ import { HlmTabsImports } from '@supremegaming/ui/helm/tabs';
 export class AtlasPlayersAndTribesComponent implements OnInit {
   public activeTab = 'online';
 
-  constructor(private readonly router: Router) {}
+  constructor(
+    private readonly router: Router,
+    private readonly destroyRef: DestroyRef
+  ) {}
 
   public ngOnInit(): void {
     this.syncTab(this.router.url);
-    this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe((event) => {
-      this.syncTab(event.urlAfterRedirects);
-    });
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((event) => {
+        this.syncTab(event.urlAfterRedirects);
+      });
   }
 
   private syncTab(url: string): void {

@@ -1,8 +1,8 @@
 @if (virtualScroll) {
   <div hlmTableContainer>
-    <table hlmTable>
+    <table hlmTable class="virtual-table">
       <thead hlmTHead>
-        <tr hlmTr>
+        <tr hlmTr class="virtual-header" [style.grid-template-columns]="columnTemplate">
           @if (showCount) {
             <th hlmTh>#</th>
           }
