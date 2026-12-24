@@ -89,4 +89,72 @@ describe('ArkPlayersAndTribesComponent', () => {
     expect(triggers[0].getAttribute('aria-selected')).toBe('true');
     expect(triggers[1].getAttribute('aria-selected')).toBe('false');
   });
+
+  it('opens the focused unselected tab with Enter', async () => {
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const triggers = Array.from(
+      fixture.nativeElement.querySelectorAll('[hlmTabsTrigger], [data-slot="tabs-trigger"]')
+    ) as HTMLElement[];
+    const tabList = fixture.nativeElement.querySelector('[hlmTabsList], [data-slot="tabs-list"]') as HTMLElement;
+
+    triggers[0].focus();
+    triggers[0].dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+
+    const arrowRight = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true });
+    Object.defineProperty(arrowRight, 'keyCode', { get: () => 39 });
+    tabList.dispatchEvent(arrowRight);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.activeTab).toBe('online');
+    expect(router.url).toBe('/');
+    expect(document.activeElement).toBe(triggers[1]);
+
+    triggers[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/survivors');
+    expect(component.activeTab).toBe('survivors');
+    expect(triggers[1].getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('opens the focused unselected tab with Space', async () => {
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const triggers = Array.from(
+      fixture.nativeElement.querySelectorAll('[hlmTabsTrigger], [data-slot="tabs-trigger"]')
+    ) as HTMLElement[];
+    const tabList = fixture.nativeElement.querySelector('[hlmTabsList], [data-slot="tabs-list"]') as HTMLElement;
+
+    triggers[0].focus();
+    triggers[0].dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+
+    const arrowRight = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true });
+    Object.defineProperty(arrowRight, 'keyCode', { get: () => 39 });
+    tabList.dispatchEvent(arrowRight);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.activeTab).toBe('online');
+    expect(router.url).toBe('/');
+    expect(document.activeElement).toBe(triggers[1]);
+
+    triggers[1].dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/survivors');
+    expect(component.activeTab).toBe('survivors');
+    expect(triggers[1].getAttribute('aria-selected')).toBe('true');
+  });
 });

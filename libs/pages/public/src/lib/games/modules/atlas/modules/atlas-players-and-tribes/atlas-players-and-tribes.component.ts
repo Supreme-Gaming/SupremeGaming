@@ -45,4 +45,16 @@ export class AtlasPlayersAndTribesComponent implements OnInit {
 
     this.activeTab = 'online';
   }
+
+  /** Opens the focused explorer tab the same way a click does. */
+  public openFocusedTab(event: Event): void {
+    const trigger = (event.target as HTMLElement | null)?.closest('a');
+
+    if (!trigger) {
+      return;
+    }
+
+    event.preventDefault();
+    trigger.click();
+  }
 }

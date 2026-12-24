@@ -1,5 +1,5 @@
 <div hlmTabs [tab]="activeTab" activationMode="manual" class="mb-6">
-  <div hlmTabsList>
+  <div hlmTabsList (keydown.enter)="openFocusedTab($event)" (keydown.space)="openFocusedTab($event)">
     <a hlmTabsTrigger="online" [routerLink]="['./']">Online Players</a>
     <a hlmTabsTrigger="pathfinders" [routerLink]="['./pathfinders']">Pathfinders</a>
     <a hlmTabsTrigger="companies" [routerLink]="['./companies']">Companies</a>
