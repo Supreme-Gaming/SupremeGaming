@@ -76,33 +76,29 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "supremegaming-angular:build"
+        "buildTarget": "supremegaming-angular:build"
       },
       "configurations": {
         "production": {
-          "browserTarget": "supremegaming-angular:build:production"
+          "buildTarget": "supremegaming-angular:build:production"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "supremegaming-angular:build"
+        "buildTarget": "supremegaming-angular:build"
       }
     },
     "lint": {
-      "executor": "@nx/linter:eslint",
-      "options": {
-        "lintFilePatterns": ["apps/supremegaming-angular/src/**/*.ts", "apps/supremegaming-angular/src/**/*.html"]
-      },
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"]
     },
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/apps/supremegaming-angular"],
       "options": {
-        "jestConfig": "apps/supremegaming-angular/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "apps/supremegaming-angular/jest.config.ts"
       }
     }
   },

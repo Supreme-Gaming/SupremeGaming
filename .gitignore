@@ -51,3 +51,4 @@ secrets.ts
 # Working files
 scratch/
 docs/superpowers/
+.nx/cache

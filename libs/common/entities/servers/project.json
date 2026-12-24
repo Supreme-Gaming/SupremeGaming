@@ -6,18 +6,14 @@
   "generators": {},
   "targets": {
     "lint": {
-      "executor": "@nx/linter:eslint",
-      "options": {
-        "lintFilePatterns": ["libs/common/entities/servers/**/*.ts"]
-      },
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"]
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/common/entities/servers/jest.config.ts",
-        "tsConfig": "libs/common/entities/servers/tsconfig.spec.json",
-        "passWithNoTests": true
+        "tsConfig": "libs/common/entities/servers/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/coverage/libs/common/entities/servers"]
     }

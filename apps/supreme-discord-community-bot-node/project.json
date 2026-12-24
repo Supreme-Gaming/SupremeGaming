@@ -17,7 +17,8 @@
         ],
         "generatePackageJson": true,
         "target": "node",
-        "compiler": "tsc"
+        "compiler": "tsc",
+        "webpackConfig": "apps/supreme-discord-community-bot-node/webpack.config.js"
       },
       "configurations": {
         "production": {
@@ -51,18 +52,14 @@
       }
     },
     "lint": {
-      "executor": "@nx/linter:eslint",
-      "options": {
-        "lintFilePatterns": ["apps/supreme-discord-community-bot-node/**/*.ts"]
-      },
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"]
     },
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/apps/supreme-discord-community-bot-node"],
       "options": {
-        "jestConfig": "apps/supreme-discord-community-bot-node/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "apps/supreme-discord-community-bot-node/jest.config.ts"
       }
     }
   },

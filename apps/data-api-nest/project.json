@@ -14,7 +14,8 @@
         "tsConfig": "apps/data-api-nest/tsconfig.app.json",
         "assets": ["apps/data-api-nest/src/assets", "apps/data-api-nest/src/Dockerfile"],
         "target": "node",
-        "compiler": "tsc"
+        "compiler": "tsc",
+        "webpackConfig": "apps/data-api-nest/webpack.config.js"
       },
       "configurations": {
         "production": {
@@ -49,18 +50,14 @@
       }
     },
     "lint": {
-      "executor": "@nx/linter:eslint",
-      "options": {
-        "lintFilePatterns": ["apps/data-api-nest/**/*.ts"]
-      },
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"]
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/data-api-nest/jest.config.ts",
-        "tsConfig": "apps/data-api-nest/tsconfig.spec.json",
-        "passWithNoTests": true
+        "tsConfig": "apps/data-api-nest/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/coverage/apps/data-api-nest"]
     }

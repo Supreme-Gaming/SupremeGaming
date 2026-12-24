@@ -6,18 +6,14 @@
   "prefix": "supremegaming",
   "targets": {
     "lint": {
-      "executor": "@nx/linter:eslint",
-      "options": {
-        "lintFilePatterns": ["libs/data-access/src/**/*.ts", "libs/data-access/src/**/*.html"]
-      },
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"]
     },
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/data-access"],
       "options": {
-        "jestConfig": "libs/data-access/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "libs/data-access/jest.config.ts"
       }
     }
   },
