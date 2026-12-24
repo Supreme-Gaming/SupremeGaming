@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/ui/src",
   "prefix": "supremegaming",
+  "tags": [],
   "targets": {
     "lint": {
       "executor": "@nx/eslint:lint",
@@ -13,9 +14,9 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/ui"],
       "options": {
-        "jestConfig": "libs/ui/jest.config.ts"
+        "jestConfig": "libs/ui/jest.config.ts",
+        "tsConfig": "libs/ui/tsconfig.spec.json"
       }
     }
-  },
-  "tags": []
+  }
 }

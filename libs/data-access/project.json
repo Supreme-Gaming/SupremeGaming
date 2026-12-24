@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/data-access/src",
   "prefix": "supremegaming",
+  "tags": [],
   "targets": {
     "lint": {
       "executor": "@nx/eslint:lint",
@@ -13,9 +14,9 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/data-access"],
       "options": {
-        "jestConfig": "libs/data-access/jest.config.ts"
+        "jestConfig": "libs/data-access/jest.config.ts",
+        "tsConfig": "libs/data-access/tsconfig.spec.json"
       }
     }
-  },
-  "tags": []
+  }
 }

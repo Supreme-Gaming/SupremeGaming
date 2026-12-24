@@ -3,6 +3,7 @@
   "$schema": "..\\..\\..\\..\\node_modules\\nx\\schemas\\project-schema.json",
   "sourceRoot": "libs/common/entities/steam/src",
   "projectType": "library",
+  "tags": [],
   "generators": {},
   "targets": {
     "lint": {
@@ -12,11 +13,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/common/entities/steam/jest.config.ts",
-        "tsConfig": "libs/common/entities/steam/tsconfig.spec.json"
+        "jestConfig": "libs/common/entities/steam/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/coverage/libs/common/entities/steam"]
     }
-  },
-  "tags": []
+  }
 }

@@ -3,6 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/supreme-host-agent-node/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@nx/esbuild:esbuild",
@@ -98,6 +99,5 @@
         "jestConfig": "apps/supreme-host-agent-node/jest.config.ts"
       }
     }
-  },
-  "tags": []
+  }
 }

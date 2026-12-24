@@ -4,6 +4,7 @@
   "sourceRoot": "apps/data-api-nest/src",
   "projectType": "application",
   "prefix": "data-api-nest",
+  "tags": [],
   "generators": {},
   "targets": {
     "build": {
@@ -56,11 +57,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "apps/data-api-nest/jest.config.ts",
-        "tsConfig": "apps/data-api-nest/tsconfig.spec.json"
+        "jestConfig": "apps/data-api-nest/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/coverage/apps/data-api-nest"]
     }
-  },
-  "tags": []
+  }
 }

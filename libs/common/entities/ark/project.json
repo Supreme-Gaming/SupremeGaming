@@ -3,6 +3,7 @@
   "$schema": "..\\..\\..\\..\\node_modules\\nx\\schemas\\project-schema.json",
   "sourceRoot": "libs/common/entities/ark/src",
   "projectType": "library",
+  "tags": [],
   "generators": {},
   "targets": {
     "lint": {
@@ -12,11 +13,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/common/entities/ark/jest.config.ts",
-        "tsConfig": "libs/common/entities/ark/tsconfig.spec.json"
+        "jestConfig": "libs/common/entities/ark/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/coverage/libs/common/entities/ark"]
     }
-  },
-  "tags": []
+  }
 }

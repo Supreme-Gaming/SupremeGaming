@@ -3,6 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/ini-notifier-node/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@nx/webpack:webpack",
@@ -69,6 +70,5 @@
         "cwd": "dist/apps/ini-notifier-node"
       }
     }
-  },
-  "tags": []
+  }
 }
