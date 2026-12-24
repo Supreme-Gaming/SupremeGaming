@@ -1,7 +1,4 @@
 {
-  "affected": {
-    "defaultBase": "development"
-  },
   "tasksRunnerOptions": {
     "default": {
       "runner": "@nx/workspace/tasks-runners/default",
@@ -66,5 +63,7 @@
     "sharedGlobals": ["{workspaceRoot}/workspace.json", "{workspaceRoot}/tsconfig.base.json", "{workspaceRoot}/nx.json"],
     "production": ["default", "!{projectRoot}/src/test-setup.[jt]s"]
   },
-  "parallel": 1
+  "parallel": 1,
+  "useInferencePlugins": false,
+  "defaultBase": "development"
 }

@@ -52,3 +52,4 @@ secrets.ts
 scratch/
 docs/superpowers/
 .nx/cache
+.nx/workspace-data

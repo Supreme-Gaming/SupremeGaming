@@ -1,7 +1,7 @@
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 import * as WebFont from 'webfontloader';
 
@@ -29,13 +29,11 @@ WebFont.load({
     BrowserAnimationsModule,
     AppRoutingModule,
     UiSkeletonModule,
-    HttpClientModule,
     EnvironmentModule.forRoot({ ...environment, metadata }),
     AuthModule.forRoot(),
-    HttpClientModule,
   ],
   declarations: [AppComponent],
-  providers: [],
+  providers: [provideHttpClient(withInterceptorsFromDi())],
   bootstrap: [AppComponent],
 })
 export class AppModule {}
