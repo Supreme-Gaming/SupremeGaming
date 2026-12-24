@@ -21,4 +21,9 @@ describe('LandingComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('keeps the landing heading without 1140 grid chrome', () => {
+    expect(fixture.nativeElement.textContent).toContain('All the fun, less of the grind');
+    expect(fixture.nativeElement.querySelector('.container12')).toBeNull();
+  });
 });
