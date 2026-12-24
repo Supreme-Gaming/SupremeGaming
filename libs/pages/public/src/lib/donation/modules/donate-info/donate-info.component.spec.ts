@@ -21,4 +21,10 @@ describe('DonateInfoComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('keeps the donation info placeholder on a Helm card', () => {
+    expect(fixture.nativeElement.textContent).toContain('Donation info goes here');
+    expect(fixture.nativeElement.querySelector('[hlmCard], hlm-card')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.container12')).toBeNull();
+  });
 });
