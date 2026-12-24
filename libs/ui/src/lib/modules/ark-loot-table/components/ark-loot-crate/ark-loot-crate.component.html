@@ -9,14 +9,21 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let item of crate.ItemEntries">
-      <td [ngSwitch]="item.source.MinQuantity === item.source.MaxQuantity">
-        <div *ngSwitchCase="true">{{item.source.MinQuantity | number}}</div>
-        <div *ngSwitchDefault>{{item.source.MinQuantity | number}}-{{item.source.MaxQuantity | number}}</div>
-      </td>
-
-      <td>{{item.mapped?.Type}}</td>
-      <td>{{item.mapped?.ItemName}}</td>
-    </tr>
+    @for (item of crate.ItemEntries; track item) {
+      <tr>
+        <td>
+          @switch (item.source.MinQuantity === item.source.MaxQuantity) {
+            @case (true) {
+              <div>{{item.source.MinQuantity | number}}</div>
+            }
+            @default {
+              <div>{{item.source.MinQuantity | number}}-{{item.source.MaxQuantity | number}}</div>
+            }
+          }
+        </td>
+        <td>{{item.mapped?.Type}}</td>
+        <td>{{item.mapped?.ItemName}}</td>
+      </tr>
+    }
   </tbody>
 </table>

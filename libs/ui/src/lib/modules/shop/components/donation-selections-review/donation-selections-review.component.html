@@ -1,12 +1,12 @@
 <h2 class="trailer-2">Step 4 &mdash; Review &amp; Checkout</h2>
 
-<ng-container *ngIf="cart.length > 0">
+@if (cart.length > 0) {
   <p class="trailer-2">Please review your selections and agreement terms before checkout out with PayPal.</p>
-</ng-container>
+}
 
-<ng-container *ngIf="cart.length === 0">
+@if (cart.length === 0) {
   <p class="trailer-2">There is nothing to review yet. Please ensure you have completed the above steps.</p>
-</ng-container>
+}
 
 <div class="inform-context warn trailer-2">
   <p>
@@ -26,7 +26,7 @@
   </p>
 </div>
 
-<ng-container *ngIf="cart.length > 0">
+@if (cart.length > 0) {
   <div class="wire-container table-container">
     <table class="right-align">
       <thead>
@@ -37,15 +37,15 @@
           <th>Price (USD)</th>
         </tr>
       </thead>
-
       <tbody>
-        <tr *ngFor="let item of cart">
-          <td class="img-row"><img class="product-icon" [src]="item.productImgPath" [alt]="item.name" /></td>
-          <td>{{item.count}}</td>
-          <td>{{item.name}}</td>
-          <td>{{item.price * item.count | currency}}</td>
-        </tr>
-
+        @for (item of cart; track item) {
+          <tr>
+            <td class="img-row"><img class="product-icon" [src]="item.productImgPath" [alt]="item.name" /></td>
+            <td>{{item.count}}</td>
+            <td>{{item.name}}</td>
+            <td>{{item.price * item.count | currency}}</td>
+          </tr>
+        }
         <tr>
           <td></td>
           <td><strong>Total</strong></td>
@@ -55,7 +55,7 @@
       </tbody>
     </table>
   </div>
-</ng-container>
+}
 
 <div class="pp-button-area" [ngClass]="{hidden: cart?.length === 0}">
   <div #PayPalButtonContainer></div>

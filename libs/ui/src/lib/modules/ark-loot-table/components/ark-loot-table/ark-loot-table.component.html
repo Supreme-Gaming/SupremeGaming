@@ -4,20 +4,19 @@
   </div>
 </form>
 
-<ng-container *ngIf="(mappedCrates | async) as crates; else goSpin">
-  <ng-container *ngIf="crates.length > 0; else noResults">
-    <supremegaming-ark-loot-crate *ngFor="let crate of crates" [crate]="crate"></supremegaming-ark-loot-crate>
-  </ng-container>
-
-  <ng-template #noResults>
+@if ((mappedCrates | async); as crates) {
+  @if (crates.length > 0) {
+    @for (crate of crates; track crate) {
+      <supremegaming-ark-loot-crate [crate]="crate"></supremegaming-ark-loot-crate>
+    }
+  } @else {
     <div class="search-feedback">
       <p>There's nothing here Jim...</p>
     </div>
-  </ng-template>
-</ng-container>
-
-<ng-template #goSpin>
+  }
+} @else {
   <div class="search-feedback">
     <p>Crunching numbers....</p>
   </div>
-</ng-template>
+}
+

@@ -1,5 +1,5 @@
 <div class="overview">
-  <ng-container *ngIf="(player | async) as pl">
+  @if ((player | async); as pl) {
     <div class="character-fragment">
       <div class="details">
         <div class="row">
@@ -7,44 +7,52 @@
             <h2>{{ pl.characterName }}</h2>
           </div>
         </div>
-
         <div>
           <div class="tribe-membership">
-            <div *ngIf="game === 'atlas'; else tribeMembership">
-              <div *ngIf="pl.tribeDocumentId; else noCompany">
-                <span class="player-attribute">Company: </span>
-                <a [routerLink]="[tribeDetailsRoute, pl.tribeDocumentId]">{{ pl.tribeName }}</a>
+            @if (game === 'atlas') {
+              <div>
+                @if (pl.tribeDocumentId) {
+                  <div>
+                    <span class="player-attribute">Company: </span>
+                    <a [routerLink]="[tribeDetailsRoute, pl.tribeDocumentId]">{{ pl.tribeName }}</a>
+                  </div>
+                } @else {
+                  <span class="player-attribute">Company: </span>Not in any company
+                }
               </div>
-              <ng-template #noCompany><span class="player-attribute">Company: </span>Not in any company</ng-template>
-            </div>
-
-            <ng-template #tribeMembership>
-              <div *ngIf="pl.tribeDocumentId; else noTribe">
-                <span class="player-attribute">Tribe: </span>
-                <a [routerLink]="[tribeDetailsRoute, pl.tribeDocumentId]">{{ pl.tribeName }}</a>
-              </div>
-              <ng-template #noTribe><span class="player-attribute">Tribe: </span>Not in any tribe</ng-template>
-            </ng-template>
+            } @else {
+              @if (pl.tribeDocumentId) {
+                <div>
+                  <span class="player-attribute">Tribe: </span>
+                  <a [routerLink]="[tribeDetailsRoute, pl.tribeDocumentId]">{{ pl.tribeName }}</a>
+                </div>
+              } @else {
+                <span class="player-attribute">Tribe: </span>Not in any tribe
+              }
+            }
           </div>
-
-          <p *ngIf="pl.playerName"><span class="player-attribute">Owner</span>: {{ pl.playerName }}</p>
-
-          <p *ngIf="pl.level"><span class="player-attribute">Level: </span>{{ pl.level }}</p>
-
+          @if (pl.playerName) {
+            <p><span class="player-attribute">Owner</span>: {{ pl.playerName }}</p>
+          }
+          @if (pl.level) {
+            <p><span class="player-attribute">Level: </span>{{ pl.level }}</p>
+          }
           <p>
             <span class="player-attribute">{{ game === 'atlas' ? 'Grid' : 'Map' }}: </span>{{ pl.mapName }}
           </p>
-
-          <p *ngIf="pl.fileUpdated"><span class="player-attribute">Last Online</span>: {{ pl.fileUpdated | date : 'short' }}</p>
+          @if (pl.fileUpdated) {
+            <p><span class="player-attribute">Last Online</span>: {{ pl.fileUpdated | date : 'short' }}</p>
+          }
         </div>
-
         <div class="metadata">
-          <p class="player-attribute-metadata" *ngIf="pl.steamId">Steam ID: <code>{{ pl.steamId }}</code></p>
+          @if (pl.steamId) {
+            <p class="player-attribute-metadata">Steam ID: <code>{{ pl.steamId }}</code></p>
+          }
           <p class="player-attribute-metadata">Player ID: <code>{{ pl.playerId }}</code></p>
         </div>
       </div>
     </div>
-  </ng-container>
+  }
 </div>
 
 <div class="alternate-entities wire-container">

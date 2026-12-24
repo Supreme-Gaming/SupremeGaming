@@ -4,57 +4,65 @@
     (valueChange)="selectGame($event)"
   ></supremegaming-admin-game-type-select>
 
-  <p *ngIf="isUnsupportedGame">Import is currently not supported for this game.</p>
+  @if (isUnsupportedGame) {
+    <p>Import is currently not supported for this game.</p>
+  }
 
-  <div *ngIf="isAtlas" class="file-fields">
-    <div
-      class="drop-zone"
-      data-drop-server-grid
-      [class.has-file]="serverGridFile"
-      (dragover)="onDragOver($event)"
-      (drop)="onServerGridDropped($event)"
-      (click)="serverGridInput.click()"
-    >
-      <span class="material-icons drop-icon">upload</span>
-      <p class="drop-title">ServerGrid.json</p>
-      <p class="drop-copy">Drag and Drop or <span>Browse</span> to Upload</p>
-      <p class="drop-hint">Supported format: json</p>
-      <p *ngIf="serverGridFile" class="drop-file">{{ serverGridFile.name }}</p>
-      <input
-        #serverGridInput
-        type="file"
-        accept=".json,application/json"
-        (click)="$event.stopPropagation()"
-        (change)="onServerGridSelected($event)"
-      />
+  @if (isAtlas) {
+    <div class="file-fields">
+      <div
+        class="drop-zone"
+        data-drop-server-grid
+        [class.has-file]="serverGridFile"
+        (dragover)="onDragOver($event)"
+        (drop)="onServerGridDropped($event)"
+        (click)="serverGridInput.click()"
+        >
+        <span class="material-icons drop-icon">upload</span>
+        <p class="drop-title">ServerGrid.json</p>
+        <p class="drop-copy">Drag and Drop or <span>Browse</span> to Upload</p>
+        <p class="drop-hint">Supported format: json</p>
+        @if (serverGridFile) {
+          <p class="drop-file">{{ serverGridFile.name }}</p>
+        }
+        <input
+          #serverGridInput
+          type="file"
+          accept=".json,application/json"
+          (click)="$event.stopPropagation()"
+          (change)="onServerGridSelected($event)"
+          />
+      </div>
+      <div
+        class="drop-zone"
+        data-drop-server-only
+        [class.has-file]="serverOnlyFile"
+        (dragover)="onDragOver($event)"
+        (drop)="onServerOnlyDropped($event)"
+        (click)="serverOnlyInput.click()"
+        >
+        <span class="material-icons drop-icon">upload</span>
+        <p class="drop-title">ServerGrid.ServerOnly.json</p>
+        <p class="drop-copy">Drag and Drop or <span>Browse</span> to Upload</p>
+        <p class="drop-hint">Supported format: json</p>
+        @if (serverOnlyFile) {
+          <p class="drop-file">{{ serverOnlyFile.name }}</p>
+        }
+        <input
+          #serverOnlyInput
+          type="file"
+          accept=".json,application/json"
+          (click)="$event.stopPropagation()"
+          (change)="onServerOnlySelected($event)"
+          />
+      </div>
+      <supremegaming-button data-import-continue size="medium" [disabled]="!canContinue" (click)="continueImport()">
+        Continue
+      </supremegaming-button>
     </div>
+  }
 
-    <div
-      class="drop-zone"
-      data-drop-server-only
-      [class.has-file]="serverOnlyFile"
-      (dragover)="onDragOver($event)"
-      (drop)="onServerOnlyDropped($event)"
-      (click)="serverOnlyInput.click()"
-    >
-      <span class="material-icons drop-icon">upload</span>
-      <p class="drop-title">ServerGrid.ServerOnly.json</p>
-      <p class="drop-copy">Drag and Drop or <span>Browse</span> to Upload</p>
-      <p class="drop-hint">Supported format: json</p>
-      <p *ngIf="serverOnlyFile" class="drop-file">{{ serverOnlyFile.name }}</p>
-      <input
-        #serverOnlyInput
-        type="file"
-        accept=".json,application/json"
-        (click)="$event.stopPropagation()"
-        (change)="onServerOnlySelected($event)"
-      />
-    </div>
-
-    <supremegaming-button data-import-continue size="medium" [disabled]="!canContinue" (click)="continueImport()">
-      Continue
-    </supremegaming-button>
-  </div>
-
-  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
 </supremegaming-dialog>

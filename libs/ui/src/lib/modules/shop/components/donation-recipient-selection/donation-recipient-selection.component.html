@@ -19,15 +19,17 @@
       <input [formControl]="searchTerm" type="text" [placeholder]="searchPlaceholder" tabindex="0" />
 
       <div [ngClass]="{hidden: (focused | async) === false}" #searchResultsContainer>
-        <ng-container *ngIf="(searchResults | async)  as results">
+        @if ((searchResults | async) ; as results) {
           <div class="search-results" tabindex="0">
-            <div class="search-result" *ngFor="let result of results" (click)="selectRecipient(result)">
-              <div class="search-result__name">
-                {{ result.characterName }} ({{ result.tribeName }} &mdash; {{ result.mapName }})
+            @for (result of results; track result) {
+              <div class="search-result" (click)="selectRecipient(result)">
+                <div class="search-result__name">
+                  {{ result.characterName }} ({{ result.tribeName }} &mdash; {{ result.mapName }})
+                </div>
               </div>
-            </div>
+            }
           </div>
-        </ng-container>
+        }
       </div>
     </div>
   </div>

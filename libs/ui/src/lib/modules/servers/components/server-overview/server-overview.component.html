@@ -1,14 +1,26 @@
 <div class="info">
   <div class="status-container">
     <p class="server-name">{{server.map_name}}</p>
-    <div class="server-status" *ngIf="queryStatus">
-      <div [ngSwitch]="status | async">
-        <div *ngSwitchCase="'online'"><span title="Server is online" class="status-dot online"></span></div>
-        <div *ngSwitchCase="'offline'"><span title="Server is offline" class="status-dot offline"></span></div>
-        <div *ngSwitchCase="'busy'"><span title="Server is busy. Try again later." class="status-dot busy"></span></div>
-        <div *ngSwitchDefault><span class="loader"></span></div>
+    @if (queryStatus) {
+      <div class="server-status">
+        <div>
+          @switch (status | async) {
+            @case ('online') {
+              <div><span title="Server is online" class="status-dot online"></span></div>
+            }
+            @case ('offline') {
+              <div><span title="Server is offline" class="status-dot offline"></span></div>
+            }
+            @case ('busy') {
+              <div><span title="Server is busy. Try again later." class="status-dot busy"></span></div>
+            }
+            @default {
+              <div><span class="loader"></span></div>
+            }
+          }
+        </div>
       </div>
-    </div>
+    }
   </div>
 
   <div class="server-connection">

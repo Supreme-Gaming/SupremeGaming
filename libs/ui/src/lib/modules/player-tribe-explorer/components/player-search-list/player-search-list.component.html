@@ -4,24 +4,30 @@
   </div>
 </form>
 
-<div class="wire-container" *ngIf="showResults">
-  <p *ngIf="loading && rows.length === 0">Loading...</p>
-
-  <supremegaming-player-table
-    #results
-    *ngIf="rows.length > 0"
-    [data]="rows"
-    [virtualScroll]="true"
-    [showAvatar]="showAvatar"
-    [showCount]="showCount"
-    [columnsVisible]="columnsVisible"
-    [columnLabels]="columnLabels"
-    [playerDetailsRoute]="playerDetailsRoute"
-    [tribeDetailsRoute]="tribeDetailsRoute"
-    (nearEnd)="loadMore()"
-  ></supremegaming-player-table>
-</div>
+@if (showResults) {
+  <div class="wire-container">
+    @if (loading && rows.length === 0) {
+      <p>Loading...</p>
+    }
+    @if (rows.length > 0) {
+      <supremegaming-player-table
+        #results
+        [data]="rows"
+        [virtualScroll]="true"
+        [showAvatar]="showAvatar"
+        [showCount]="showCount"
+        [columnsVisible]="columnsVisible"
+        [columnLabels]="columnLabels"
+        [playerDetailsRoute]="playerDetailsRoute"
+        [tribeDetailsRoute]="tribeDetailsRoute"
+        (nearEnd)="loadMore()"
+      ></supremegaming-player-table>
+    }
+  </div>
+}
 
 <div class="search-feedback">
-  <p *ngIf="showEmpty">There's nothing here Jim...</p>
+  @if (showEmpty) {
+    <p>There's nothing here Jim...</p>
+  }
 </div>

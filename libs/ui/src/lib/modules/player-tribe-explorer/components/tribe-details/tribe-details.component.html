@@ -1,32 +1,40 @@
 <div class="overview">
-  <ng-container *ngIf="tribe | async as tr">
+  @if (tribe | async; as tr) {
     <div class="details">
       <div>
         <div class="name">
           <h2>{{ tr.name }}</h2>
         </div>
       </div>
-
       <div>
-        <p *ngIf="(tribeOwner | async) as owner">
-          <span class="player-attribute">Owner</span>:
-          <a *ngIf="owner.id; else ownerName" [routerLink]="[playerDetailsRoute, owner.id]">{{ owner.characterName }}</a>
-          <ng-template #ownerName>{{ owner.characterName }}</ng-template>
-        </p>
-
-        <p *ngIf="tr.mapName">{{ tr.mapName }}</p>
+        @if ((tribeOwner | async); as owner) {
+          <p>
+            <span class="player-attribute">Owner</span>:
+            @if (owner.id) {
+              <a [routerLink]="[playerDetailsRoute, owner.id]">{{ owner.characterName }}</a>
+            } @else {
+              {{ owner.characterName }}
+            }
+          </p>
+        }
+        @if (tr.mapName) {
+          <p>{{ tr.mapName }}</p>
+        }
       </div>
-
       <div class="metadata">
         <p class="player-attribute-metadata">Tribe ID: <code>{{ tr.tribeId }}</code></p>
       </div>
     </div>
-  </ng-container>
+  }
 </div>
 
 <div class="membership wire-container">
-  <h2 *ngIf="game === 'atlas'">Company Members</h2>
-  <h2 *ngIf="game !== 'atlas'">Tribe Members</h2>
+  @if (game === 'atlas') {
+    <h2>Company Members</h2>
+  }
+  @if (game !== 'atlas') {
+    <h2>Tribe Members</h2>
+  }
 
   <supremegaming-player-table
     [data]="tribeMembers | async"
