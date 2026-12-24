@@ -1,3 +1,5 @@
+@import 'libs/scss/helm-scope';
+
 html,
 body {
   border: 0;
@@ -5,55 +7,52 @@ body {
   padding: 0;
 }
 
-// Keep the 1140 reset off Helm hosts and descendants so layered utilities can set spacing.
-$helm-reset-scope: ':where(:not([data-slot], [data-slot] *, hlm-card *, hlm-card-header *, hlm-card-footer *, hlm-dialog *, hlm-dialog-content *, hlm-dialog-header *, hlm-dialog-footer *))';
-
-div#{$helm-reset-scope},
-span#{$helm-reset-scope},
-object#{$helm-reset-scope},
-iframe#{$helm-reset-scope},
-h1#{$helm-reset-scope},
-h2#{$helm-reset-scope},
-h3#{$helm-reset-scope},
-h4#{$helm-reset-scope},
-h5#{$helm-reset-scope},
-h6#{$helm-reset-scope},
-p#{$helm-reset-scope},
-blockquote#{$helm-reset-scope},
-pre#{$helm-reset-scope},
-a#{$helm-reset-scope},
-abbr#{$helm-reset-scope},
-address#{$helm-reset-scope},
-cite#{$helm-reset-scope},
-code#{$helm-reset-scope},
-del#{$helm-reset-scope},
-dfn#{$helm-reset-scope},
-em#{$helm-reset-scope},
-img#{$helm-reset-scope},
-ins#{$helm-reset-scope},
-q#{$helm-reset-scope},
-small#{$helm-reset-scope},
-strong#{$helm-reset-scope},
-sub#{$helm-reset-scope},
-sup#{$helm-reset-scope},
-dl#{$helm-reset-scope},
-dt#{$helm-reset-scope},
-dd#{$helm-reset-scope},
-ol#{$helm-reset-scope},
-ul#{$helm-reset-scope},
-li#{$helm-reset-scope},
-fieldset#{$helm-reset-scope},
-form#{$helm-reset-scope},
-label#{$helm-reset-scope},
-legend#{$helm-reset-scope},
-table#{$helm-reset-scope},
-caption#{$helm-reset-scope},
-tbody#{$helm-reset-scope},
-tfoot#{$helm-reset-scope},
-thead#{$helm-reset-scope},
-tr#{$helm-reset-scope},
-th#{$helm-reset-scope},
-td#{$helm-reset-scope} {
+div#{$helm-legacy-scope},
+span#{$helm-legacy-scope},
+object#{$helm-legacy-scope},
+iframe#{$helm-legacy-scope},
+h1#{$helm-legacy-scope},
+h2#{$helm-legacy-scope},
+h3#{$helm-legacy-scope},
+h4#{$helm-legacy-scope},
+h5#{$helm-legacy-scope},
+h6#{$helm-legacy-scope},
+p#{$helm-legacy-scope},
+blockquote#{$helm-legacy-scope},
+pre#{$helm-legacy-scope},
+a#{$helm-legacy-scope},
+abbr#{$helm-legacy-scope},
+address#{$helm-legacy-scope},
+cite#{$helm-legacy-scope},
+code#{$helm-legacy-scope},
+del#{$helm-legacy-scope},
+dfn#{$helm-legacy-scope},
+em#{$helm-legacy-scope},
+img#{$helm-legacy-scope},
+ins#{$helm-legacy-scope},
+q#{$helm-legacy-scope},
+small#{$helm-legacy-scope},
+strong#{$helm-legacy-scope},
+sub#{$helm-legacy-scope},
+sup#{$helm-legacy-scope},
+dl#{$helm-legacy-scope},
+dt#{$helm-legacy-scope},
+dd#{$helm-legacy-scope},
+ol#{$helm-legacy-scope},
+ul#{$helm-legacy-scope},
+li#{$helm-legacy-scope},
+fieldset#{$helm-legacy-scope},
+form#{$helm-legacy-scope},
+label#{$helm-legacy-scope},
+legend#{$helm-legacy-scope},
+table#{$helm-legacy-scope},
+caption#{$helm-legacy-scope},
+tbody#{$helm-legacy-scope},
+tfoot#{$helm-legacy-scope},
+thead#{$helm-legacy-scope},
+tr#{$helm-legacy-scope},
+th#{$helm-legacy-scope},
+td#{$helm-legacy-scope} {
   border: 0;
   margin: 0;
   padding: 0;
@@ -794,11 +793,11 @@ figure img {
 .clearfix {
   zoom: 1;
 }
-img,
-object,
-embed {
+img#{$helm-legacy-scope},
+object#{$helm-legacy-scope},
+embed#{$helm-legacy-scope} {
   max-width: 100%;
 }
-img {
+img#{$helm-legacy-scope} {
   height: auto;
 }

@@ -1,5 +1,6 @@
 // Imports
 @import '@angular/cdk/overlay-prebuilt.css';
+@import 'libs/scss/helm-scope';
 @import 'libs/scss/1140';
 @import 'libs/scss/mixins';
 @import 'libs/scss/dom_flexbox';
@@ -27,21 +28,21 @@ body {
 }
 
 // Helm hosts keep their own padding and color. :where() keeps specificity at element level.
-p:where(:not([data-slot]):not([hlmCardDescription]):not([hlmDialogDescription])),
-a:where(:not([data-slot]):not([hlmBtn])),
-li:where(:not([data-slot])) {
+p#{$helm-legacy-scope},
+a#{$helm-legacy-scope},
+li#{$helm-legacy-scope} {
   padding: 0.25rem 0;
 }
 
-a:where(:not([data-slot]):not([hlmBtn])) {
+a#{$helm-legacy-scope} {
   text-decoration: none;
   color: $primary_lightened;
 }
 
-h1:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)),
-h2:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)),
-h3:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)),
-h4:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
+h1#{$helm-legacy-scope},
+h2#{$helm-legacy-scope},
+h3#{$helm-legacy-scope},
+h4#{$helm-legacy-scope} {
   font-family: $primary_font_family;
   color: inherit;
   font-weight: 400;
@@ -52,26 +53,26 @@ h4:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
   }
 }
 
-h1:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
+h1#{$helm-legacy-scope} {
   font-size: 2.5rem;
   font-weight: 600;
   margin-bottom: 1rem;
 }
 
-h2:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
+h2#{$helm-legacy-scope} {
   font-size: 1.75rem;
 }
 
-h3:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
+h3#{$helm-legacy-scope} {
   font-size: 1.4rem;
 }
 
-p + h4:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
+p + h4#{$helm-legacy-scope} {
   margin-bottom: 1.25rem;
   margin-top: 0.5rem;
 }
 
-h4:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
+h4#{$helm-legacy-scope} {
   font-size: 1.2rem;
 
   & > em {
@@ -83,14 +84,14 @@ h4:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
   }
 }
 
-hr {
+hr#{$helm-legacy-scope} {
   border-top: none;
   border-bottom: none;
   margin: 1.25rem 0;
 }
 
-ul,
-ol {
+ul#{$helm-legacy-scope},
+ol#{$helm-legacy-scope} {
   list-style-position: outside;
   margin: 0.5rem 0;
   margin-left: 1.75rem;
@@ -104,7 +105,7 @@ ol {
   }
 }
 
-code {
+code#{$helm-legacy-scope} {
   background: lighten($base_lightened, 20%);
   padding: 0.2rem 0.6rem;
   margin-left: 0.25rem;
@@ -113,7 +114,7 @@ code {
   font-size: 0.9rem;
 }
 
-blockquote {
+blockquote#{$helm-legacy-scope} {
   border-left: 3pt solid $primary;
   padding-left: 0.75rem;
   margin-left: 0.25rem;
@@ -254,7 +255,7 @@ section.root {
   }
 }
 
-.hidden {
+.hidden#{$helm-legacy-scope} {
   display: none;
 }
 

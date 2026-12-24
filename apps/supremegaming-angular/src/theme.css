@@ -36,7 +36,7 @@
   --radius-xl: var(--radius);
 }
 
-/* Helm buttons need a scoped UA reset so existing SCSS pages stay unchanged. */
+/* Helm [data-slot] hosts and buttons need a scoped reset so existing SCSS pages stay unchanged. */
 @layer base {
   [data-slot],
   [data-slot] * {

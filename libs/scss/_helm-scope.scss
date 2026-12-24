@@ -1,0 +1,3 @@
+// Keep legacy unlayered SCSS off Helm hosts and descendants so layered utilities can win.
+$helm-exclusion-list: '[data-slot], [data-slot] *, hlm-card *, hlm-card-header *, hlm-card-footer *, hlm-dialog *, hlm-dialog-content *, hlm-dialog-header *, hlm-dialog-footer *';
+$helm-legacy-scope: ':where(:not(#{$helm-exclusion-list}))';

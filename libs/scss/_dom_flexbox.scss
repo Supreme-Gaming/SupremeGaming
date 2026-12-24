@@ -1,4 +1,6 @@
-.flex {
+@import 'libs/scss/helm-scope';
+
+.flex#{$helm-legacy-scope} {
   @include flexbox();
   @include flex-wrap(wrap);
 
