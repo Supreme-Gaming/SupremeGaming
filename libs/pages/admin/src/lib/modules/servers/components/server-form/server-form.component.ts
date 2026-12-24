@@ -197,11 +197,11 @@ export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDes
     }
   }
 
-  public saveServer(payload: CreateGameServerPayload): void {
+  public saveServer(payload: CreateGameServerPayload | UpdateGameServerPayload): void {
     this.errorMessage = '';
 
     if (this.isCreate) {
-      this.gameServers.createServer(payload).subscribe({
+      this.gameServers.createServer(this.asCreatePayload(payload)).subscribe({
         next: () => {
           this.importSession.clearAll();
           this.router.navigate(['/admin/servers']);
@@ -217,7 +217,12 @@ export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDes
       throw new Error('Admin server record is required to save edits');
     }
 
-    const update: UpdateGameServerPayload = payload;
+    const update: UpdateGameServerPayload = { ...payload };
+
+    if (!update.rconpass) {
+      delete update.rconpass;
+    }
+
     this.gameServers.updateServer(this.server.id, update).subscribe({
       next: () => this.router.navigate(['/admin/servers']),
       error: (error: HttpErrorResponse) => {
@@ -232,7 +237,7 @@ export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDes
     }
 
     this.errorMessage = '';
-    const servers = this.atlasForms.map((form) => form.readPayload());
+    const servers = this.atlasForms.map((form) => this.asCreatePayload(form.readPayload()));
 
     this.gameServers.createServers({ servers }).subscribe({
       next: () => {
@@ -259,5 +264,34 @@ export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDes
     }
 
     throw new Error(`Unsupported game type: ${game}`);
+  }
+
+  private asCreatePayload(payload: CreateGameServerPayload | UpdateGameServerPayload): CreateGameServerPayload {
+    if (
+      typeof payload.host !== 'string' ||
+      typeof payload.port !== 'number' ||
+      typeof payload.rconport !== 'number' ||
+      typeof payload.game !== 'string' ||
+      typeof payload.rconpass !== 'string' ||
+      payload.rconpass.length === 0
+    ) {
+      throw new Error('Create server payload is missing required values');
+    }
+
+    return {
+      host: payload.host,
+      port: payload.port,
+      rconport: payload.rconport,
+      game: payload.game,
+      rconpass: payload.rconpass,
+      mapName: payload.mapName,
+      clusterKey: payload.clusterKey,
+      shouldProcess: payload.shouldProcess,
+      serverDirectory: payload.serverDirectory,
+      serverAltDir: payload.serverAltDir,
+      atlasRedisHost: payload.atlasRedisHost,
+      atlasRedisPort: payload.atlasRedisPort,
+      atlasRedisPassword: payload.atlasRedisPassword,
+    };
   }
 }

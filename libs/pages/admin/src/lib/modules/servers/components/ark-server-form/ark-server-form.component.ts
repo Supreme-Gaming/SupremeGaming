@@ -1,7 +1,12 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 
-import { AdminGameServerRecord, CreateGameServerPayload, HostServerRecord } from '@supremegaming/common/interfaces';
+import {
+  AdminGameServerRecord,
+  CreateGameServerPayload,
+  HostServerRecord,
+  UpdateGameServerPayload,
+} from '@supremegaming/common/interfaces';
 import { HlmButtonImports } from '@supremegaming/ui/helm/button';
 import { HlmCheckboxImports } from '@supremegaming/ui/helm/checkbox';
 import { HlmFieldImports } from '@supremegaming/ui/helm/field';
@@ -44,7 +49,7 @@ export class ArkServerFormComponent implements OnChanges {
   public submitLabel = 'Create server';
 
   @Output()
-  public submitted = new EventEmitter<CreateGameServerPayload>();
+  public submitted = new EventEmitter<CreateGameServerPayload | UpdateGameServerPayload>();
 
   @Output()
   public cancelled = new EventEmitter<void>();
@@ -77,6 +82,8 @@ export class ArkServerFormComponent implements OnChanges {
         serverDirectory: this.server.serverDirectory || '',
         serverAltDir: this.server.serverAltDir || '',
       });
+      this.form.controls.rconpass.clearValidators();
+      this.form.controls.rconpass.updateValueAndValidity({ emitEvent: false });
     } else if (changes['restoredValues'] && this.restoredValues) {
       this.form.patchValue(this.restoredValues);
     }
@@ -103,17 +110,21 @@ export class ArkServerFormComponent implements OnChanges {
     }
 
     const value = this.form.getRawValue();
-
-    this.submitted.emit({
+    const payload: CreateGameServerPayload | UpdateGameServerPayload = {
       host: value.host as string,
       port: Number(value.port),
       rconport: Number(value.rconport),
       game: this.game,
-      rconpass: value.rconpass as string,
       mapName: value.mapName || undefined,
       shouldProcess: value.shouldProcess === true,
       serverDirectory: value.serverDirectory || undefined,
       serverAltDir: value.serverAltDir || undefined,
-    });
+    };
+
+    if (!this.server || value.rconpass) {
+      payload.rconpass = value.rconpass as string;
+    }
+
+    this.submitted.emit(payload);
   }
 }

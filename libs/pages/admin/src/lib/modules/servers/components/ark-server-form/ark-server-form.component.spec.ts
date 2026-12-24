@@ -63,4 +63,69 @@ describe('ArkServerFormComponent', () => {
       '/opt/ark'
     );
   });
+
+  it('enables edit Save when the write-only RCON password is left blank', () => {
+    fixture.componentRef.setInput('server', {
+      id: 'server-1',
+      host: '507f191e810c19729de860ea',
+      port: 7777,
+      rconport: 27020,
+      game: 'ark-ascended',
+      rconpass: 'secret',
+      mapName: 'TheIsland_WP',
+      shouldProcess: true,
+      serverDirectory: '/opt/ark',
+    });
+    fixture.detectChanges();
+
+    const submit: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
+
+    expect((fixture.nativeElement.querySelector('[formcontrolname="rconpass"]') as HTMLInputElement).value).toBe('');
+    expect(submit.disabled).toBe(false);
+  });
+
+  it('omits a blank RCON password from the edit submit payload', () => {
+    const submitted = jest.fn();
+    fixture.componentInstance.submitted.subscribe(submitted);
+    fixture.componentRef.setInput('server', {
+      id: 'server-1',
+      host: '507f191e810c19729de860ea',
+      port: 7777,
+      rconport: 27020,
+      game: 'ark-ascended',
+      rconpass: 'secret',
+      mapName: 'TheIsland_WP',
+      shouldProcess: true,
+      serverDirectory: '/opt/ark',
+    });
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+
+    expect(submitted).toHaveBeenCalledTimes(1);
+    expect(submitted.mock.calls[0][0]).not.toHaveProperty('rconpass');
+  });
+
+  it('sends a new RCON password from the edit form', () => {
+    const submitted = jest.fn();
+    fixture.componentInstance.submitted.subscribe(submitted);
+    fixture.componentRef.setInput('server', {
+      id: 'server-1',
+      host: '507f191e810c19729de860ea',
+      port: 7777,
+      rconport: 27020,
+      game: 'ark-ascended',
+      rconpass: 'secret',
+      mapName: 'TheIsland_WP',
+      shouldProcess: true,
+      serverDirectory: '/opt/ark',
+    });
+    fixture.detectChanges();
+    fixture.componentInstance.form.patchValue({ rconpass: 'next-secret' });
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+
+    expect(submitted).toHaveBeenCalledWith(expect.objectContaining({ rconpass: 'next-secret' }));
+  });
 });

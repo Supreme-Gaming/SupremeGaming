@@ -1,7 +1,12 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 
-import { AdminGameServerRecord, CreateGameServerPayload, HostServerRecord } from '@supremegaming/common/interfaces';
+import {
+  AdminGameServerRecord,
+  CreateGameServerPayload,
+  HostServerRecord,
+  UpdateGameServerPayload,
+} from '@supremegaming/common/interfaces';
 import { HlmButtonImports } from '@supremegaming/ui/helm/button';
 import { HlmCheckboxImports } from '@supremegaming/ui/helm/checkbox';
 import { HlmFieldImports } from '@supremegaming/ui/helm/field';
@@ -54,7 +59,7 @@ export class AtlasServerFormComponent implements OnChanges {
   public submitLabel = 'Create server';
 
   @Output()
-  public submitted = new EventEmitter<CreateGameServerPayload>();
+  public submitted = new EventEmitter<CreateGameServerPayload | UpdateGameServerPayload>();
 
   @Output()
   public cancelled = new EventEmitter<void>();
@@ -91,6 +96,8 @@ export class AtlasServerFormComponent implements OnChanges {
         atlasRedisPort: this.server.atlasRedisPort ?? null,
         atlasRedisPassword: this.server.atlasRedisPassword || '',
       });
+      this.form.controls.rconpass.clearValidators();
+      this.form.controls.rconpass.updateValueAndValidity({ emitEvent: false });
     } else if (changes['draft'] && this.draft) {
       this.form.patchValue({
         host: this.draft.host || '',
@@ -147,19 +154,17 @@ export class AtlasServerFormComponent implements OnChanges {
     };
   }
 
-  public readPayload(): CreateGameServerPayload {
+  public readPayload(): CreateGameServerPayload | UpdateGameServerPayload {
     if (!this.canSubmit) {
       throw new Error('Atlas server form is not submittable');
     }
 
     const value = this.form.getRawValue();
-
-    return {
+    const payload: CreateGameServerPayload | UpdateGameServerPayload = {
       host: value.host as string,
       port: Number(value.port),
       rconport: Number(value.rconport),
       game: 'atlas',
-      rconpass: value.rconpass as string,
       mapName: value.mapName || undefined,
       clusterKey: value.clusterKey || undefined,
       shouldProcess: value.shouldProcess === true,
@@ -167,5 +172,11 @@ export class AtlasServerFormComponent implements OnChanges {
       atlasRedisPort: value.atlasRedisPort ? Number(value.atlasRedisPort) : undefined,
       atlasRedisPassword: value.atlasRedisPassword || undefined,
     };
+
+    if (!this.server || value.rconpass) {
+      payload.rconpass = value.rconpass as string;
+    }
+
+    return payload;
   }
 }

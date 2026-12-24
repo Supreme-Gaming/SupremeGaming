@@ -167,6 +167,43 @@ describe('AdminServerFormComponent', () => {
     expect(directory.value).toBe('/opt/ark');
   });
 
+  it('enables edit Save when the write-only RCON password is left blank', async () => {
+    routeId = 'server-1';
+    await render();
+
+    const submit: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
+
+    expect((fixture.nativeElement.querySelector('[formcontrolname="rconpass"]') as HTMLInputElement).value).toBe('');
+    expect(submit.disabled).toBe(false);
+  });
+
+  it('omits a blank RCON password from the edit update payload', async () => {
+    routeId = 'server-1';
+    await render();
+
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+
+    expect(gameServers.updateServer).toHaveBeenCalledTimes(1);
+    expect(gameServers.updateServer.mock.calls[0][0]).toBe('server-1');
+    expect(gameServers.updateServer.mock.calls[0][1]).not.toHaveProperty('rconpass');
+  });
+
+  it('sends a new RCON password on edit save', async () => {
+    routeId = 'server-1';
+    await render();
+
+    const form = fixture.debugElement.query((node) => node.componentInstance instanceof ArkServerFormComponent)
+      .componentInstance as ArkServerFormComponent;
+    form.form.patchValue({ rconpass: 'next-secret' });
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+
+    expect(gameServers.updateServer).toHaveBeenCalledWith(
+      'server-1',
+      expect.objectContaining({ rconpass: 'next-secret' })
+    );
+  });
+
   it('returns to the list when the admin server cannot be loaded', async () => {
     routeId = 'missing';
     gameServers.getAdminServer.mockReturnValue(throwError(() => ({ status: 404 })));
