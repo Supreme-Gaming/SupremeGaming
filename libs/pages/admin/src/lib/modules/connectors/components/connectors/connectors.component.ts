@@ -4,17 +4,19 @@ import { Router } from '@angular/router';
 
 import { ConnectorRecord, DonationConnectorKey } from '@supremegaming/common/interfaces';
 import { ConnectorsService } from '@supremegaming/data-access';
+import { HlmAlertImports } from '@supremegaming/ui/helm/alert';
+import { HlmButtonImports } from '@supremegaming/ui/helm/button';
+import { HlmCardImports } from '@supremegaming/ui/helm/card';
 
 import { apiErrorMessage } from '../../helpers/api-error-message';
 import { DONATION_CONNECTOR_SLOTS } from '../../helpers/donation-connector-slots';
-import { ResourceCardComponent, MetricStatComponent, ButtonComponent } from '@supremegaming/ui';
 
 @Component({
-    selector: 'supremegaming-admin-connectors',
-    templateUrl: './connectors.component.html',
-    styleUrls: ['./connectors.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ResourceCardComponent, MetricStatComponent, ButtonComponent]
+  selector: 'supremegaming-admin-connectors',
+  templateUrl: './connectors.component.html',
+  styleUrls: ['./connectors.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [HlmAlertImports, HlmButtonImports, HlmCardImports],
 })
 export class AdminConnectorsComponent implements OnInit {
   public readonly slots = DONATION_CONNECTOR_SLOTS;

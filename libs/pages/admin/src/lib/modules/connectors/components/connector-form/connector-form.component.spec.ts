@@ -55,6 +55,22 @@ describe('AdminConnectorFormComponent', () => {
     };
   });
 
+  it('renders host, port, username, database, password, Test, and Save on Helm fields', async () => {
+    await render();
+
+    expect(fixture.nativeElement.querySelector('[formcontrolname="host"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[formcontrolname="port"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[formcontrolname="username"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[formcontrolname="database"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[formcontrolname="password"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[hlmField], [data-slot="field"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('input[hlmInput], [data-slot="input"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('button[hlmBtn]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-button')).toBeNull();
+    expect(buttonByLabel('Test')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('button[type="submit"]')?.textContent).toContain('Save');
+  });
+
   it('prefills ASE defaults when the connector is missing', async () => {
     await render();
 
@@ -90,7 +106,9 @@ describe('AdminConnectorFormComponent', () => {
 
   it('keeps the password input write-only and empty', async () => {
     routeKey = 'asa-donations';
-    connectorsService.get.mockReturnValue(of(storedAsa));
+    connectorsService.get.mockReturnValue(
+      of({ ...storedAsa, secretCiphertext: 'cipher-should-not-render' } as ConnectorRecord)
+    );
     await render();
 
     const password: HTMLInputElement = fixture.nativeElement.querySelector('[formcontrolname="password"]');
@@ -98,6 +116,8 @@ describe('AdminConnectorFormComponent', () => {
     expect(password.type).toBe('password');
     expect(password.value).toBe('');
     expect(fixture.nativeElement.textContent).not.toContain('secret');
+    expect(fixture.nativeElement.textContent).not.toContain('secretCiphertext');
+    expect(fixture.nativeElement.textContent).not.toContain('cipher-should-not-render');
     expect((fixture.nativeElement.querySelector('[formcontrolname="host"]') as HTMLInputElement).value).toBe(
       'db.internal'
     );
@@ -165,6 +185,7 @@ describe('AdminConnectorFormComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Password is required to create a donation connector');
+    expect(fixture.nativeElement.querySelector('hlm-alert, [hlmAlert], [data-slot="alert"]')).toBeTruthy();
   });
 
   it('shows the API error when test fails', async () => {
@@ -176,6 +197,18 @@ describe('AdminConnectorFormComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('connect ECONNREFUSED');
+    expect(fixture.nativeElement.querySelector('hlm-alert, [hlmAlert], [data-slot="alert"]')).toBeTruthy();
+  });
+
+  it('shows a successful test result in a Helm alert', async () => {
+    await render();
+
+    fixture.componentInstance.form.patchValue({ password: 'shop-secret' });
+    fixture.componentInstance.test();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Connection succeeded');
+    expect(fixture.nativeElement.querySelector('hlm-alert, [hlmAlert], [data-slot="alert"]')).toBeTruthy();
   });
 
   it('returns to the list after a successful save', async () => {
@@ -200,11 +233,7 @@ describe('AdminConnectorFormComponent', () => {
     fixture.detectChanges();
 
     const save: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
-    const testButton: HTMLButtonElement = Array.from(
-      fixture.nativeElement.querySelectorAll('supremegaming-button') as NodeListOf<HTMLElement>
-    )
-      .find((button) => button.textContent?.includes('Test'))
-      ?.querySelector('button') as HTMLButtonElement;
+    const testButton = buttonByLabel('Test');
 
     expect(save.disabled).toBe(true);
     expect(testButton.disabled).toBe(true);
@@ -231,7 +260,20 @@ describe('AdminConnectorFormComponent', () => {
     await render();
 
     expect(fixture.nativeElement.textContent).toContain('Unable to decrypt stored connector');
+    expect(fixture.nativeElement.querySelector('hlm-alert, [hlmAlert], [data-slot="alert"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
     expect(connectorsService.save).not.toHaveBeenCalled();
   });
+
+  function buttonByLabel(label: string): HTMLButtonElement {
+    const button = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).find(
+      (entry) => entry.textContent?.includes(label)
+    );
+
+    if (!button) {
+      throw new Error(`Button labeled ${label} is required`);
+    }
+
+    return button;
+  }
 });

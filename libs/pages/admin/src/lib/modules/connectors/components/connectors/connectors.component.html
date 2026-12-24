@@ -1,38 +1,48 @@
-<div class="page-heading">
+<div class="flex flex-col gap-4">
   <h2>Connectors</h2>
-</div>
 
-@if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
-}
+  @if (errorMessage) {
+    <div hlmAlert variant="destructive">{{ errorMessage }}</div>
+  }
 
-@for (slot of slots; track slot) {
-  <supremegaming-resource-card [title]="slot.label">
-    @if (recordFor(slot.key); as record) {
-      <div class="slot-metrics">
-        <supremegaming-metric-stat label="Host" [uppercase]="false" [value]="record.host"></supremegaming-metric-stat>
-        <supremegaming-metric-stat label="Port" [uppercase]="false" [value]="'' + record.port"></supremegaming-metric-stat>
-        <supremegaming-metric-stat label="Database" [uppercase]="false" [value]="record.database"></supremegaming-metric-stat>
-        <supremegaming-metric-stat label="Username" [uppercase]="false" [value]="record.username"></supremegaming-metric-stat>
+  @for (slot of slots; track slot) {
+    <article hlmCard>
+      <div hlmCardHeader>
+        <h3 hlmCardTitle>{{ slot.label }}</h3>
       </div>
-    }
-    @if (!recordFor(slot.key)) {
-      <p class="slot-empty">No MariaDB shop connection is stored for this game.</p>
-    }
-    <div class="slot-actions">
-      <supremegaming-button size="compact" icon="tune" (click)="configure(slot.key)">
-        {{ recordFor(slot.key) ? 'Edit' : 'Configure' }}
-      </supremegaming-button>
-      @if (recordFor(slot.key)) {
-        <supremegaming-button
-          size="compact"
-          variant="secondary"
-          icon="delete"
-          (click)="remove(slot.key)"
-          >
-          Delete
-        </supremegaming-button>
-      }
-    </div>
-  </supremegaming-resource-card>
-}
+      <div hlmCardContent class="flex flex-col gap-3">
+        @if (recordFor(slot.key); as record) {
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div>
+              <div class="text-muted-foreground">Host</div>
+              <div>{{ record.host }}</div>
+            </div>
+            <div>
+              <div class="text-muted-foreground">Port</div>
+              <div>{{ record.port }}</div>
+            </div>
+            <div>
+              <div class="text-muted-foreground">Database</div>
+              <div>{{ record.database }}</div>
+            </div>
+            <div>
+              <div class="text-muted-foreground">Username</div>
+              <div>{{ record.username }}</div>
+            </div>
+          </div>
+        }
+        @if (!recordFor(slot.key)) {
+          <p class="text-muted-foreground">No MariaDB shop connection is stored for this game.</p>
+        }
+        <div class="flex items-center gap-2">
+          <button hlmBtn type="button" (click)="configure(slot.key)">
+            {{ recordFor(slot.key) ? 'Edit' : 'Configure' }}
+          </button>
+          @if (recordFor(slot.key)) {
+            <button hlmBtn variant="secondary" type="button" (click)="remove(slot.key)">Delete</button>
+          }
+        </div>
+      </div>
+    </article>
+  }
+</div>

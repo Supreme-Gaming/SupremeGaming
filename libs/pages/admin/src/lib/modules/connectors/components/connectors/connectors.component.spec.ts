@@ -53,13 +53,21 @@ describe('AdminConnectorsComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('ASA');
   });
 
-  it('renders each slot in the shared resource card without a status dot', () => {
-    const cards = fixture.nativeElement.querySelectorAll('supremegaming-resource-card');
+  it('renders each slot in a Helm card without domain chrome', () => {
+    const cards = fixture.nativeElement.querySelectorAll('[hlmCard], hlm-card');
 
     expect(cards.length).toBe(3);
+    expect(fixture.nativeElement.querySelector('supremegaming-resource-card')).toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-metric-stat')).toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-button')).toBeNull();
     expect(fixture.nativeElement.querySelector('.connector-slot')).toBeNull();
     expect(fixture.nativeElement.querySelector('supremegaming-status-dot')).toBeNull();
     expect(cards[0].querySelector('h3')?.textContent).toContain('ASE');
+    expect(fixture.nativeElement.querySelector('button[hlmBtn]')).toBeTruthy();
+  });
+
+  it('shows empty-slot copy for unconfigured games', () => {
+    expect(fixture.nativeElement.textContent).toContain('No MariaDB shop connection is stored for this game.');
   });
 
   it('deletes a connector', () => {
@@ -85,6 +93,7 @@ describe('AdminConnectorsComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Donation connector asa-donations was not found');
+    expect(fixture.nativeElement.querySelector('hlm-alert, [hlmAlert], [data-slot="alert"]')).toBeTruthy();
   });
 
   it('shows stored connection details for a configured slot', () => {
