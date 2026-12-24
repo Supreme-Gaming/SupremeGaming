@@ -26,13 +26,14 @@ body {
   color: inherit;
 }
 
-p,
-a,
-li {
+// Helm hosts keep their own padding and color. :where() keeps specificity at element level.
+p:where(:not([data-slot]):not([hlmCardDescription]):not([hlmDialogDescription])),
+a:where(:not([data-slot]):not([hlmBtn])),
+li:where(:not([data-slot])) {
   padding: 0.25rem 0;
 }
 
-a {
+a:where(:not([data-slot]):not([hlmBtn])) {
   text-decoration: none;
   color: $primary_lightened;
 }

@@ -1,6 +1,6 @@
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css';
+@import 'tailwindcss/utilities.css' layer(utilities);
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 
 :root {
@@ -33,6 +33,7 @@
   --color-failure: var(--failure);
   --color-success: var(--success);
   --font-sans: var(--font-sans);
+  --radius-xl: var(--radius);
 }
 
 /* Helm buttons need a scoped UA reset so existing SCSS pages stay unchanged. */

@@ -8,6 +8,6 @@ import { classes } from '../utils';
 })
 export class HlmDialogFooter {
 	constructor() {
-		classes(() => 'bg-muted/50 -mx-4 -mb-4 rounded-b-xl border-t p-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end');
+		classes(() => 'bg-muted/50 -mx-4 -mb-4 rounded-b-lg border-t p-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end');
 	}
 }
