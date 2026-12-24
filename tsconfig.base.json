@@ -49,7 +49,11 @@
       "@supremegaming/utilities/rcon": ["libs/utilities/rcon/src/index.ts"],
       "@supremegaming/utilities/redis": ["libs/utilities/redis/src/index.ts"],
       "@supremegaming/utilities/redis/testing": ["libs/utilities/redis/src/testing.ts"],
-      "@supremegaming/ui/helm": ["libs/ui/helm/src/index.ts"]
+      "@supremegaming/ui/helm": ["libs/ui/helm/src/index.ts"],
+      "@supremegaming/ui/helm/utils": ["libs/ui/helm/src/lib/utils/index.ts"],
+      "@supremegaming/ui/helm/button": ["libs/ui/helm/src/lib/button/index.ts"],
+      "@supremegaming/ui/helm/card": ["libs/ui/helm/src/lib/card/index.ts"],
+      "@supremegaming/ui/helm/dialog": ["libs/ui/helm/src/lib/dialog/index.ts"]
     },
     "strict": false,
     "noUncheckedSideEffectImports": false,

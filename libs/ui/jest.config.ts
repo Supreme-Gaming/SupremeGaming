@@ -17,5 +17,6 @@ module.exports = {
   ],
   transform: { '^.+\\.(ts|mjs|js|html)$': 'jest-preset-angular' },
   transformIgnorePatterns: ['node_modules/(?!@angular)'],
+  testPathIgnorePatterns: ['<rootDir>/helm/'],
   preset: '../../jest.preset.js',
 };
