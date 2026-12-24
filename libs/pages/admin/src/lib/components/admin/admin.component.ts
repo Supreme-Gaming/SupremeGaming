@@ -1,14 +1,15 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { SessionService } from '@supremegaming/common/ngx/auth';
-import { SectionNavSection } from '@supremegaming/ui';
+import { SectionNavSection, StickySplitLayoutComponent, SectionNavComponent } from '@supremegaming/ui';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
     selector: 'supremegaming-admin',
     templateUrl: './admin.component.html',
     styleUrls: ['./admin.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [StickySplitLayoutComponent, SectionNavComponent, RouterOutlet]
 })
 export class AdminComponent implements OnInit {
   public tocSections: SectionNavSection[] = [

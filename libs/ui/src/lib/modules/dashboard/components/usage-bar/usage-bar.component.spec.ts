@@ -11,7 +11,7 @@ describe('UsageBarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [UsageBarComponent],
+      imports: [UsageBarComponent],
     }).compileComponents();
 
     const compiled = compile(join(__dirname, 'usage-bar.component.scss'), {

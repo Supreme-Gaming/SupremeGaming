@@ -40,7 +40,7 @@ describe('PlayerDetailsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [PlayerDetailsComponent],
+      imports: [PlayerDetailsComponent],
       providers: [{ provide: PlayersService, useValue: playersService }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

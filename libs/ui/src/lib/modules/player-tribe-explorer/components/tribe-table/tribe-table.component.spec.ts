@@ -8,7 +8,7 @@ describe('TribeTableComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [TribeTableComponent],
+      imports: [TribeTableComponent],
     }).compileComponents();
   });
 

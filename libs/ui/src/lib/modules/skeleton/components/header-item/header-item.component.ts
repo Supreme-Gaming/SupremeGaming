@@ -1,13 +1,15 @@
 import { Component, OnInit, HostBinding, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { fromEvent, of } from 'rxjs';
 import { switchMap, distinctUntilChanged } from 'rxjs/operators';
+import { RouterLinkActive, RouterLink } from '@angular/router';
+import { HeaderComponent } from '../header/header.component';
 
 @Component({
     selector: 'supremegaming-header-item',
     templateUrl: './header-item.component.html',
     styleUrls: ['./header-item.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [RouterLinkActive, RouterLink, HeaderComponent]
 })
 export class HeaderItemComponent implements OnInit {
   @HostBinding('class.active')

@@ -20,7 +20,8 @@ describe('StickySplitLayoutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [StickySplitLayoutComponent, StickySplitLayoutHostComponent],
+      imports: [StickySplitLayoutComponent],
+      declarations: [StickySplitLayoutHostComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(StickySplitLayoutHostComponent);

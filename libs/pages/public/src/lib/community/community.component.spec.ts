@@ -8,7 +8,7 @@ describe('CommunityComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [CommunityComponent],
+      imports: [CommunityComponent],
     }).compileComponents();
   });
 

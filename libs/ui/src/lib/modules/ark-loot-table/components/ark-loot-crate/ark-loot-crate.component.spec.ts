@@ -8,7 +8,7 @@ describe('ArkLootCrateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ArkLootCrateComponent],
+      imports: [ArkLootCrateComponent],
     }).compileComponents();
   });
 

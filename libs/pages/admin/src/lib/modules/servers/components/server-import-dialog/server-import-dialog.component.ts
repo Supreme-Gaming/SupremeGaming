@@ -4,14 +4,15 @@ import { Router } from '@angular/router';
 
 import { AtlasImportSession } from '../../atlas-import.session';
 import { parseAtlasGridImport } from '../../atlas-grid-import';
-import { AdminGame } from '../game-type-select/game-type-select.component';
+import { AdminGame, AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
+import { DialogComponent, ButtonComponent } from '@supremegaming/ui';
 
 @Component({
     selector: 'supremegaming-server-import-dialog',
     templateUrl: './server-import-dialog.component.html',
     styleUrls: ['./server-import-dialog.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [DialogComponent, AdminGameTypeSelectComponent, ButtonComponent]
 })
 export class ServerImportDialogComponent {
   public selectedGame: AdminGame | '' = '';

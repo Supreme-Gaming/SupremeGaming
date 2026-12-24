@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 
-import { UiSkeletonModule } from '@supremegaming/ui';
+
 
 import { ConanComponent } from './conan.component';
 
@@ -59,7 +59,6 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(routes), UiSkeletonModule],
-  declarations: [ConanComponent],
+    imports: [CommonModule, RouterModule.forChild(routes), ConanComponent],
 })
 export class ConanModule {}

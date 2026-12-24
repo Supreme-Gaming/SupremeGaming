@@ -13,8 +13,7 @@ describe('ButtonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [ButtonComponent],
+      imports: [RouterTestingModule, ButtonComponent],
     }).compileComponents();
 
     const compiled = compile(join(__dirname, 'button.component.scss'), {

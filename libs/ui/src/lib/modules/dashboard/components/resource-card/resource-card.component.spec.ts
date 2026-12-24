@@ -25,7 +25,8 @@ describe('ResourceCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ResourceCardComponent, StatusDotComponent, ResourceCardHostComponent],
+      imports: [ResourceCardComponent, StatusDotComponent],
+      declarations: [ResourceCardHostComponent],
     }).compileComponents();
 
     const compiled = compile(join(__dirname, 'resource-card.component.scss'), {

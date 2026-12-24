@@ -6,13 +6,15 @@ import { GameServer, PlayerLookup } from '@supremegaming/common/interfaces';
 import { ServersService } from '@supremegaming/data-access';
 
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
+import { PlayerTableComponent } from '../player-table/player-table.component';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
     selector: 'supremegaming-online-player-list',
     templateUrl: './online-player-list.component.html',
     styleUrls: ['./online-player-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [PlayerTableComponent, AsyncPipe]
 })
 export class OnlinePlayerListComponent extends AbstractResourceTableComponent<PlayerLookup> implements OnInit {
   @Input()

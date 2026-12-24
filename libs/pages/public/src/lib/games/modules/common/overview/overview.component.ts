@@ -4,7 +4,6 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
     selector: 'supremegaming-overview',
     templateUrl: './overview.component.html',
     styleUrls: ['./overview.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class OverviewComponent {}

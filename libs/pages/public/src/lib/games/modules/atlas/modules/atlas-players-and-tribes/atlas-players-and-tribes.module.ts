@@ -64,7 +64,6 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(routes)],
-  declarations: [AtlasPlayersAndTribesComponent],
+    imports: [CommonModule, RouterModule.forChild(routes), AtlasPlayersAndTribesComponent],
 })
 export class AtlasPlayersAndTribesModule {}

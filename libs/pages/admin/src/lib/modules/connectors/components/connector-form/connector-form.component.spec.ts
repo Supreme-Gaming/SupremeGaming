@@ -7,7 +7,6 @@ import { Subject, of, throwError } from 'rxjs';
 
 import { ConnectorRecord } from '@supremegaming/common/interfaces';
 import { ConnectorsService } from '@supremegaming/data-access';
-import { UIFormsModule } from '@supremegaming/ui';
 
 import { AdminConnectorFormComponent } from './connector-form.component';
 
@@ -29,8 +28,7 @@ describe('AdminConnectorFormComponent', () => {
 
   async function render(): Promise<void> {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, ReactiveFormsModule, RouterTestingModule, UIFormsModule],
-      declarations: [AdminConnectorFormComponent],
+      imports: [CommonModule, ReactiveFormsModule, RouterTestingModule, AdminConnectorFormComponent],
       providers: [
         { provide: ConnectorsService, useValue: connectorsService },
         {

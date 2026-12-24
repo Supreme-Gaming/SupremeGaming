@@ -1,11 +1,12 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NgClass } from '@angular/common';
 
 @Component({
     selector: 'supremegaming-status-dot',
     templateUrl: './status-dot.component.html',
     styleUrls: ['./status-dot.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [NgClass]
 })
 export class StatusDotComponent {
   @Input()

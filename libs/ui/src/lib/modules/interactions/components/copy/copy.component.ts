@@ -1,11 +1,12 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { CdkCopyToClipboard } from '@angular/cdk/clipboard';
 
 @Component({
     selector: 'supremegaming-copy',
     templateUrl: './copy.component.html',
     styleUrls: ['./copy.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [CdkCopyToClipboard]
 })
 export class CopyComponent {
   @Input()

@@ -5,8 +5,7 @@ import { Component, EventEmitter, Input, Optional, Output, ChangeDetectionStrate
     selector: 'supremegaming-dialog',
     templateUrl: './dialog.component.html',
     styleUrls: ['./dialog.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class DialogComponent {
   @Input()

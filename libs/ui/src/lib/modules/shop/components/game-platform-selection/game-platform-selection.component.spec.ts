@@ -20,8 +20,7 @@ describe('GamePlatformSelectionComponent', () => {
     );
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule],
-      declarations: [GamePlatformSelectionComponent],
+      imports: [CommonModule, GamePlatformSelectionComponent],
       providers: [{ provide: DonationService, useValue: { donationGames } }],
     }).compileComponents();
 

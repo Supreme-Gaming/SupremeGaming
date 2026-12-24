@@ -8,7 +8,7 @@ describe('ContentFragmentComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [ContentFragmentComponent],
+      imports: [ContentFragmentComponent],
     }).compileComponents();
   });
 

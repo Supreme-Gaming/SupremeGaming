@@ -1,5 +1,5 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, combineLatest, fromEvent, iif, merge, Observable, of } from 'rxjs';
 import {
   map,
@@ -14,13 +14,15 @@ import {
 
 import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
+import { RouterLinkActive, RouterLink } from '@angular/router';
+import { NgClass, AsyncPipe } from '@angular/common';
 
 @Component({
     selector: 'supremegaming-donation-recipient-selection',
     templateUrl: './donation-recipient-selection.component.html',
     styleUrls: ['./donation-recipient-selection.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [RouterLinkActive, RouterLink, ReactiveFormsModule, NgClass, AsyncPipe]
 })
 export class DonationRecipientSelectionComponent implements OnInit {
   @Input()

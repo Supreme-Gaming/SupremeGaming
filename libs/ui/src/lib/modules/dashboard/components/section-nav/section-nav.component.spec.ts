@@ -37,8 +37,9 @@ describe('SectionNavComponent', () => {
           { path: 'admin/servers/new', component: BlankRouteComponent },
           { path: 'admin/servers/:id', component: BlankRouteComponent },
         ]),
+        SectionNavComponent,
       ],
-      declarations: [SectionNavComponent, BlankRouteComponent],
+      declarations: [BlankRouteComponent],
     }).compileComponents();
 
     router = TestBed.inject(Router);

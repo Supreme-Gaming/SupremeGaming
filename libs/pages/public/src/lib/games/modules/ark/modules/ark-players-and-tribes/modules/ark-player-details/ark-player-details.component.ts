@@ -4,13 +4,14 @@ import { Observable } from 'rxjs';
 import { pluck } from 'rxjs/operators';
 
 import { explorerGame } from '../../explorer-game';
+import { PlayerDetailsComponent } from '@supremegaming/ui';
 
 @Component({
     selector: 'supremegaming-ark-player-details',
     templateUrl: './ark-player-details.component.html',
     styleUrls: ['./ark-player-details.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [PlayerDetailsComponent]
 })
 export class ArkPlayerDetailsComponent implements OnInit {
   public game: string;

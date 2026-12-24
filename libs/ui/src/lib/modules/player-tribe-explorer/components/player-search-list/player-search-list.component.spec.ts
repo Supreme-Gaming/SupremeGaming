@@ -35,8 +35,7 @@ describe('PlayerSearchListComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ReactiveFormsModule, RouterTestingModule],
-      declarations: [PlayerSearchListComponent],
+      imports: [ReactiveFormsModule, RouterTestingModule, PlayerSearchListComponent],
       providers: [{ provide: PlayersService, useValue: playersService }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

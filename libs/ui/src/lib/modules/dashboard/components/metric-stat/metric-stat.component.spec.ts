@@ -11,7 +11,7 @@ describe('MetricStatComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MetricStatComponent],
+      imports: [MetricStatComponent],
     }).compileComponents();
 
     const compiled = compile(join(__dirname, 'metric-stat.component.scss'), {

@@ -1,13 +1,14 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { SessionService, UserSession } from '@supremegaming/common/ngx/auth';
+import { RouterLinkActive, RouterLink } from '@angular/router';
 
 @Component({
     selector: 'supremegaming-header',
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [RouterLinkActive, RouterLink]
 })
 export class HeaderComponent implements OnInit {
   public session: UserSession | null = null;

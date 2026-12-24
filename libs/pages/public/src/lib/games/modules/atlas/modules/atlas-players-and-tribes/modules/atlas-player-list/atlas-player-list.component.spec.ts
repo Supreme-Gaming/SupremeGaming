@@ -8,7 +8,7 @@ describe('AtlasPlayerListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AtlasPlayerListComponent],
+      imports: [AtlasPlayerListComponent],
     }).compileComponents();
   });
 

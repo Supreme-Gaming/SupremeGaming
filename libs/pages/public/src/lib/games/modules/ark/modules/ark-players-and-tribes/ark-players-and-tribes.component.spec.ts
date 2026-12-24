@@ -8,7 +8,7 @@ describe('ArkPlayersAndTribesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ArkPlayersAndTribesComponent],
+      imports: [ArkPlayersAndTribesComponent],
     }).compileComponents();
   });
 

@@ -5,13 +5,15 @@ import { Observable } from 'rxjs';
 import { GameServer } from '@supremegaming/common/interfaces';
 import { ServersService } from '@supremegaming/data-access';
 import { shareReplay } from 'rxjs/operators';
+import { CopyComponent } from '../../../interactions/components/copy/copy.component';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
     selector: 'supremegaming-server-overview',
     templateUrl: './server-overview.component.html',
     styleUrls: ['./server-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [CopyComponent, AsyncPipe]
 })
 export class ServerOverviewComponent implements OnInit {
   @Input()

@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   catchError,
   filter,
@@ -16,13 +16,14 @@ import {
 
 import { IDonationStatus } from '@supremegaming/common/interfaces';
 import { DonationService } from '@supremegaming/data-access';
+import { NgClass, AsyncPipe, DecimalPipe, CurrencyPipe, DatePipe } from '@angular/common';
 
 @Component({
     selector: 'supremegaming-donation-confirm-status',
     templateUrl: './donation-confirm-status.component.html',
     styleUrls: ['./donation-confirm-status.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [RouterLink, NgClass, AsyncPipe, DecimalPipe, CurrencyPipe, DatePipe]
 })
 export class DonationConfirmStatusComponent implements OnInit {
   public orderId: Observable<string>;

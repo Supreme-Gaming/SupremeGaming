@@ -41,8 +41,7 @@ describe('DonationConfirmStatusComponent', () => {
     donationStatus = jest.fn().mockReturnValue(of(camelCaseStatus));
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule, RouterTestingModule],
-      declarations: [DonationConfirmStatusComponent],
+      imports: [CommonModule, RouterTestingModule, DonationConfirmStatusComponent],
       providers: [
         { provide: DonationService, useValue: { donationStatus } },
         {

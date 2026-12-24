@@ -2,13 +2,14 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { explorerGame } from '../../explorer-game';
+import { TribeSearchListComponent } from '@supremegaming/ui';
 
 @Component({
     selector: 'supremegaming-ark-tribes-list',
     templateUrl: './ark-tribes-list.component.html',
     styleUrls: ['./ark-tribes-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [TribeSearchListComponent]
 })
 export class ArkTribesListComponent {
   public game: string;

@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 
-import { ServersModule } from '@supremegaming/ui';
+
 
 import { ArkOverviewComponent } from './ark-overview.component';
 
@@ -14,7 +14,6 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(routes), ServersModule],
-  declarations: [ArkOverviewComponent],
+    imports: [CommonModule, RouterModule.forChild(routes), ArkOverviewComponent],
 })
 export class ArkOverviewModule {}

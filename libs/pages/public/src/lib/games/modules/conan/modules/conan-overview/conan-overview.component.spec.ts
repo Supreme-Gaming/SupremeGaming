@@ -8,7 +8,7 @@ describe('ConanOverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConanOverviewComponent],
+      imports: [ConanOverviewComponent],
     }).compileComponents();
   });
 

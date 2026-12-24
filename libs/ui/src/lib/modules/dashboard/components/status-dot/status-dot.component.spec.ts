@@ -11,7 +11,7 @@ describe('StatusDotComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [StatusDotComponent],
+      imports: [StatusDotComponent],
     }).compileComponents();
 
     const compiled = compile(join(__dirname, 'status-dot.component.scss'), {

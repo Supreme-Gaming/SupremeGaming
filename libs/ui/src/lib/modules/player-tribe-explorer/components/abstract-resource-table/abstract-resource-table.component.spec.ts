@@ -8,7 +8,7 @@ describe('AbstractResourceTableComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AbstractResourceTableComponent],
+      imports: [AbstractResourceTableComponent],
     }).compileComponents();
   });
 

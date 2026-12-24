@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { AdminGameServerRecord, CreateGameServerPayload, HostServerRecord } from '@supremegaming/common/interfaces';
 
@@ -11,13 +11,14 @@ import {
   optionalPortValidator,
   requiredPortValidators,
 } from '../../validators/server-form.validators';
+import { ButtonComponent } from '@supremegaming/ui';
 
 @Component({
     selector: 'supremegaming-atlas-server-form',
     templateUrl: './atlas-server-form.component.html',
     styleUrls: ['../../styles/server-form.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [ReactiveFormsModule, ButtonComponent]
 })
 export class AtlasServerFormComponent implements OnChanges {
   @Input()

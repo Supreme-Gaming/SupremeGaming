@@ -6,9 +6,7 @@ import { compile } from 'sass';
 import { of } from 'rxjs';
 
 import { HostServerRecord } from '@supremegaming/common/interfaces';
-import { PipesModule } from '@supremegaming/common/ngx/core';
 import { HostServersService } from '@supremegaming/data-access';
-import { UiDashboardModule } from '@supremegaming/ui';
 
 import { AdminHostsComponent } from './hosts.component';
 
@@ -39,8 +37,7 @@ describe('AdminHostsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule, UiDashboardModule, PipesModule],
-      declarations: [AdminHostsComponent],
+      imports: [CommonModule, AdminHostsComponent],
       providers: [{ provide: HostServersService, useValue: hosts }],
     }).compileComponents();
 

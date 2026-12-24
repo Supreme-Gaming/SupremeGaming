@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder } from '@angular/forms';
+import { UntypedFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 
@@ -7,13 +7,14 @@ import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
 
 import { AbstractSearchListComponent } from '../abstract-search-list/abstract-search-list.component';
+import { PlayerTableComponent } from '../player-table/player-table.component';
 
 @Component({
     selector: 'supremegaming-player-search-list',
     templateUrl: './player-search-list.component.html',
     styleUrls: ['./player-search-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [ReactiveFormsModule, PlayerTableComponent]
 })
 export class PlayerSearchListComponent extends AbstractSearchListComponent<PlayerLookup> implements OnInit {
   constructor(

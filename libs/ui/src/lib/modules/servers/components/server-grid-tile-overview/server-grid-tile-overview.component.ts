@@ -9,13 +9,14 @@ import {
 } from '@supremegaming/common/interfaces';
 import { GAME_SERVER_STATUS, ServersService } from '@supremegaming/data-access';
 import { EnvironmentService } from '@supremegaming/common/ngx/core';
+import { NgStyle, AsyncPipe } from '@angular/common';
 
 @Component({
     selector: 'supremegaming-server-grid-tile-overview',
     templateUrl: './server-grid-tile-overview.component.html',
     styleUrls: ['./server-grid-tile-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [NgStyle, AsyncPipe]
 })
 export class ServerGridTileOverviewComponent implements OnInit {
   @Input()

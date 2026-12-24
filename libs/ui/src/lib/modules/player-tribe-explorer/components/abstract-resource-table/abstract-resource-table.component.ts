@@ -5,8 +5,7 @@ import { AbstractRoutableResourceComponent } from '../abstract-routable-resource
 
 @Component({
     template: '',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export abstract class AbstractResourceTableComponent<T> extends AbstractRoutableResourceComponent implements OnChanges {
   public readonly rowHeight = 72;

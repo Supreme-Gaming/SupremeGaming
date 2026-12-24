@@ -6,13 +6,15 @@ import { HostOsInfo, HostServerRecord } from '@supremegaming/common/interfaces';
 import { HostServersService } from '@supremegaming/data-access';
 
 import { formatBytes } from '../../utilities/format-bytes';
+import { ResourceCardComponent, StatusDotComponent, MetricStatComponent, UsageBarComponent } from '@supremegaming/ui';
+import { TimeAgoPipe } from '@supremegaming/common/ngx/core';
 
 @Component({
     selector: 'supremegaming-admin-hosts',
     templateUrl: './hosts.component.html',
     styleUrls: ['./hosts.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [ResourceCardComponent, StatusDotComponent, MetricStatComponent, UsageBarComponent, TimeAgoPipe]
 })
 export class AdminHostsComponent implements OnInit, OnDestroy {
   public hosts: HostServerRecord[] = [];

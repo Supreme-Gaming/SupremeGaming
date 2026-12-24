@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, ReactiveFormsModule } from '@angular/forms';
 import { combineLatest, from, Observable, of } from 'rxjs';
 import {
   debounceTime,
@@ -21,13 +21,15 @@ import {
   KeyedArkSupplyDropNameDictionary,
 } from '@supremegaming/common/interfaces';
 import { ArkSupplyDropsService } from '@supremegaming/data-access';
+import { ArkLootCrateComponent } from '../ark-loot-crate/ark-loot-crate.component';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
     selector: 'supremegaming-ark-loot-table',
     templateUrl: './ark-loot-table.component.html',
     styleUrls: ['./ark-loot-table.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [ReactiveFormsModule, ArkLootCrateComponent, AsyncPipe]
 })
 export class ArkLootTableComponent implements OnInit {
   public itemDictionary: Observable<KeyedArkItemDictionary>;

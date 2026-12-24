@@ -4,8 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
-import { UiDialogModule, UIFormsModule } from '@supremegaming/ui';
-
 import { AtlasImportSession } from '../../atlas-import.session';
 import { AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
 import { ServerImportDialogComponent } from './server-import-dialog.component';
@@ -17,8 +15,7 @@ describe('ServerImportDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, RouterTestingModule, UiDialogModule, UIFormsModule],
-      declarations: [ServerImportDialogComponent, AdminGameTypeSelectComponent],
+      imports: [CommonModule, FormsModule, RouterTestingModule, ServerImportDialogComponent, AdminGameTypeSelectComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ServerImportDialogComponent);

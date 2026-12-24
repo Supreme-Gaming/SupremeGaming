@@ -6,7 +6,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
-import { UIFormsModule } from '@supremegaming/ui';
 
 import { AdminServersComponent } from './servers.component';
 
@@ -35,8 +34,7 @@ describe('AdminServersComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule, RouterTestingModule, UIFormsModule],
-      declarations: [AdminServersComponent],
+      imports: [CommonModule, RouterTestingModule, AdminServersComponent],
       providers: [
         { provide: GameServersService, useValue: gameServers },
         { provide: HostServersService, useValue: hosts },

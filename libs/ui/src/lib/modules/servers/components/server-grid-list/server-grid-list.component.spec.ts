@@ -8,7 +8,7 @@ describe('ServerGridListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ServerGridListComponent],
+      imports: [ServerGridListComponent],
     }).compileComponents();
   });
 

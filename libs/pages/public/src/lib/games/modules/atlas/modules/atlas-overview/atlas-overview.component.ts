@@ -9,8 +9,7 @@ import { GameServer } from '@supremegaming/common/interfaces';
     selector: 'supremegaming-atlas-overview',
     templateUrl: './atlas-overview.component.html',
     styleUrls: ['./atlas-overview.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class AtlasOverviewComponent implements OnInit {
   public servers: Observable<Array<GameServer>>;

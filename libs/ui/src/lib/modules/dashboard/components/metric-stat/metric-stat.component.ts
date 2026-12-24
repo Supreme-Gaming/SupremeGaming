@@ -4,8 +4,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
     selector: 'supremegaming-metric-stat',
     templateUrl: './metric-stat.component.html',
     styleUrls: ['./metric-stat.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class MetricStatComponent {
   @Input()

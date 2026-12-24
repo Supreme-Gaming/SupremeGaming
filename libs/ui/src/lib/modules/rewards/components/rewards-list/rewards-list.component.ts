@@ -22,14 +22,16 @@ import {
   RewardShopItemGroup,
 } from '@supremegaming/common/interfaces';
 import { RewardsService } from '@supremegaming/data-access';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, ReactiveFormsModule } from '@angular/forms';
+import { CopyComponent } from '../../../interactions/components/copy/copy.component';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
     selector: 'supremegaming-rewards-list',
     templateUrl: './rewards-list.component.html',
     styleUrls: ['./rewards-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [ReactiveFormsModule, CopyComponent, AsyncPipe]
 })
 export class RewardsListComponent implements OnInit {
   @Input()

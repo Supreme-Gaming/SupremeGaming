@@ -20,8 +20,7 @@ describe('HeaderComponent', () => {
 
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [CommonModule, RouterTestingModule],
-      declarations: [HeaderComponent],
+      imports: [CommonModule, RouterTestingModule, HeaderComponent],
       providers: [
         {
           provide: SessionService,

@@ -8,7 +8,7 @@ describe('ConanPlayersAndTribesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConanPlayersAndTribesComponent],
+      imports: [ConanPlayersAndTribesComponent],
     }).compileComponents();
   });
 

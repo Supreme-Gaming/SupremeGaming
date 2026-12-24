@@ -5,7 +5,7 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { CdkAccordionModule } from '@angular/cdk/accordion';
 
-import { UiDashboardModule, UiDialogModule, UIFormsModule } from '@supremegaming/ui';
+
 
 import { ArkServerFormComponent } from './components/ark-server-form/ark-server-form.component';
 import { AtlasServerFormComponent } from './components/atlas-server-form/atlas-server-form.component';
@@ -30,23 +30,18 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [
+    imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
     RouterModule.forChild(routes),
-    UiDashboardModule,
-    UiDialogModule,
-    UIFormsModule,
     CdkAccordionModule,
-  ],
-  declarations: [
     AdminServersComponent,
     AdminServerFormComponent,
     ArkServerFormComponent,
     AtlasServerFormComponent,
     AdminGameTypeSelectComponent,
     ServerImportDialogComponent,
-  ],
+],
 })
 export class AdminServersModule {}

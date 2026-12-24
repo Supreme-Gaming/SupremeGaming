@@ -30,7 +30,7 @@ describe('TribeDetailsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [TribeDetailsComponent],
+      imports: [TribeDetailsComponent],
       providers: [{ provide: TribesService, useValue: tribesService }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

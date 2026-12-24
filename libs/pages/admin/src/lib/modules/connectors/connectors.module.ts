@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
 
-import { UiDashboardModule, UIFormsModule } from '@supremegaming/ui';
+
 
 import { AdminConnectorFormComponent } from './components/connector-form/connector-form.component';
 import { AdminConnectorsComponent } from './components/connectors/connectors.component';
@@ -23,7 +23,6 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, ReactiveFormsModule, RouterModule.forChild(routes), UiDashboardModule, UIFormsModule],
-  declarations: [AdminConnectorsComponent, AdminConnectorFormComponent],
+    imports: [CommonModule, ReactiveFormsModule, RouterModule.forChild(routes), AdminConnectorsComponent, AdminConnectorFormComponent],
 })
 export class AdminConnectorsModule {}

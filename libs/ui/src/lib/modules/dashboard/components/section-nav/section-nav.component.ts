@@ -1,4 +1,5 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { RouterLinkActive, RouterLink } from '@angular/router';
 
 export interface SectionNavItem {
   label: string;
@@ -16,7 +17,7 @@ export interface SectionNavSection {
     templateUrl: './section-nav.component.html',
     styleUrls: ['./section-nav.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [RouterLinkActive, RouterLink]
 })
 export class SectionNavComponent {
   @Input()

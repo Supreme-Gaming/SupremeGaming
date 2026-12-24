@@ -8,7 +8,7 @@ describe('DonateInfoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DonateInfoComponent],
+      imports: [DonateInfoComponent],
     }).compileComponents();
   });
 

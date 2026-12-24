@@ -6,13 +6,16 @@ import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
 
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
+import { RouterLink } from '@angular/router';
+import { PlayerTableComponent } from '../player-table/player-table.component';
+import { AsyncPipe, DatePipe } from '@angular/common';
 
 @Component({
     selector: 'supremegaming-player-details',
     templateUrl: './player-details.component.html',
     styleUrls: ['./player-details.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [RouterLink, PlayerTableComponent, AsyncPipe, DatePipe]
 })
 export class PlayerDetailsComponent extends AbstractResourceTableComponent<PlayerLookup> implements OnInit {
   @Input()

@@ -8,7 +8,7 @@ describe('DonateStatusComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DonateStatusComponent],
+      imports: [DonateStatusComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DonateStatusComponent);

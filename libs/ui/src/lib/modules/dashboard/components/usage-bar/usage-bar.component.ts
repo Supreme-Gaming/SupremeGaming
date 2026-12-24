@@ -4,8 +4,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
     selector: 'supremegaming-usage-bar',
     templateUrl: './usage-bar.component.html',
     styleUrls: ['./usage-bar.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class UsageBarComponent {
   @Input()

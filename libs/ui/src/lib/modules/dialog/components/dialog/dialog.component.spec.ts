@@ -21,7 +21,8 @@ describe('DialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DialogComponent, HostComponent],
+      imports: [DialogComponent],
+      declarations: [HostComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HostComponent);

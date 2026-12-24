@@ -8,8 +8,7 @@ import { EnvironmentService } from '../../../environment/environment.service';
 @Component({
     selector: 'supremegaming-metadata',
     template: '',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class MetadataComponent implements OnInit {
   constructor(

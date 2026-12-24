@@ -4,7 +4,6 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
     selector: 'supremegaming-donate-info',
     templateUrl: './donate-info.component.html',
     styleUrls: ['./donate-info.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class DonateInfoComponent {}
