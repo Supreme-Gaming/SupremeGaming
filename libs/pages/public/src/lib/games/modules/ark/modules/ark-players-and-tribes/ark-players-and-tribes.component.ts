@@ -9,7 +9,6 @@ import { HlmTabsImports } from '@supremegaming/ui/helm/tabs';
 @Component({
     selector: 'supremegaming-ark-players-and-tribes',
     templateUrl: './ark-players-and-tribes.component.html',
-    styleUrls: ['./ark-players-and-tribes.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, RouterOutlet, HlmTabsImports]
 })

@@ -2,14 +2,6 @@ export * from './lib/modules/shop/services/shop/shop.service';
 export * from './lib/modules/shop/interfaces/shop.interfaces';
 
 export * from './lib/modules/ark-loot-table/components/ark-loot-table/ark-loot-table.component';
-export * from './lib/modules/dashboard/components/metric-stat/metric-stat.component';
-export * from './lib/modules/dashboard/components/resource-card/resource-card.component';
-export * from './lib/modules/dashboard/components/section-nav/section-nav.component';
-export * from './lib/modules/dashboard/components/status-dot/status-dot.component';
-export * from './lib/modules/dashboard/components/sticky-split-layout/sticky-split-layout.component';
-export * from './lib/modules/dashboard/components/usage-bar/usage-bar.component';
-export * from './lib/modules/dialog/components/dialog/dialog.component';
-export * from './lib/modules/forms/components/button/button.component';
 export * from './lib/modules/layout/components/content-fragment/content-fragment.component';
 export * from './lib/modules/player-tribe-explorer/components/online-player-list/online-player-list.component';
 export * from './lib/modules/player-tribe-explorer/components/player-details/player-details.component';

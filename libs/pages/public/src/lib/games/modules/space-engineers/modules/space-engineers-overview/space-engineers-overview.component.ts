@@ -9,7 +9,6 @@ import { AsyncPipe } from '@angular/common';
 @Component({
     selector: 'supremegaming-space-engineers-overview',
     templateUrl: './space-engineers-overview.component.html',
-    styleUrls: ['./space-engineers-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ServerListComponent, AsyncPipe]
 })

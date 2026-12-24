@@ -7,7 +7,6 @@ import { TribeSearchListComponent } from '@supremegaming/ui';
 @Component({
     selector: 'supremegaming-ark-tribes-list',
     templateUrl: './ark-tribes-list.component.html',
-    styleUrls: ['./ark-tribes-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TribeSearchListComponent]
 })

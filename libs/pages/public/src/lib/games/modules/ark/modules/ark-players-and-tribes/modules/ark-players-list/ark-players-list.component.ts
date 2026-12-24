@@ -7,7 +7,6 @@ import { PlayerSearchListComponent } from '@supremegaming/ui';
 @Component({
     selector: 'supremegaming-ark-players-list',
     templateUrl: './ark-players-list.component.html',
-    styleUrls: ['./ark-players-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [PlayerSearchListComponent]
 })

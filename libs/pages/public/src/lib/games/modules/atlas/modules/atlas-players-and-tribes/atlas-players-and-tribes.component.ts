@@ -8,7 +8,6 @@ import { HlmTabsImports } from '@supremegaming/ui/helm/tabs';
 @Component({
     selector: 'supremegaming-atlas-players-and-tribes',
     templateUrl: './atlas-players-and-tribes.component.html',
-    styleUrls: ['./atlas-players-and-tribes.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, RouterOutlet, HlmTabsImports]
 })

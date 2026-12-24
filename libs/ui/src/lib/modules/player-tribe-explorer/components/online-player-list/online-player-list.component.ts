@@ -12,7 +12,6 @@ import { AsyncPipe } from '@angular/common';
 @Component({
     selector: 'supremegaming-online-player-list',
     templateUrl: './online-player-list.component.html',
-    styleUrls: ['./online-player-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [PlayerTableComponent, AsyncPipe]
 })

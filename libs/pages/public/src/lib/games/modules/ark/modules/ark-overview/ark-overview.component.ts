@@ -9,7 +9,6 @@ import { AsyncPipe } from '@angular/common';
 @Component({
     selector: 'supremegaming-ark-overview',
     templateUrl: './ark-overview.component.html',
-    styleUrls: ['./ark-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ServerListComponent, AsyncPipe]
 })

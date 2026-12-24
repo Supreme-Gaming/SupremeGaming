@@ -13,7 +13,6 @@ import { TribeTableComponent } from '../tribe-table/tribe-table.component';
 @Component({
     selector: 'supremegaming-tribe-search-list',
     templateUrl: './tribe-search-list.component.html',
-    styleUrls: ['./tribe-search-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule, TribeTableComponent, HlmInputImports]
 })

@@ -9,7 +9,6 @@ import { HlmTableImports } from '@supremegaming/ui/helm/table';
 @Component({
     selector: 'supremegaming-ark-loot-crate',
     templateUrl: './ark-loot-crate.component.html',
-    styleUrls: ['./ark-loot-crate.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DecimalPipe, HlmCardImports, HlmTableImports]
 })

@@ -13,7 +13,6 @@ import { PlayerTableComponent } from '../player-table/player-table.component';
 @Component({
     selector: 'supremegaming-player-search-list',
     templateUrl: './player-search-list.component.html',
-    styleUrls: ['./player-search-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule, PlayerTableComponent, HlmInputImports]
 })

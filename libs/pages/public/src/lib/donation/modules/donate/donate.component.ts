@@ -7,7 +7,6 @@ import { HlmButtonImports } from '@supremegaming/ui/helm/button';
 @Component({
     selector: 'supremegaming-donate',
     templateUrl: './donate.component.html',
-    styleUrls: ['./donate.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DonationMethodSelectionComponent, RouterLinkActive, RouterLink, HlmButtonImports]
 })

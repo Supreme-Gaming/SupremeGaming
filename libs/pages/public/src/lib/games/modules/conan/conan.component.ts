@@ -5,7 +5,6 @@ import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 @Component({
     selector: 'supremegaming-conan',
     templateUrl: './conan.component.html',
-    styleUrls: ['./conan.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [SubHeaderComponent, RouterLinkActive, RouterLink, RouterOutlet]
 })

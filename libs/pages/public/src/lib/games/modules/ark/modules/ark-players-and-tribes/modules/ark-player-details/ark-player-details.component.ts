@@ -9,7 +9,6 @@ import { PlayerDetailsComponent } from '@supremegaming/ui';
 @Component({
     selector: 'supremegaming-ark-player-details',
     templateUrl: './ark-player-details.component.html',
-    styleUrls: ['./ark-player-details.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [PlayerDetailsComponent]
 })

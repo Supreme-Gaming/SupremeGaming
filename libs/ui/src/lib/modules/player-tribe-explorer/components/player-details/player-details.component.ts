@@ -13,7 +13,6 @@ import { AsyncPipe, DatePipe } from '@angular/common';
 @Component({
     selector: 'supremegaming-player-details',
     templateUrl: './player-details.component.html',
-    styleUrls: ['./player-details.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, PlayerTableComponent, AsyncPipe, DatePipe]
 })

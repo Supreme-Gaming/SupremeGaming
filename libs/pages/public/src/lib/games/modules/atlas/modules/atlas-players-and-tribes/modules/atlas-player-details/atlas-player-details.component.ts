@@ -7,7 +7,6 @@ import { PlayerDetailsComponent } from '@supremegaming/ui';
 @Component({
     selector: 'supremegaming-atlas-player-details',
     templateUrl: './atlas-player-details.component.html',
-    styleUrls: ['./atlas-player-details.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [PlayerDetailsComponent]
 })

@@ -9,7 +9,6 @@ import { AsyncPipe } from '@angular/common';
 @Component({
     selector: 'supremegaming-conan-overview',
     templateUrl: './conan-overview.component.html',
-    styleUrls: ['./conan-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ServerListComponent, AsyncPipe]
 })

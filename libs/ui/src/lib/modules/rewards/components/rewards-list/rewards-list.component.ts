@@ -34,7 +34,6 @@ import { CopyComponent } from '../../../interactions/components/copy/copy.compon
 @Component({
     selector: 'supremegaming-rewards-list',
     templateUrl: './rewards-list.component.html',
-    styleUrls: ['./rewards-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
       ReactiveFormsModule,

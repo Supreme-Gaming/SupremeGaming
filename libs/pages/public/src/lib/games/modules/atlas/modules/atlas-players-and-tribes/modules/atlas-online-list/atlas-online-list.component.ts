@@ -9,7 +9,6 @@ import { AsyncPipe } from '@angular/common';
 @Component({
     selector: 'supremegaming-atlas-online-list',
     templateUrl: './atlas-online-list.component.html',
-    styleUrls: ['./atlas-online-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [OnlinePlayerListComponent, AsyncPipe]
 })

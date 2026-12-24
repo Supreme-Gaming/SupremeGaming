@@ -12,7 +12,6 @@ import { AsyncPipe } from '@angular/common';
 @Component({
     selector: 'supremegaming-ark-online-list',
     templateUrl: './ark-online-list.component.html',
-    styleUrls: ['./ark-online-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [OnlinePlayerListComponent, AsyncPipe]
 })

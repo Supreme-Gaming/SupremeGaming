@@ -5,7 +5,6 @@ import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 @Component({
     selector: 'supremegaming-atlas',
     templateUrl: './atlas.component.html',
-    styleUrls: ['./atlas.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [SubHeaderComponent, RouterLinkActive, RouterLink, RouterOutlet]
 })
