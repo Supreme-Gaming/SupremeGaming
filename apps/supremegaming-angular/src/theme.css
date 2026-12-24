@@ -38,6 +38,13 @@
 
 /* Helm buttons need a scoped UA reset so existing SCSS pages stay unchanged. */
 @layer base {
+  [data-slot],
+  [data-slot] * {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
   button[hlmBtn],
   a[hlmBtn] {
     appearance: none;

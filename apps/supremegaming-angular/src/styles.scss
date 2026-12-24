@@ -38,11 +38,10 @@ a:where(:not([data-slot]):not([hlmBtn])) {
   color: $primary_lightened;
 }
 
-h1,
-h2,
-h3,
-h4,
-h4 {
+h1:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)),
+h2:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)),
+h3:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)),
+h4:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
   font-family: $primary_font_family;
   color: inherit;
   font-weight: 400;
@@ -53,26 +52,26 @@ h4 {
   }
 }
 
-h1 {
+h1:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
   font-size: 2.5rem;
   font-weight: 600;
   margin-bottom: 1rem;
 }
 
-h2 {
+h2:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
   font-size: 1.75rem;
 }
 
-h3 {
+h3:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
   font-size: 1.4rem;
 }
 
-p + h4 {
+p + h4:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
   margin-bottom: 1.25rem;
   margin-top: 0.5rem;
 }
 
-h4 {
+h4:where(:not([data-slot], [data-slot] *, hlm-card *, hlm-dialog-content *)) {
   font-size: 1.2rem;
 
   & > em {
