@@ -62,4 +62,31 @@ describe('ArkPlayersAndTribesComponent', () => {
     await router.navigateByUrl('/tribes');
     expect(component.activeTab).toBe('survivors');
   });
+
+  it('keeps the selected tab on the current route when keyboard focus moves', async () => {
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const triggers = Array.from(
+      fixture.nativeElement.querySelectorAll('[hlmTabsTrigger], [data-slot="tabs-trigger"]')
+    ) as HTMLElement[];
+    const tabList = fixture.nativeElement.querySelector('[hlmTabsList], [data-slot="tabs-list"]') as HTMLElement;
+
+    triggers[0].focus();
+    triggers[0].dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+
+    const arrowRight = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true });
+    Object.defineProperty(arrowRight, 'keyCode', { get: () => 39 });
+    tabList.dispatchEvent(arrowRight);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.activeTab).toBe('online');
+    expect(router.url).toBe('/');
+    expect(triggers[0].getAttribute('aria-selected')).toBe('true');
+    expect(triggers[1].getAttribute('aria-selected')).toBe('false');
+  });
 });
