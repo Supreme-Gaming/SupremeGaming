@@ -1,18 +1,20 @@
-import { DialogRef } from '@angular/cdk/dialog';
 import { Component, Optional, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
+
+import { BrnDialogRef } from '@spartan-ng/brain/dialog';
+import { HlmButtonImports } from '@supremegaming/ui/helm/button';
+import { HlmDialogImports } from '@supremegaming/ui/helm/dialog';
 
 import { AtlasImportSession } from '../../atlas-import.session';
 import { parseAtlasGridImport } from '../../atlas-grid-import';
 import { AdminGame, AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
-import { DialogComponent, ButtonComponent } from '@supremegaming/ui';
 
 @Component({
-    selector: 'supremegaming-server-import-dialog',
-    templateUrl: './server-import-dialog.component.html',
-    styleUrls: ['./server-import-dialog.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [DialogComponent, AdminGameTypeSelectComponent, ButtonComponent]
+  selector: 'supremegaming-server-import-dialog',
+  templateUrl: './server-import-dialog.component.html',
+  styleUrls: ['./server-import-dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [HlmDialogImports, HlmButtonImports, AdminGameTypeSelectComponent],
 })
 export class ServerImportDialogComponent {
   public selectedGame: AdminGame | '' = '';
@@ -23,7 +25,7 @@ export class ServerImportDialogComponent {
   constructor(
     private readonly session: AtlasImportSession,
     private readonly router: Router,
-    @Optional() private readonly dialogRef?: DialogRef<unknown>
+    @Optional() private readonly dialogRef?: BrnDialogRef<unknown>
   ) {}
 
   public get isAtlas(): boolean {

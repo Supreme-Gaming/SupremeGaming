@@ -1,9 +1,9 @@
-<label>
+<label class="grid max-w-sm gap-2" for="admin-game-type">
   Game
-  <select [ngModel]="value" (ngModelChange)="selectGame($event)">
-    <option value="">Select a game</option>
-    <option value="ark-ascended">ARK: Survival Ascended</option>
-    <option value="ark-evolved">ARK: Survival Evolved</option>
-    <option value="atlas">Atlas</option>
-  </select>
+  <hlm-native-select class="w-full" selectId="admin-game-type" [ngModel]="value" (ngModelChange)="selectGame($event)">
+    <option hlmNativeSelectOption value="">Select a game</option>
+    <option hlmNativeSelectOption value="ark-ascended">ARK: Survival Ascended</option>
+    <option hlmNativeSelectOption value="ark-evolved">ARK: Survival Evolved</option>
+    <option hlmNativeSelectOption value="atlas">Atlas</option>
+  </hlm-native-select>
 </label>

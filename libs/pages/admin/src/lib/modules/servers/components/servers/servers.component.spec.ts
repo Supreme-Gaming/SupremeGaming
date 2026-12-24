@@ -1,4 +1,3 @@
-import { Dialog } from '@angular/cdk/dialog';
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -6,6 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
+import { HlmDialogService } from '@supremegaming/ui/helm/dialog';
 
 import { AdminServersComponent } from './servers.component';
 
@@ -13,6 +13,7 @@ describe('AdminServersComponent', () => {
   let fixture: ComponentFixture<AdminServersComponent>;
   let gameServers: { getServers: jest.Mock };
   let hosts: { getHosts: jest.Mock };
+  let dialog: { open: jest.Mock };
 
   beforeEach(async () => {
     gameServers = {
@@ -32,13 +33,16 @@ describe('AdminServersComponent', () => {
     hosts = {
       getHosts: jest.fn(() => of([{ id: 'host-1', hostname: 'box-1' }])),
     };
+    dialog = {
+      open: jest.fn(),
+    };
 
     await TestBed.configureTestingModule({
       imports: [CommonModule, RouterTestingModule, AdminServersComponent],
       providers: [
         { provide: GameServersService, useValue: gameServers },
         { provide: HostServersService, useValue: hosts },
-        { provide: Dialog, useValue: { open: jest.fn() } },
+        { provide: HlmDialogService, useValue: dialog },
       ],
     }).compileComponents();
 
@@ -46,10 +50,11 @@ describe('AdminServersComponent', () => {
     fixture.detectChanges();
   });
 
-  it('lists map name, game type, port, and host in a table', () => {
+  it('lists map name, game type, port, and host in a Helm table', () => {
     const text = fixture.nativeElement.textContent;
 
-    expect(fixture.nativeElement.querySelector('table')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('table[hlmTable], [data-slot="table"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('table.server-table')).toBeNull();
     expect(text).toContain('TheIsland_WP');
     expect(text).toContain('ark-ascended');
     expect(text).toContain('7777');
@@ -68,26 +73,33 @@ describe('AdminServersComponent', () => {
   });
 
   it('shows an enabled Import button and an Add button', () => {
-    const buttons: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('supremegaming-button'));
-    const importButton = buttons.find((button) => button.textContent?.includes('Import'));
-    const addButton = buttons.find((button) => button.textContent?.includes('Add'));
+    const importButton: HTMLButtonElement | null = fixture.nativeElement.querySelector('button[hlmBtn]');
+    const addButton: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a[hlmBtn]');
 
-    expect(importButton).toBeDefined();
-    expect(importButton?.classList).toContain('secondary');
-    expect(importButton?.classList).toContain('compact');
-    expect(importButton?.querySelector('button')?.disabled).toBe(false);
-    expect(addButton).toBeDefined();
-    expect(addButton?.classList).toContain('primary');
-    expect(addButton?.querySelector('a')?.getAttribute('href')).toBe('/admin/servers/new');
+    expect(fixture.nativeElement.querySelector('supremegaming-button')).toBeNull();
+    expect(importButton).toBeTruthy();
+    expect(importButton?.textContent).toContain('Import');
+    expect(importButton?.disabled).toBe(false);
+    expect(addButton).toBeTruthy();
+    expect(addButton?.textContent).toContain('Add');
+    expect(addButton?.getAttribute('href')).toBe('/admin/servers/new');
   });
 
   it('opens the import dialog when Import is clicked', () => {
     const open = jest.spyOn(fixture.componentInstance, 'openImport');
+    const importButton: HTMLButtonElement | null = fixture.nativeElement.querySelector('button[hlmBtn]');
 
-    const buttons: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('supremegaming-button'));
-    const importButton = buttons.find((button) => button.textContent?.includes('Import'));
-    importButton?.querySelector('button')?.click();
+    importButton?.click();
 
     expect(open).toHaveBeenCalled();
+  });
+
+  it('shows empty copy when no game servers are registered', async () => {
+    gameServers.getServers.mockReturnValue(of([]));
+    fixture = TestBed.createComponent(AdminServersComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('No registered game servers.');
+    expect(fixture.nativeElement.querySelector('table[hlmTable], [data-slot="table"]')).toBeNull();
   });
 });

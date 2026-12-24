@@ -1,36 +1,34 @@
-<div class="page-heading">
+<div class="flex items-center justify-between">
   <h2>Game Servers</h2>
-  <div class="page-actions">
-    <supremegaming-button size="compact" variant="secondary" icon="upload" (click)="openImport()"
-      >Import</supremegaming-button
-      >
-      <supremegaming-button size="compact" icon="add" [routerLink]="['/admin/servers/new']">Add</supremegaming-button>
-    </div>
+  <div class="flex gap-2">
+    <button hlmBtn variant="secondary" type="button" (click)="openImport()">Import</button>
+    <a hlmBtn routerLink="/admin/servers/new">Add</a>
   </div>
-
-  @if (servers.length === 0) {
-    <p>No registered game servers.</p>
-  }
-
-  @if (servers.length > 0) {
-    <table class="server-table">
-      <thead>
-        <tr>
-          <th>Map</th>
-          <th>Game</th>
-          <th>Port</th>
-          <th>Host</th>
+</div>
+@if (servers.length === 0) {
+  <p>No registered game servers.</p>
+}
+@if (servers.length > 0) {
+  <div hlmTableContainer>
+    <table hlmTable>
+      <thead hlmTHead>
+        <tr hlmTr>
+          <th hlmTh>Map</th>
+          <th hlmTh>Game</th>
+          <th hlmTh>Port</th>
+          <th hlmTh>Host</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody hlmTBody>
         @for (server of servers; track server) {
-          <tr (click)="editServer(server.id)">
-            <td>{{ server.mapName || 'Unset' }}</td>
-            <td>{{ server.game }}</td>
-            <td>{{ server.port }}</td>
-            <td>{{ hostLabel(server.host) }}</td>
+          <tr hlmTr class="cursor-pointer" (click)="editServer(server.id)">
+            <td hlmTd>{{ server.mapName || 'Unset' }}</td>
+            <td hlmTd>{{ server.game }}</td>
+            <td hlmTd>{{ server.port }}</td>
+            <td hlmTd>{{ hostLabel(server.host) }}</td>
           </tr>
         }
       </tbody>
     </table>
-  }
+  </div>
+}

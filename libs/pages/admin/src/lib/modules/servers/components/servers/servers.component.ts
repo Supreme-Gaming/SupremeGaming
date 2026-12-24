@@ -1,19 +1,20 @@
-import { Dialog } from '@angular/cdk/dialog';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { HostServerRecord, RegisteredGameServer } from '@supremegaming/common/interfaces';
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
+import { HlmButtonImports } from '@supremegaming/ui/helm/button';
+import { HlmDialogService } from '@supremegaming/ui/helm/dialog';
+import { HlmTableImports } from '@supremegaming/ui/helm/table';
 
 import { ServerImportDialogComponent } from '../server-import-dialog/server-import-dialog.component';
-import { ButtonComponent } from '@supremegaming/ui';
 
 @Component({
-    selector: 'supremegaming-admin-servers',
-    templateUrl: './servers.component.html',
-    styleUrls: ['./servers.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ButtonComponent, RouterLink]
+  selector: 'supremegaming-admin-servers',
+  templateUrl: './servers.component.html',
+  styleUrls: ['./servers.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [HlmButtonImports, HlmTableImports, RouterLink],
 })
 export class AdminServersComponent implements OnInit {
   public servers: RegisteredGameServer[] = [];
@@ -23,7 +24,7 @@ export class AdminServersComponent implements OnInit {
     private readonly gameServers: GameServersService,
     private readonly hostServers: HostServersService,
     private readonly router: Router,
-    private readonly dialog: Dialog
+    private readonly dialog: HlmDialogService
   ) {}
 
   public ngOnInit(): void {
@@ -46,6 +47,6 @@ export class AdminServersComponent implements OnInit {
   }
 
   public openImport(): void {
-    this.dialog.open(ServerImportDialogComponent);
+    this.dialog.open(ServerImportDialogComponent, { contentClass: 'sm:max-w-xl' });
   }
 }
