@@ -1,5 +1,5 @@
 import { Directive, input } from '@angular/core';
-import { classes } from '@supremegaming/ui/helm/utils';
+import { classes } from '../utils';
 import { HlmCardConfig, injectHlmCardConfig } from './hlm-card.token';
 
 @Directive({

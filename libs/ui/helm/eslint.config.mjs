@@ -12,7 +12,7 @@ const eslintConfig = [
         'error',
         {
           type: 'attribute',
-          prefix: 'supremegaming',
+          prefix: ['hlm', 'supremegaming'],
           style: 'camelCase',
         },
       ],
@@ -20,10 +20,12 @@ const eslintConfig = [
         'error',
         {
           type: 'element',
-          prefix: 'supremegaming',
+          prefix: ['hlm', 'supremegaming'],
           style: 'kebab-case',
         },
       ],
+      // Helm overlay binds the public `class` input alias.
+      '@angular-eslint/no-input-rename': 'off',
     },
   },
   {

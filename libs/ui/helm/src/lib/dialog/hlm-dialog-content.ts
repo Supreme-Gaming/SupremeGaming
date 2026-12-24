@@ -3,9 +3,9 @@ import type { ComponentType } from '@angular/cdk/portal';
 import { NgComponentOutlet } from '@angular/common';
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
-import { HlmButton } from '@supremegaming/ui/helm/button';
+import { HlmButton } from '../button';
 
-import { classes } from '@supremegaming/ui/helm/utils';
+import { classes } from '../utils';
 import { HlmDialogClose } from './hlm-dialog-close';
 
 type HlmDialogContentContext = {

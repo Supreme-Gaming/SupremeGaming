@@ -2,6 +2,9 @@ import baseConfig from '../../eslint.config.mjs';
 import nx from '@nx/eslint-plugin';
 
 const eslintConfig = [
+  {
+    ignores: ['helm/**', 'libs/ui/helm/**', '**/helm/**'],
+  },
   ...baseConfig,
   ...nx.configs['flat/angular'],
   {

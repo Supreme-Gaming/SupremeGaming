@@ -1,6 +1,6 @@
 import { Directive } from '@angular/core';
 import { BrnDialogTitle } from '@spartan-ng/brain/dialog';
-import { classes } from '@supremegaming/ui/helm/utils';
+import { classes } from '../utils';
 
 @Directive({
 	selector: '[hlmDialogTitle]',

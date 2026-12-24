@@ -1,5 +1,5 @@
 import { Directive } from '@angular/core';
-import { classes } from '@supremegaming/ui/helm/utils';
+import { classes } from '../utils';
 
 @Directive({
 	selector: '[hlmCardContent]',

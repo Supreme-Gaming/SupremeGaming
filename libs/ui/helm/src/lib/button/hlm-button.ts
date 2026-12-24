@@ -1,6 +1,6 @@
 import { Directive, input, signal } from '@angular/core';
 import { BrnButton } from '@spartan-ng/brain/button';
-import { classes } from '@supremegaming/ui/helm/utils';
+import { classes } from '../utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'cn';
 import { injectBrnButtonConfig } from './hlm-button.token';
