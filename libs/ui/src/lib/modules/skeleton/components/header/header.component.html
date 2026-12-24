@@ -3,9 +3,9 @@
   <nav hlmNavigationMenu>
     <ul hlmNavigationMenuList>
       <li hlmNavigationMenuItem>
-        <button hlmNavigationMenuTrigger type="button" class="text-foreground">Community</button>
+        <button hlmNavigationMenuTrigger type="button" align="end" class="text-foreground">Community</button>
         <ng-template hlmNavigationMenuPortal>
-          <div hlmNavigationMenuContent class="w-80">
+          <div hlmNavigationMenuContent class="w-96 md:w-96 shrink-0">
             <ul class="grid list-none gap-1">
               <li>
                 <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/community']" routerLinkActive="router-link-active">
@@ -50,15 +50,16 @@
       </li>
 
       <li hlmNavigationMenuItem>
-        <button hlmNavigationMenuTrigger type="button" class="text-foreground">Games</button>
+        <button hlmNavigationMenuTrigger type="button" align="end" class="text-foreground">Games</button>
         <ng-template hlmNavigationMenuPortal>
-          <div hlmNavigationMenuContent class="w-[32rem]">
-            <ul class="grid list-none gap-3">
-              <li>
-                <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games']" routerLinkActive="router-link-active">
-                  <span>Games</span>
-                </a>
-              </li>
+          <div
+            hlmNavigationMenuContent
+            class="w-[min(48rem,calc(100vw-2rem))] md:w-[48rem] md:max-w-[calc(100vw-2rem)] max-h-[calc(100vh-6rem)] overflow-y-auto shrink-0"
+          >
+            <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games']" routerLinkActive="router-link-active">
+              <span>Games</span>
+            </a>
+            <ul class="grid list-none gap-3 md:grid-cols-3">
               <li>
                 <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/atlas']" routerLinkActive="router-link-active">
                   <div class="flex flex-col items-start gap-1">
@@ -151,99 +152,101 @@
                   </li>
                 </ul>
               </li>
-              <li>
-                <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/ark-ascended/players-and-tribes']" routerLinkActive="router-link-active">
-                  <div class="flex flex-col items-start gap-1">
-                    <span>Ark: Survival Ascended</span>
-                    <span class="text-muted-foreground text-sm">Search survivors and their tribes</span>
-                  </div>
-                </a>
-                <ul class="ml-2 grid list-none gap-1">
-                  <li>
-                    <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/ark-ascended/players-and-tribes']">
-                      <div class="flex flex-col items-start gap-1">
-                        <span>Players &amp; Tribes</span>
-                        <span class="text-muted-foreground text-sm">Learn about tribe membership</span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
-              </li>
-              <li>
-                <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/conan']" routerLinkActive="router-link-active">
-                  <div class="flex flex-col items-start gap-1">
-                    <span>Conan Exiles </span>
-                    <span class="text-muted-foreground text-sm">Get lost in a barbaric world of fantasy</span>
-                  </div>
-                </a>
-                <ul class="ml-2 grid list-none gap-1">
-                  <li>
-                    <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/conan/rules']">
-                      <div class="flex flex-col items-start gap-1">
-                        <span>Rules</span>
-                        <span class="text-muted-foreground text-sm">The law of the sands</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/conan/settings']">
-                      <div class="flex flex-col items-start gap-1">
-                        <span>Settings</span>
-                        <span class="text-muted-foreground text-sm">Server configuration</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/conan/mods']">
-                      <div class="flex flex-col items-start gap-1">
-                        <span>Mods</span>
-                        <span class="text-muted-foreground text-sm">Mod collection featured in-game</span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
-              </li>
-              <li>
-                <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/space-engineers']" routerLinkActive="router-link-active">
-                  <div class="flex flex-col items-start gap-1">
-                    <span>Space Engineers</span>
-                    <span class="text-muted-foreground text-sm">Legos...in space</span>
-                  </div>
-                </a>
-                <ul class="ml-2 grid list-none gap-1">
-                  <li>
-                    <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/space-engineers/rules']">
-                      <div class="flex flex-col items-start gap-1">
-                        <span>Rules</span>
-                        <span class="text-muted-foreground text-sm">Avoid getting ejected into space</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/space-engineers/settings']">
-                      <div class="flex flex-col items-start gap-1">
-                        <span>Settings</span>
-                        <span class="text-muted-foreground text-sm">Our special sauce</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/space-engineers/mods']">
-                      <div class="flex flex-col items-start gap-1">
-                        <span>Mods</span>
-                        <span class="text-muted-foreground text-sm">Mod collection featured in-game</span>
-                      </div>
-                    </a>
-                  </li>
-                  <li>
-                    <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/space-engineers/faqs']">
-                      <div class="flex flex-col items-start gap-1">
-                        <span>FAQ's</span>
-                        <span class="text-muted-foreground text-sm">Most common questions about our server</span>
-                      </div>
-                    </a>
-                  </li>
-                </ul>
+              <li class="grid list-none gap-3">
+                <div>
+                  <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/ark-ascended/players-and-tribes']" routerLinkActive="router-link-active">
+                    <div class="flex flex-col items-start gap-1">
+                      <span>Ark: Survival Ascended</span>
+                      <span class="text-muted-foreground text-sm">Search survivors and their tribes</span>
+                    </div>
+                  </a>
+                  <ul class="ml-2 grid list-none gap-1">
+                    <li>
+                      <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/ark-ascended/players-and-tribes']">
+                        <div class="flex flex-col items-start gap-1">
+                          <span>Players &amp; Tribes</span>
+                          <span class="text-muted-foreground text-sm">Learn about tribe membership</span>
+                        </div>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+                <div>
+                  <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/conan']" routerLinkActive="router-link-active">
+                    <div class="flex flex-col items-start gap-1">
+                      <span>Conan Exiles </span>
+                      <span class="text-muted-foreground text-sm">Get lost in a barbaric world of fantasy</span>
+                    </div>
+                  </a>
+                  <ul class="ml-2 grid list-none gap-1">
+                    <li>
+                      <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/conan/rules']">
+                        <div class="flex flex-col items-start gap-1">
+                          <span>Rules</span>
+                          <span class="text-muted-foreground text-sm">The law of the sands</span>
+                        </div>
+                      </a>
+                    </li>
+                    <li>
+                      <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/conan/settings']">
+                        <div class="flex flex-col items-start gap-1">
+                          <span>Settings</span>
+                          <span class="text-muted-foreground text-sm">Server configuration</span>
+                        </div>
+                      </a>
+                    </li>
+                    <li>
+                      <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/conan/mods']">
+                        <div class="flex flex-col items-start gap-1">
+                          <span>Mods</span>
+                          <span class="text-muted-foreground text-sm">Mod collection featured in-game</span>
+                        </div>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+                <div>
+                  <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/space-engineers']" routerLinkActive="router-link-active">
+                    <div class="flex flex-col items-start gap-1">
+                      <span>Space Engineers</span>
+                      <span class="text-muted-foreground text-sm">Legos...in space</span>
+                    </div>
+                  </a>
+                  <ul class="ml-2 grid list-none gap-1">
+                    <li>
+                      <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/space-engineers/rules']">
+                        <div class="flex flex-col items-start gap-1">
+                          <span>Rules</span>
+                          <span class="text-muted-foreground text-sm">Avoid getting ejected into space</span>
+                        </div>
+                      </a>
+                    </li>
+                    <li>
+                      <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/space-engineers/settings']">
+                        <div class="flex flex-col items-start gap-1">
+                          <span>Settings</span>
+                          <span class="text-muted-foreground text-sm">Our special sauce</span>
+                        </div>
+                      </a>
+                    </li>
+                    <li>
+                      <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/space-engineers/mods']">
+                        <div class="flex flex-col items-start gap-1">
+                          <span>Mods</span>
+                          <span class="text-muted-foreground text-sm">Mod collection featured in-game</span>
+                        </div>
+                      </a>
+                    </li>
+                    <li>
+                      <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/games/space-engineers/faqs']">
+                        <div class="flex flex-col items-start gap-1">
+                          <span>FAQ's</span>
+                          <span class="text-muted-foreground text-sm">Most common questions about our server</span>
+                        </div>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
               </li>
             </ul>
           </div>
@@ -251,9 +254,9 @@
       </li>
 
       <li hlmNavigationMenuItem>
-        <button hlmNavigationMenuTrigger type="button" class="text-foreground">Donate</button>
+        <button hlmNavigationMenuTrigger type="button" align="end" class="text-foreground">Donate</button>
         <ng-template hlmNavigationMenuPortal>
-          <div hlmNavigationMenuContent class="w-80">
+          <div hlmNavigationMenuContent class="w-96 md:w-96 shrink-0">
             <ul class="grid list-none gap-1">
               <li>
                 <a hlmNavigationMenuLink class="text-popover-foreground no-underline" [routerLink]="['/donate']" routerLinkActive="router-link-active">
@@ -281,7 +284,7 @@
 
       @if (!session) {
         <li class="flex items-center">
-          <a hlmBtn variant="ghost" [href]="steamLoginHref">Login</a>
+          <a hlmBtn variant="ghost" class="no-underline" [href]="steamLoginHref">Login</a>
         </li>
       }
       @if (session) {
