@@ -21,7 +21,14 @@
             </div>
             <div hlmCardFooter class="justify-between gap-2">
               <p class="text-muted-foreground truncate font-mono text-sm">/buy {{ item.SpawnCode }} 1</p>
-              <button hlmBtn variant="ghost" size="icon" type="button" title="Copy to clipboard">
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon"
+                type="button"
+                title="Copy to clipboard"
+                [cdkCopyToClipboard]="'/buy ' + item.SpawnCode + ' 1'"
+              >
                 <supremegaming-copy [text]="'/buy ' + item.SpawnCode + ' 1'"></supremegaming-copy>
               </button>
             </div>
@@ -58,7 +65,14 @@
             </div>
             <div hlmCardFooter class="justify-between gap-2">
               <p class="text-muted-foreground truncate font-mono text-sm">/buykit {{ item.SpawnCode }} 1</p>
-              <button hlmBtn variant="ghost" size="icon" type="button" title="Copy to clipboard">
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon"
+                type="button"
+                title="Copy to clipboard"
+                [cdkCopyToClipboard]="'/buykit ' + item.SpawnCode + ' 1'"
+              >
                 <supremegaming-copy [text]="'/buykit ' + item.SpawnCode + ' 1'"></supremegaming-copy>
               </button>
             </div>

@@ -1,4 +1,5 @@
 import { AsyncPipe } from '@angular/common';
+import { CdkCopyToClipboard } from '@angular/cdk/clipboard';
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, ReactiveFormsModule } from '@angular/forms';
 import { combineLatest, from, Observable, pipe } from 'rxjs';
@@ -35,7 +36,15 @@ import { CopyComponent } from '../../../interactions/components/copy/copy.compon
     templateUrl: './rewards-list.component.html',
     styleUrls: ['./rewards-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, CopyComponent, AsyncPipe, HlmCardImports, HlmInputImports, HlmButtonImports]
+    imports: [
+      ReactiveFormsModule,
+      CopyComponent,
+      AsyncPipe,
+      CdkCopyToClipboard,
+      HlmCardImports,
+      HlmInputImports,
+      HlmButtonImports,
+    ]
 })
 export class RewardsListComponent implements OnInit {
   @Input()

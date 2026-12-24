@@ -1,3 +1,4 @@
+import { Clipboard } from '@angular/cdk/clipboard';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
 
@@ -115,6 +116,26 @@ describe('RewardsListComponent', () => {
     expect(fixture.nativeElement.querySelector('button[hlmBtn], [data-slot="button"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.products-list')).toBeNull();
     expect(fixture.nativeElement.querySelector('.product')).toBeNull();
+  }));
+
+  it('copies the buy and buykit commands when the Helm copy button is activated', fakeAsync(() => {
+    fixture.detectChanges();
+    tick(500);
+    fixture.detectChanges();
+
+    const clipboard = TestBed.inject(Clipboard);
+    const copySpy = jest.spyOn(clipboard, 'copy').mockReturnValue(true);
+    const copyButtons = Array.from(
+      fixture.nativeElement.querySelectorAll('button[title="Copy to clipboard"]')
+    ) as HTMLButtonElement[];
+
+    expect(copyButtons.length).toBe(2);
+
+    copyButtons[0].click();
+    copyButtons[1].click();
+
+    expect(copySpy).toHaveBeenCalledWith('/buy spyglass 1');
+    expect(copySpy).toHaveBeenCalledWith('/buykit starter 1');
   }));
 
   it('keeps reward search filtering items and kits', fakeAsync(() => {
