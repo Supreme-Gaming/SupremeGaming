@@ -2,10 +2,34 @@
   <hlm-sidebar collapsible="none">
     <div hlmSidebarHeader>Infrastructure</div>
     <nav hlmSidebarContent>
-      <a hlmSidebarMenuButton routerLink="hosts"><span class="material-icons">dns</span> Hosts</a>
-      <a hlmSidebarMenuButton routerLink="servers"><span class="material-icons">sports_esports</span> Servers</a>
+      <a
+        hlmSidebarMenuButton
+        routerLink="hosts"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        #hostsLink="routerLinkActive"
+        [isActive]="hostsLink.isActive"
+        ><span class="material-icons">dns</span> Hosts</a
+      >
+      <a
+        hlmSidebarMenuButton
+        routerLink="servers"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        #serversLink="routerLinkActive"
+        [isActive]="serversLink.isActive"
+        ><span class="material-icons">sports_esports</span> Servers</a
+      >
       @if (canManageConnectors) {
-        <a hlmSidebarMenuButton routerLink="connectors"><span class="material-icons">cable</span> Connectors</a>
+        <a
+          hlmSidebarMenuButton
+          routerLink="connectors"
+          routerLinkActive
+          ariaCurrentWhenActive="page"
+          #connectorsLink="routerLinkActive"
+          [isActive]="connectorsLink.isActive"
+          ><span class="material-icons">cable</span> Connectors</a
+        >
       }
     </nav>
   </hlm-sidebar>

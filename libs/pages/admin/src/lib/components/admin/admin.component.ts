@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { SessionService } from '@supremegaming/common/ngx/auth';
 import { HlmSidebarImports } from '@supremegaming/ui/helm/sidebar';
@@ -9,7 +9,7 @@ import { HlmSidebarImports } from '@supremegaming/ui/helm/sidebar';
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [HlmSidebarImports, RouterLink, RouterOutlet],
+  imports: [HlmSidebarImports, RouterLink, RouterLinkActive, RouterOutlet],
 })
 export class AdminComponent implements OnInit {
   public canManageConnectors = false;
