@@ -1,4 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { AsyncPipe, DecimalPipe, CurrencyPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   catchError,
@@ -16,14 +17,16 @@ import {
 
 import { IDonationStatus } from '@supremegaming/common/interfaces';
 import { DonationService } from '@supremegaming/data-access';
-import { NgClass, AsyncPipe, DecimalPipe, CurrencyPipe, DatePipe } from '@angular/common';
+import { HlmAlertImports } from '@supremegaming/ui/helm/alert';
+import { HlmCardImports } from '@supremegaming/ui/helm/card';
+import { HlmTableImports } from '@supremegaming/ui/helm/table';
 
 @Component({
     selector: 'supremegaming-donation-confirm-status',
     templateUrl: './donation-confirm-status.component.html',
     styleUrls: ['./donation-confirm-status.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, NgClass, AsyncPipe, DecimalPipe, CurrencyPipe, DatePipe]
+    imports: [RouterLink, AsyncPipe, DecimalPipe, CurrencyPipe, DatePipe, HlmAlertImports, HlmCardImports, HlmTableImports]
 })
 export class DonationConfirmStatusComponent implements OnInit {
   public orderId: Observable<string>;

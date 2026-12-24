@@ -1,29 +1,29 @@
-<h2 class="trailer-2">Step 2 &mdash; Select a Package</h2>
+<h2 class="mb-5">Step 2 &mdash; Select a Package</h2>
 
-<div class="package-cards">
-  @for (package of packages; track package) {
-    <div
-      class="package-card wire-container hover-light"
-      [ngClass]="{lit: $safeNavigationMigration((cartItems | findByKeyValue : package : 'sku')?.count) > 0}"
+<div class="flex flex-wrap justify-center gap-4">
+  @for (package of packages; track package.sku) {
+    <article
+      hlmCard
+      class="w-60 text-center"
+      [class.ring-2]="$safeNavigationMigration((cartItems | findByKeyValue : package : 'sku')?.count) > 0"
+      [class.ring-primary]="$safeNavigationMigration((cartItems | findByKeyValue : package : 'sku')?.count) > 0"
       >
-      <div class="package-card__title">
-        <h4>{{ package.name }} ({{package.points | number}} Points)</h4>
+      <div hlmCardHeader>
+        <h3 hlmCardTitle>{{ package.name }} ({{package.points | number}} Points)</h3>
       </div>
-      <div class="package-card__image">
-        <img [src]="package.productImgPath" [alt]="package.name" />
+      <div hlmCardContent class="flex flex-col items-center gap-3">
+        <img [src]="package.productImgPath" [alt]="package.name" class="h-20" />
+        <p class="text-primary font-semibold">{{ package.price | currency: 'USD': 'symbol' }}</p>
       </div>
-      <div class="package-card__price">
-        <h4>{{ package.price | currency: 'USD': 'symbol' }}</h4>
-      </div>
-      <div class="package-card__controls">
-        <div class="package-card-control pckage-card-control--remove" (click)="changeAmount(package, 'remove')">
+      <div hlmCardFooter class="justify-between gap-2">
+        <button hlmBtn type="button" variant="ghost" size="icon" data-action="remove" (click)="changeAmount(package, 'remove')">
           <span class="material-icons">remove</span>
-        </div>
-        <div class="package-card__quantity">{{(cartItems | findByKeyValue : package : 'sku')?.count || 0}}</div>
-        <div class="package-card-control package-card--add" (click)="changeAmount(package, 'add')">
+        </button>
+        <span class="font-semibold">{{(cartItems | findByKeyValue : package : 'sku')?.count || 0}}</span>
+        <button hlmBtn type="button" variant="ghost" size="icon" data-action="add" (click)="changeAmount(package, 'add')">
           <span class="material-icons">add</span>
-        </div>
+        </button>
       </div>
-    </div>
+    </article>
   }
 </div>

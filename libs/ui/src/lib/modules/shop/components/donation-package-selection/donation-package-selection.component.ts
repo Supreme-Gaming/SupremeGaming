@@ -1,15 +1,18 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { DecimalPipe, CurrencyPipe } from '@angular/common';
+
+import { FindByKeyValuePipe } from '@supremegaming/common/ngx/core';
+import { HlmButtonImports } from '@supremegaming/ui/helm/button';
+import { HlmCardImports } from '@supremegaming/ui/helm/card';
 
 import { ICartItem, IDonationPackage, IDonationPackageEvent } from '../../interfaces/shop.interfaces';
-import { NgClass, DecimalPipe, CurrencyPipe } from '@angular/common';
-import { FindByKeyValuePipe } from '@supremegaming/common/ngx/core';
 
 @Component({
     selector: 'supremegaming-donation-package-selection',
     templateUrl: './donation-package-selection.component.html',
     styleUrls: ['./donation-package-selection.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, DecimalPipe, CurrencyPipe, FindByKeyValuePipe]
+    imports: [DecimalPipe, CurrencyPipe, FindByKeyValuePipe, HlmButtonImports, HlmCardImports]
 })
 export class DonationPackageSelectionComponent {
   @Output()

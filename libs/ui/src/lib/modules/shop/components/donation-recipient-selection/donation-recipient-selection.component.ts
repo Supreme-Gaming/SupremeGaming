@@ -11,18 +11,20 @@ import {
   withLatestFrom,
   tap,
 } from 'rxjs/operators';
+import { RouterLinkActive, RouterLink } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
 
 import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
-import { RouterLinkActive, RouterLink } from '@angular/router';
-import { NgClass, AsyncPipe } from '@angular/common';
+import { HlmFieldImports } from '@supremegaming/ui/helm/field';
+import { HlmInputImports } from '@supremegaming/ui/helm/input';
 
 @Component({
     selector: 'supremegaming-donation-recipient-selection',
     templateUrl: './donation-recipient-selection.component.html',
     styleUrls: ['./donation-recipient-selection.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLinkActive, RouterLink, ReactiveFormsModule, NgClass, AsyncPipe]
+    imports: [RouterLinkActive, RouterLink, ReactiveFormsModule, AsyncPipe, HlmFieldImports, HlmInputImports]
 })
 export class DonationRecipientSelectionComponent implements OnInit {
   @Input()

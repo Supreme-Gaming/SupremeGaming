@@ -1,6 +1,6 @@
-<h2 class="trailer-2">Step 3 &mdash; Select Your Character</h2>
+<h2 class="mb-5">Step 3 &mdash; Select Your Character</h2>
 
-<div>
+<div class="flex w-full max-w-3xl flex-col gap-4">
   <p>
     Type to search for the recipient in-game character. You might notice your player appears more than once. This is due to
     how we collect and store player data. You can select any of the players that you recognize as yours as they will all have
@@ -14,23 +14,34 @@
     <a [routerLink]="['/community/support']" routerLinkActive="router-link-active">please contact an admin on Discord</a>.
   </p>
 
-  <div class="donation-recipient-selection__search">
-    <div class="search-container" #searchContainer>
-      <input [formControl]="searchTerm" type="text" [placeholder]="searchPlaceholder" tabindex="0" />
+  <div class="relative mt-4 w-full" #searchContainer>
+    <div hlmField>
+      <label hlmFieldLabel for="donation-recipient-search">Recipient</label>
+      <input
+        hlmInput
+        id="donation-recipient-search"
+        class="text-foreground"
+        [formControl]="searchTerm"
+        type="text"
+        [placeholder]="searchPlaceholder"
+        tabindex="0"
+        />
+    </div>
 
-      <div [ngClass]="{hidden: (focused | async) === false}" #searchResultsContainer>
-        @if ((searchResults | async) ; as results) {
-          <div class="search-results" tabindex="0">
-            @for (result of results; track result) {
-              <div class="search-result" (click)="selectRecipient(result)">
-                <div class="search-result__name">
-                  {{ result.characterName }} ({{ result.tribeName }} &mdash; {{ result.mapName }})
-                </div>
-              </div>
-            }
-          </div>
-        }
-      </div>
+    <div
+      class="bg-card ring-foreground/10 absolute z-10 mt-1 max-h-80 w-full overflow-y-auto rounded-lg ring-1"
+      [hidden]="(focused | async) === false"
+      #searchResultsContainer
+      >
+      @if ((searchResults | async) ; as results) {
+        <div tabindex="0">
+          @for (result of results; track result) {
+            <div class="hover:bg-muted cursor-pointer px-3 py-2" (click)="selectRecipient(result)">
+              {{ result.characterName }} ({{ result.tribeName }} &mdash; {{ result.mapName }})
+            </div>
+          }
+        </div>
+      }
     </div>
   </div>
 </div>

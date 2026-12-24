@@ -1,20 +1,23 @@
 import { Component, ElementRef, Input, OnChanges, OnInit, SimpleChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { DecimalPipe, CurrencyPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 
 import { loadScript, PayPalNamespace, PurchaseItem } from '@paypal/paypal-js';
 
 import { PlayerLookup, SupremeGamingEnvironment } from '@supremegaming/common/interfaces';
 import { EnvironmentService } from '@supremegaming/common/ngx/core';
+import { HlmAlertImports } from '@supremegaming/ui/helm/alert';
+import { HlmCardImports } from '@supremegaming/ui/helm/card';
+import { HlmTableImports } from '@supremegaming/ui/helm/table';
 
 import { ICartItem } from '../../interfaces/shop.interfaces';
-import { NgClass, DecimalPipe, CurrencyPipe } from '@angular/common';
 
 @Component({
     selector: 'supremegaming-donation-selections-review',
     templateUrl: './donation-selections-review.component.html',
     styleUrls: ['./donation-selections-review.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, NgClass, DecimalPipe, CurrencyPipe]
+    imports: [RouterLink, DecimalPipe, CurrencyPipe, HlmAlertImports, HlmCardImports, HlmTableImports]
 })
 export class DonationSelectionsReviewComponent implements OnInit, OnChanges {
   @Input()

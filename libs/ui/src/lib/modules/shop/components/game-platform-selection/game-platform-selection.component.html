@@ -1,18 +1,18 @@
-<h2 class="trailer-2">Step 1 &mdash; Pick Your Game</h2>
+<h2 class="mb-5">Step 1 &mdash; Pick Your Game</h2>
 
-<div class="game-cards">
-  @for (game of games; track game) {
-    <div
-      class="game-card wire-container hover-light"
-      [ngClass]="{'lit': savedGame?.name === game.name}"
+<div class="flex flex-wrap justify-center gap-4">
+  @for (game of games; track game.game) {
+    <article
+      hlmCard
+      class="w-40 cursor-pointer text-center"
+      [class.ring-2]="savedGame?.name === game.name"
+      [class.ring-primary]="savedGame?.name === game.name"
       (click)="setActiveGame(game)"
       >
-      <div class="game-card__image">
-        <img [src]="game.iconPath" [alt]="game.name" />
+      <div hlmCardContent class="flex flex-col items-center gap-3">
+        <img [src]="game.iconPath" [alt]="game.name" class="h-20" />
+        <h3 hlmCardTitle>{{ game.name }}</h3>
       </div>
-      <div class="game-card__title">
-        <h4>{{ game.name }}</h4>
-      </div>
-    </div>
+    </article>
   }
 </div>
