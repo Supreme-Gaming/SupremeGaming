@@ -1,5 +1,5 @@
 /* eslint-disable */
-export default {
+module.exports = {
   name: 'common-entities-steam',
   preset: '../../../../jest.config.js',
   globals: {

@@ -1,5 +1,5 @@
 /* eslint-disable */
-export default {
+module.exports = {
   name: 'common-entities-conan',
   preset: '../../../../jest.config.js',
   globals: {
