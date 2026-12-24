@@ -1,14 +1,17 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { SessionService, UserSession } from '@supremegaming/common/ngx/auth';
-import { RouterLinkActive, RouterLink } from '@angular/router';
+import { HlmButtonImports } from '@supremegaming/ui/helm/button';
+import { HlmDropdownMenuImports } from '@supremegaming/ui/helm/dropdown-menu';
+import { HlmNavigationMenuImports } from '@supremegaming/ui/helm/navigation-menu';
 
 @Component({
-    selector: 'supremegaming-header',
-    templateUrl: './header.component.html',
-    styleUrls: ['./header.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLinkActive, RouterLink]
+  selector: 'supremegaming-header',
+  templateUrl: './header.component.html',
+  styleUrls: ['./header.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [RouterLinkActive, RouterLink, HlmNavigationMenuImports, HlmDropdownMenuImports, HlmButtonImports],
 })
 export class HeaderComponent implements OnInit {
   public session: UserSession | null = null;

@@ -16,7 +16,7 @@ module.exports = {
     'jest-preset-angular/build/serializers/html-comment',
   ],
   transform: { '^.+\\.(ts|mjs|js|html)$': 'jest-preset-angular' },
-  transformIgnorePatterns: ['node_modules/(?!@angular)'],
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@spartan-ng|@angular/cdk)'],
   testPathIgnorePatterns: ['<rootDir>/helm/'],
   preset: '../../jest.preset.js',
 };

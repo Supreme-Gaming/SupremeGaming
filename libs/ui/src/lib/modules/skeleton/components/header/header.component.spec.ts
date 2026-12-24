@@ -35,6 +35,21 @@ describe('HeaderComponent', () => {
     fixture.detectChanges();
   }
 
+  function openAccountMenu(): void {
+    const trigger = Array.from(fixture.nativeElement.querySelectorAll('button')).find((button: HTMLButtonElement) =>
+      button.textContent?.includes('Edgar')
+    ) as HTMLButtonElement;
+
+    trigger.click();
+    fixture.detectChanges();
+  }
+
+  function findAnchor(label: string): HTMLAnchorElement | undefined {
+    return Array.from(document.querySelectorAll('a')).find((anchor: HTMLAnchorElement) =>
+      anchor.textContent?.includes(label)
+    ) as HTMLAnchorElement | undefined;
+  }
+
   it('links login to steam with the current page', () => {
     render();
 
@@ -54,9 +69,9 @@ describe('HeaderComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Edgar');
     expect(fixture.nativeElement.querySelector('a[href*="/auth/steam"]')).toBeNull();
 
-    const logout: HTMLAnchorElement = Array.from(fixture.nativeElement.querySelectorAll('a')).find(
-      (anchor: HTMLAnchorElement) => anchor.textContent?.includes('Logout')
-    ) as HTMLAnchorElement;
+    openAccountMenu();
+
+    const logout = findAnchor('Logout') as HTMLAnchorElement;
 
     logout.click();
     fixture.detectChanges();
@@ -71,10 +86,9 @@ describe('HeaderComponent', () => {
 
     sessions.current.mockReturnValue(of(session));
     render();
+    openAccountMenu();
 
-    const admin = Array.from(fixture.nativeElement.querySelectorAll('a')).find((anchor: HTMLAnchorElement) =>
-      anchor.textContent?.includes('Admin')
-    ) as HTMLAnchorElement | undefined;
+    const admin = findAnchor('Admin');
 
     expect(admin).toBeDefined();
     expect(admin?.getAttribute('href')).toBe('/admin');
@@ -85,7 +99,19 @@ describe('HeaderComponent', () => {
 
     sessions.current.mockReturnValue(of(session));
     render();
+    openAccountMenu();
 
-    expect(fixture.nativeElement.textContent).not.toContain('Admin');
+    expect(document.body.textContent).not.toContain('Admin');
+  });
+
+  it('renders Helm navigation for Community, Games, and Donate', () => {
+    render();
+
+    const nav = fixture.nativeElement.querySelector('[data-slot="navigation-menu"]');
+    expect(nav).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Community');
+    expect(fixture.nativeElement.textContent).toContain('Games');
+    expect(fixture.nativeElement.textContent).toContain('Donate');
+    expect(fixture.nativeElement.querySelector('.module-navigation')).toBeNull();
   });
 });
