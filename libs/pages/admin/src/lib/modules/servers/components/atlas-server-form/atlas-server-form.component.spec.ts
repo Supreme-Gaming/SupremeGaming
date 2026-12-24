@@ -16,6 +16,11 @@ const draft: AtlasImportDraft = {
   atlasRedisPassword: 'redis-secret',
 };
 
+function hostSelect(root: HTMLElement): HTMLSelectElement {
+  const field = root.querySelector('[formcontrolname="host"]') as HTMLElement;
+  return (field.matches('select') ? field : field.querySelector('select')) as HTMLSelectElement;
+}
+
 describe('AtlasServerFormComponent', () => {
   let fixture: ComponentFixture<AtlasServerFormComponent>;
 
@@ -40,9 +45,16 @@ describe('AtlasServerFormComponent', () => {
     expect((fixture.nativeElement.querySelector('[formcontrolname="atlasRedisHost"]') as HTMLInputElement).value).toBe(
       '10.0.0.111'
     );
-    expect((fixture.nativeElement.querySelector('[formcontrolname="host"]') as HTMLSelectElement).value).toBe('');
+    expect(hostSelect(fixture.nativeElement).value).toBe('');
     expect((fixture.nativeElement.querySelector('[formcontrolname="rconport"]') as HTMLInputElement).value).toBe('');
     expect((fixture.nativeElement.querySelector('[formcontrolname="rconpass"]') as HTMLInputElement).value).toBe('');
+    expect((fixture.nativeElement.querySelector('[formcontrolname="rconpass"]') as HTMLInputElement).type).toBe(
+      'password'
+    );
+    expect(fixture.nativeElement.querySelector('[hlmField], [data-slot="field"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('input[hlmInput], [data-slot="input"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('hlm-native-select, [data-slot="native-select"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('hlm-checkbox, [data-slot="checkbox"]')).not.toBeNull();
   });
 
   it('hides Create and Cancel when hideActions is set', () => {

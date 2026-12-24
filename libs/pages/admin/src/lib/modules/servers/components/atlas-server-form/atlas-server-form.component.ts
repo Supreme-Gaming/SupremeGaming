@@ -2,6 +2,11 @@ import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, Chang
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { AdminGameServerRecord, CreateGameServerPayload, HostServerRecord } from '@supremegaming/common/interfaces';
+import { HlmButtonImports } from '@supremegaming/ui/helm/button';
+import { HlmCheckboxImports } from '@supremegaming/ui/helm/checkbox';
+import { HlmFieldImports } from '@supremegaming/ui/helm/field';
+import { HlmInputImports } from '@supremegaming/ui/helm/input';
+import { HlmNativeSelectImports } from '@supremegaming/ui/helm/native-select';
 
 import { AtlasImportDraft } from '../../atlas-grid-import';
 
@@ -11,14 +16,20 @@ import {
   optionalPortValidator,
   requiredPortValidators,
 } from '../../validators/server-form.validators';
-import { ButtonComponent } from '@supremegaming/ui';
 
 @Component({
-    selector: 'supremegaming-atlas-server-form',
-    templateUrl: './atlas-server-form.component.html',
-    styleUrls: ['../../styles/server-form.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, ButtonComponent]
+  selector: 'supremegaming-atlas-server-form',
+  templateUrl: './atlas-server-form.component.html',
+  styleUrls: ['../../styles/server-form.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    ReactiveFormsModule,
+    HlmButtonImports,
+    HlmCheckboxImports,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmNativeSelectImports,
+  ],
 })
 export class AtlasServerFormComponent implements OnChanges {
   @Input()
@@ -48,6 +59,9 @@ export class AtlasServerFormComponent implements OnChanges {
   @Output()
   public cancelled = new EventEmitter<void>();
 
+  private static nextId = 0;
+  public readonly fieldId = `atlas-server-form-${AtlasServerFormComponent.nextId++}`;
+
   public readonly form = this.fb.group({
     host: ['', mongoIdValidator],
     port: [null as number | null, requiredPortValidators],
@@ -69,7 +83,7 @@ export class AtlasServerFormComponent implements OnChanges {
         host: this.server.host,
         port: this.server.port,
         rconport: this.server.rconport,
-        rconpass: this.server.rconpass,
+        rconpass: '',
         mapName: this.server.mapName || '',
         clusterKey: this.server.clusterKey || '',
         shouldProcess: this.server.shouldProcess === true,
@@ -104,10 +118,6 @@ export class AtlasServerFormComponent implements OnChanges {
 
   public get canSubmit(): boolean {
     return this.form.valid && !this.disabled;
-  }
-
-  public get submitIcon(): string {
-    return this.submitLabel === 'Save server' ? 'save' : 'add';
   }
 
   public cancel(): void {

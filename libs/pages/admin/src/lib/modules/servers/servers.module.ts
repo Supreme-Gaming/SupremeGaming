@@ -3,10 +3,6 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
 
-import { CdkAccordionModule } from '@angular/cdk/accordion';
-
-
-
 import { ArkServerFormComponent } from './components/ark-server-form/ark-server-form.component';
 import { AtlasServerFormComponent } from './components/atlas-server-form/atlas-server-form.component';
 import { AdminGameTypeSelectComponent } from './components/game-type-select/game-type-select.component';
@@ -35,7 +31,6 @@ const routes: Routes = [
     FormsModule,
     ReactiveFormsModule,
     RouterModule.forChild(routes),
-    CdkAccordionModule,
     AdminServersComponent,
     AdminServerFormComponent,
     ArkServerFormComponent,

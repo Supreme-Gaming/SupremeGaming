@@ -1,4 +1,3 @@
-import { CdkAccordionModule } from '@angular/cdk/accordion';
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -15,6 +14,11 @@ import { ArkServerFormComponent } from '../ark-server-form/ark-server-form.compo
 import { AtlasServerFormComponent } from '../atlas-server-form/atlas-server-form.component';
 import { AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
 import { AdminServerFormComponent } from './server-form.component';
+
+function hostSelect(root: HTMLElement): HTMLSelectElement {
+  const field = root.querySelector('[formcontrolname="host"]') as HTMLElement;
+  return (field.matches('select') ? field : field.querySelector('select')) as HTMLSelectElement;
+}
 
 describe('AdminServerFormComponent', () => {
   let fixture: ComponentFixture<AdminServerFormComponent>;
@@ -48,7 +52,7 @@ describe('AdminServerFormComponent', () => {
 
   async function render(): Promise<void> {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, CdkAccordionModule, AdminServerFormComponent, ArkServerFormComponent, AtlasServerFormComponent, AdminGameTypeSelectComponent],
+      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, AdminServerFormComponent, ArkServerFormComponent, AtlasServerFormComponent, AdminGameTypeSelectComponent],
       providers: [
         { provide: GameServersService, useValue: gameServers },
         { provide: HostServersService, useValue: hosts },
@@ -108,6 +112,8 @@ describe('AdminServerFormComponent', () => {
     expect(fixture.nativeElement.querySelector('[formcontrolname="serverDirectory"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[formcontrolname="atlasRedisHost"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[formcontrolname="clusterKey"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[hlmField], [data-slot="field"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('input[hlmInput], [data-slot="input"]')).not.toBeNull();
   });
 
   it('shows the Atlas form without ARK directory fields', async () => {
@@ -118,6 +124,7 @@ describe('AdminServerFormComponent', () => {
     expect(fixture.nativeElement.querySelector('[formcontrolname="clusterKey"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[formcontrolname="atlasRedisHost"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[formcontrolname="serverDirectory"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[hlmField], [data-slot="field"]')).not.toBeNull();
   });
 
   it('keeps submit disabled until the active form is valid', async () => {
@@ -136,7 +143,7 @@ describe('AdminServerFormComponent', () => {
     fixture.componentInstance.selectGame('ark-ascended');
     fixture.detectChanges();
 
-    const host: HTMLSelectElement = fixture.nativeElement.querySelector('[formcontrolname="host"]');
+    const host = hostSelect(fixture.nativeElement);
     const submit: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
 
     expect(host.disabled).toBe(true);
@@ -154,7 +161,9 @@ describe('AdminServerFormComponent', () => {
     expect(gameServers.getAdminServer).toHaveBeenCalledWith('server-1');
     expect(fixture.nativeElement.textContent).toContain('Edit game server');
     expect(fixture.nativeElement.textContent).not.toContain('Select a game');
-    expect(rconpass.value).toBe('secret');
+    expect(rconpass.type).toBe('password');
+    expect(rconpass.value).toBe('');
+    expect(fixture.nativeElement.textContent).not.toContain('secret');
     expect(directory.value).toBe('/opt/ark');
   });
 
@@ -163,7 +172,7 @@ describe('AdminServerFormComponent', () => {
     gameServers.getAdminServer.mockReturnValue(throwError(() => ({ status: 404 })));
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, CdkAccordionModule, AdminServerFormComponent, ArkServerFormComponent, AtlasServerFormComponent, AdminGameTypeSelectComponent],
+      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, AdminServerFormComponent, ArkServerFormComponent, AtlasServerFormComponent, AdminGameTypeSelectComponent],
       providers: [
         { provide: GameServersService, useValue: gameServers },
         { provide: HostServersService, useValue: hosts },
@@ -194,16 +203,38 @@ describe('AdminServerFormComponent', () => {
     fixture.componentInstance.selectGame('ark-ascended');
     fixture.detectChanges();
 
-    const headingCancel = fixture.nativeElement.querySelector('.page-heading .cancel, .page-heading button');
+    const headingCancel = fixture.nativeElement.querySelector('h2 button, h2 a');
     const actions: HTMLElement = fixture.nativeElement.querySelector('.form-actions');
-    const labels = Array.from(actions.querySelectorAll('supremegaming-button')).map((button: HTMLElement) =>
-      button.textContent?.replace(/\s+/g, ' ').trim()
-    );
+    const buttons = Array.from(actions.querySelectorAll('button[hlmBtn]')) as HTMLButtonElement[];
 
     expect(headingCancel).toBeNull();
-    expect(labels[0]).toContain('Cancel');
-    expect(labels[1]).toContain('Create server');
-    expect(actions.querySelector('supremegaming-button.medium')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-button')).toBeNull();
+    expect(buttons[0].textContent).toContain('Cancel');
+    expect(buttons[1].textContent).toContain('Create server');
+  });
+
+  it('shows create API errors in a Helm alert', async () => {
+    gameServers.createServer.mockReturnValue(
+      throwError(() => ({ error: { message: 'Port already in use' }, message: 'Http failure' }))
+    );
+    await render();
+    fixture.componentInstance.selectGame('ark-ascended');
+    fixture.detectChanges();
+
+    const form = fixture.debugElement.query((node) => node.componentInstance instanceof ArkServerFormComponent)
+      .componentInstance as ArkServerFormComponent;
+    form.form.patchValue({
+      host: '507f191e810c19729de860ea',
+      port: 7777,
+      rconport: 27020,
+      rconpass: 'secret',
+    });
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Port already in use');
+    expect(fixture.nativeElement.querySelector('hlm-alert, [hlmAlert], [data-slot="alert"]')).toBeTruthy();
   });
 
   it('renders one Atlas form per import draft and hides per-form Create', async () => {
@@ -230,13 +261,17 @@ describe('AdminServerFormComponent', () => {
     const headers = Array.from(fixture.nativeElement.querySelectorAll('[data-import-accordion-header]')).map(
       (header: HTMLElement) => header.textContent?.replace(/\s+/g, ' ').trim()
     );
+    const body: HTMLElement | null = fixture.nativeElement.querySelector('[data-import-accordion-body]');
 
+    expect(fixture.nativeElement.querySelector('[hlmAccordion], hlm-accordion, [data-slot="accordion"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[cdkAccordion], [cdkaccordion]')).toBeNull();
     expect(items).toHaveLength(2);
     expect(headers[0]).toContain('A1');
     expect(headers[0]).toContain('57500');
     expect(headers[1]).toContain('B3');
     expect(headers[1]).toContain('57518');
-    expect(fixture.nativeElement.querySelector('[data-import-accordion-body]')?.hasAttribute('hidden')).toBe(true);
+    expect(headers[0]).toContain('expand_more');
+    expect(body?.getAttribute('data-state')).toBe('closed');
   });
 
   it('keeps import Save disabled until every form is valid', async () => {
@@ -246,7 +281,7 @@ describe('AdminServerFormComponent', () => {
     fixture.componentInstance.ngOnInit();
     fixture.detectChanges();
 
-    const save: HTMLButtonElement = fixture.nativeElement.querySelector('[data-import-save] button');
+    const save: HTMLButtonElement = fixture.nativeElement.querySelector('[data-import-save]');
 
     expect(save.disabled).toBe(true);
   });
@@ -269,7 +304,7 @@ describe('AdminServerFormComponent', () => {
     }
 
     fixture.detectChanges();
-    fixture.nativeElement.querySelector('[data-import-save] button').click();
+    fixture.nativeElement.querySelector('[data-import-save]').click();
 
     expect(gameServers.createServers).toHaveBeenCalledWith({
       servers: [

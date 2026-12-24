@@ -11,21 +11,29 @@ import {
 } from '@supremegaming/common/interfaces';
 import { SessionService } from '@supremegaming/common/ngx/auth';
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
+import { HlmAccordionImports } from '@supremegaming/ui/helm/accordion';
+import { HlmAlertImports } from '@supremegaming/ui/helm/alert';
+import { HlmButtonImports } from '@supremegaming/ui/helm/button';
 
 import { AtlasImportDraft } from '../../atlas-grid-import';
 import { AtlasImportSession } from '../../atlas-import.session';
 import { ArkServerFormComponent } from '../ark-server-form/ark-server-form.component';
 import { AtlasServerFormComponent } from '../atlas-server-form/atlas-server-form.component';
 import { AdminGame, AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
-import { CdkAccordion, CdkAccordionItem } from '@angular/cdk/accordion';
-import { ButtonComponent } from '@supremegaming/ui';
 
 @Component({
-    selector: 'supremegaming-admin-server-form',
-    templateUrl: './server-form.component.html',
-    styleUrls: ['./server-form.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CdkAccordion, CdkAccordionItem, AtlasServerFormComponent, ButtonComponent, AdminGameTypeSelectComponent, ArkServerFormComponent]
+  selector: 'supremegaming-admin-server-form',
+  templateUrl: './server-form.component.html',
+  styleUrls: ['./server-form.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    HlmAccordionImports,
+    HlmAlertImports,
+    HlmButtonImports,
+    AtlasServerFormComponent,
+    AdminGameTypeSelectComponent,
+    ArkServerFormComponent,
+  ],
 })
 export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDestroy {
   @ViewChildren(AtlasServerFormComponent)
