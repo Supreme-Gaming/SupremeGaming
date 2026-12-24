@@ -1,3 +1,47 @@
-.root {
-  padding-top: 0.35rem;
+:host {
+  display: block;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+[hlmSidebarWrapper] {
+  min-height: calc(100svh - 6.5rem);
+}
+
+hlm-sidebar {
+  height: auto;
+  min-height: 100%;
+}
+
+[hlmSidebarHeader] {
+  padding: 0.75rem 1rem 0.35rem;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+nav[hlmSidebarContent] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.35rem 0.5rem 0.75rem;
+}
+
+a[hlmSidebarMenuButton] {
+  text-decoration: none;
+
+  .material-icons {
+    font-size: 1.05rem;
+  }
+}
+
+main[hlmSidebarInset] {
+  min-width: 0;
+  padding: 1rem 1.5rem 5rem;
 }

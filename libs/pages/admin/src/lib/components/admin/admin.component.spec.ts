@@ -43,6 +43,9 @@ describe('AdminComponent', () => {
     expect(text).not.toContain('Connectors');
     expect(icons).toEqual(['dns', 'sports_esports']);
     expect(fixture.nativeElement.querySelector('.admin-toc a')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-slot="sidebar"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('supremegaming-sticky-split-layout')).toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-section-nav')).toBeNull();
   });
 
   it('adds the Connectors nav item when the session has connectors.manage', async () => {

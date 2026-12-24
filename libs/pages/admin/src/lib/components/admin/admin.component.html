@@ -1,8 +1,15 @@
-<section class="root">
-  <supremegaming-sticky-split-layout>
-    <supremegaming-section-nav class="split-nav" [sections]="tocSections"></supremegaming-section-nav>
-    <div class="split-view">
-      <router-outlet></router-outlet>
-    </div>
-  </supremegaming-sticky-split-layout>
-</section>
+<div hlmSidebarWrapper>
+  <hlm-sidebar collapsible="none">
+    <div hlmSidebarHeader>Infrastructure</div>
+    <nav hlmSidebarContent>
+      <a hlmSidebarMenuButton routerLink="hosts"><span class="material-icons">dns</span> Hosts</a>
+      <a hlmSidebarMenuButton routerLink="servers"><span class="material-icons">sports_esports</span> Servers</a>
+      @if (canManageConnectors) {
+        <a hlmSidebarMenuButton routerLink="connectors"><span class="material-icons">cable</span> Connectors</a>
+      }
+    </nav>
+  </hlm-sidebar>
+  <main hlmSidebarInset>
+    <router-outlet></router-outlet>
+  </main>
+</div>
