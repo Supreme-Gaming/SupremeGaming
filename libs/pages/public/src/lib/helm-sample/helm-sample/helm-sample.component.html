@@ -1,0 +1,26 @@
+<section class="helm-sample">
+  <h1>Helm sample</h1>
+
+  <hlm-card>
+    <hlm-card-header>
+      <h3 hlmCardTitle>Brand card</h3>
+      <p hlmCardDescription>Spartan card using the SupremeGaming theme.</p>
+    </hlm-card-header>
+    <div hlmCardContent>
+      <button hlmBtn type="button">Primary action</button>
+    </div>
+  </hlm-card>
+
+  <hlm-dialog>
+    <button hlmDialogTrigger hlmBtn variant="outline" type="button">Open dialog</button>
+    <hlm-dialog-content *hlmDialogPortal="let ctx">
+      <hlm-dialog-header>
+        <h3 hlmDialogTitle>Helm dialog</h3>
+        <p hlmDialogDescription>Close uses the material-icons close glyph.</p>
+      </hlm-dialog-header>
+      <hlm-dialog-footer>
+        <button hlmBtn variant="outline" hlmDialogClose type="button">Cancel</button>
+      </hlm-dialog-footer>
+    </hlm-dialog-content>
+  </hlm-dialog>
+</section>
