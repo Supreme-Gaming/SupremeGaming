@@ -1,9 +1,6 @@
-import { join } from 'path';
-
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { compile } from 'sass';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { HostServerRecord } from '@supremegaming/common/interfaces';
 import { HostServersService } from '@supremegaming/data-access';
@@ -13,7 +10,6 @@ import { AdminHostsComponent } from './hosts.component';
 describe('AdminHostsComponent', () => {
   let fixture: ComponentFixture<AdminHostsComponent>;
   let hosts: { getHosts: jest.Mock };
-  let styleElement: HTMLStyleElement;
 
   const host: HostServerRecord = {
     id: 'host-1',
@@ -41,18 +37,7 @@ describe('AdminHostsComponent', () => {
       providers: [{ provide: HostServersService, useValue: hosts }],
     }).compileComponents();
 
-    const compiled = compile(join(__dirname, 'hosts.component.scss'), {
-      loadPaths: [join(__dirname, '../../../../../../..')],
-    });
-    styleElement = document.createElement('style');
-    styleElement.textContent = compiled.css;
-    document.head.appendChild(styleElement);
-
     fixture = TestBed.createComponent(AdminHostsComponent);
-  });
-
-  afterEach(() => {
-    styleElement.remove();
   });
 
   it('renders host telemetry at a glance', fakeAsync(() => {
@@ -62,57 +47,45 @@ describe('AdminHostsComponent', () => {
 
     const text = fixture.nativeElement.textContent;
     const heading: HTMLElement = fixture.nativeElement.querySelector('h3');
-    const header: HTMLElement = fixture.nativeElement.querySelector('.resource-card-header');
-    const cpuMetric = Array.from(fixture.nativeElement.querySelectorAll('.metric-stat') as NodeListOf<HTMLElement>).find(
-      (metric) => metric.textContent?.includes('CPU')
-    );
-    const cpuValue = cpuMetric?.querySelector('.metric-value');
     const agentMentions = text.split('agent-1').length - 1;
 
+    expect(fixture.nativeElement.querySelector('hlm-card, [hlmCard]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('supremegaming-resource-card')).toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-status-dot')).toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-metric-stat')).toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-usage-bar')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[hlmBadge], hlm-badge, [data-slot="badge"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('hlm-progress, [hlmProgress]')).toBeTruthy();
     expect(heading.textContent).toContain('box-1');
     expect(heading.textContent).not.toContain('agent-1');
     expect(agentMentions).toBe(0);
-    expect(header.querySelector('.status-dot.online')).not.toBeNull();
-    expect(text).not.toContain('Ready');
+    expect(text).toContain('Host is ready');
     expect(text).toContain('Now');
     expect(text).not.toContain(host.lastHeartbeat);
-    expect(cpuValue?.getAttribute('title')).toBe('EPYC · 16 Cores · 3200 MHz');
     expect(text).toContain('EPYC');
     expect(text).toContain('203.0.113.10');
     expect(text).toContain('Last Heartbeat');
     expect(text).toContain('CPU');
     expect(text).toContain('Linux');
+    expect(text).toContain('OS');
     expect(text).not.toContain('linux');
     expect(text).not.toContain('linux x64');
     expect(text).not.toContain('linux arm64');
-    expect(fixture.nativeElement.querySelector('.usage-bar-fill')).not.toBeNull();
+    expect(text).toContain('RAM');
+    expect(text).toContain('Disk /');
+    expect(fixture.nativeElement.querySelector('h2')?.textContent).toContain('Game Hosts');
 
-    const layout: HTMLElement = fixture.nativeElement.querySelector('.host-layout');
-    const metricsRow: HTMLElement = fixture.nativeElement.querySelector('.host-metrics');
-    const detailsRow: HTMLElement = fixture.nativeElement.querySelector('.host-details');
-    const heartbeatMetric: HTMLElement = metricsRow.querySelector('supremegaming-metric-stat');
-    const cpuMetricStat = Array.from(metricsRow.querySelectorAll('supremegaming-metric-stat')).find((metric) =>
-      metric.textContent?.includes('CPU')
-    );
-    const osMetricStat = Array.from(detailsRow.querySelectorAll('supremegaming-metric-stat')).find((metric) =>
-      metric.textContent?.includes('OS')
-    );
-    const osLabel: HTMLElement = osMetricStat?.querySelector('.metric-label');
+    fixture.destroy();
+  }));
 
-    expect(metricsRow.compareDocumentPosition(detailsRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(metricsRow.querySelector('supremegaming-usage-bar')).not.toBeNull();
-    expect(detailsRow.textContent).toContain('Public IP');
-    expect(detailsRow.textContent).toContain('OS');
-    expect(detailsRow.querySelector('supremegaming-usage-bar')).toBeNull();
-    expect(getComputedStyle(layout).gridTemplateColumns).toBe('max-content minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)');
-    expect(getComputedStyle(metricsRow).gridTemplateColumns).toBe('subgrid');
-    expect(getComputedStyle(detailsRow).gridTemplateColumns).toBe('subgrid');
-    expect(heartbeatMetric).not.toBeNull();
-    expect(getComputedStyle(heartbeatMetric).paddingRight).toBe('1rem');
-    expect(cpuMetricStat).not.toBeNull();
-    expect(osLabel?.textContent).toBe('OS');
-    expect(osLabel?.classList).toContain('preserve-case');
-    expect(fixture.nativeElement.querySelector('.page-heading h2')?.textContent).toContain('Game Hosts');
+  it('shows empty copy when no hosts are registered', fakeAsync(() => {
+    hosts.getHosts.mockReturnValue(of([]));
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('No registered hosts.');
+    expect(fixture.nativeElement.querySelector('hlm-card, [hlmCard]')).toBeNull();
 
     fixture.destroy();
   }));
@@ -151,6 +124,23 @@ describe('AdminHostsComponent', () => {
 
     tick(5000);
     expect(hosts.getHosts).toHaveBeenCalledTimes(2);
+
+    fixture.destroy();
+  }));
+
+  it('keeps the last good host list when a poll fails', fakeAsync(() => {
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('box-1');
+
+    hosts.getHosts.mockReturnValue(throwError(() => new Error('hosts unavailable')));
+    tick(5000);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('box-1');
+    expect(fixture.nativeElement.textContent).not.toContain('No registered hosts.');
 
     fixture.destroy();
   }));

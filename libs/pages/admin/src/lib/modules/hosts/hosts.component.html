@@ -1,50 +1,59 @@
-<div class="page-heading">
+<div class="flex flex-col gap-4">
   <h2>Game Hosts</h2>
-</div>
-
-@if (hosts.length === 0) {
-  <p class="empty-hosts">No registered hosts.</p>
-}
-
-@for (host of hosts; track host) {
-  <supremegaming-resource-card [title]="hostTitle(host)">
-    <supremegaming-status-dot [status]="statusDot(host.status)" [label]="statusLabel(host.status)"></supremegaming-status-dot>
-    <div class="host-layout">
-      <div class="host-metrics">
-        <supremegaming-metric-stat
-          label="Last Heartbeat"
-          [uppercase]="false"
-          [value]="host.lastHeartbeat ? (host.lastHeartbeat | timeAgo) : 'Never'"
-        ></supremegaming-metric-stat>
-        <supremegaming-metric-stat label="CPU" [uppercase]="false" [value]="cpuLabel(host)"></supremegaming-metric-stat>
+  @if (hosts.length === 0) {
+    <p>No registered hosts.</p>
+  }
+  @for (host of hosts; track host) {
+    <article hlmCard>
+      <div hlmCardHeader>
+        <h3 hlmCardTitle>{{ hostTitle(host) }}</h3>
+        <span hlmBadge>{{ statusLabel(host.status) }}</span>
+      </div>
+      <div hlmCardContent class="flex flex-col gap-3">
+        <div>
+          <div class="text-muted-foreground">Last Heartbeat</div>
+          <div>{{ host.lastHeartbeat ? (host.lastHeartbeat | timeAgo) : 'Never' }}</div>
+        </div>
+        <div>
+          <div class="text-muted-foreground">CPU</div>
+          <div [title]="cpuLabel(host)">{{ cpuLabel(host) }}</div>
+        </div>
         @if (host.system?.memory) {
-          <supremegaming-usage-bar
-            label="RAM"
-            [usedPercent]="usedPercent(host.system.memory.freeBytes, host.system.memory.totalBytes)"
-            [caption]="usageCaption(host.system.memory.freeBytes, host.system.memory.totalBytes)"
-          ></supremegaming-usage-bar>
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span>RAM</span>
+              <span>{{ usageCaption(host.system.memory.freeBytes, host.system.memory.totalBytes) }}</span>
+            </div>
+            <hlm-progress [value]="usedPercent(host.system.memory.freeBytes, host.system.memory.totalBytes)">
+              <hlm-progress-indicator />
+            </hlm-progress>
+          </div>
         } @else {
-          <supremegaming-metric-stat label="RAM" value="Unavailable"></supremegaming-metric-stat>
+          <div>
+            <div class="text-muted-foreground">RAM</div>
+            <div>Unavailable</div>
+          </div>
         }
         @for (disk of host.system?.disks || []; track disk) {
-          <supremegaming-usage-bar
-            [label]="'Disk ' + disk.path"
-            [usedPercent]="usedPercent(disk.freeBytes, disk.totalBytes)"
-            [caption]="usageCaption(disk.freeBytes, disk.totalBytes)"
-          ></supremegaming-usage-bar>
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span>Disk {{ disk.path }}</span>
+              <span>{{ usageCaption(disk.freeBytes, disk.totalBytes) }}</span>
+            </div>
+            <hlm-progress [value]="usedPercent(disk.freeBytes, disk.totalBytes)">
+              <hlm-progress-indicator />
+            </hlm-progress>
+          </div>
         }
+        <div>
+          <div class="text-muted-foreground">Public IP</div>
+          <div>{{ host.system?.network?.publicIp || 'Unavailable' }}</div>
+        </div>
+        <div>
+          <div class="text-muted-foreground">OS</div>
+          <div>{{ host.system?.os ? osLabel(host.system.os) : 'Unavailable' }}</div>
+        </div>
       </div>
-      <div class="host-details">
-        <supremegaming-metric-stat
-          label="Public IP"
-          [value]="host.system?.network?.publicIp || 'Unavailable'"
-        ></supremegaming-metric-stat>
-        <supremegaming-metric-stat
-          label="OS"
-          [uppercase]="false"
-          [value]="host.system?.os ? osLabel(host.system.os) : 'Unavailable'"
-        ></supremegaming-metric-stat>
-      </div>
-    </div>
-  </supremegaming-resource-card>
-}
+    </article>
+  }
+</div>
