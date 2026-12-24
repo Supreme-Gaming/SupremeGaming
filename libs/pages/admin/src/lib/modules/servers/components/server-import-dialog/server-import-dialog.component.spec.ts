@@ -93,6 +93,7 @@ describe('ServerImportDialogComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('WorldAtlasId is required');
+    expect(fixture.nativeElement.querySelector('hlm-alert, [hlmAlert], [data-slot="alert"]')).toBeTruthy();
     expect(router.navigate).not.toHaveBeenCalled();
   });
 

@@ -68,5 +68,7 @@
 }
 
 @if (errorMessage) {
-  <p class="text-destructive">{{ errorMessage }}</p>
+  <div hlmAlert variant="destructive">
+    <p hlmAlertDescription>{{ errorMessage }}</p>
+  </div>
 }

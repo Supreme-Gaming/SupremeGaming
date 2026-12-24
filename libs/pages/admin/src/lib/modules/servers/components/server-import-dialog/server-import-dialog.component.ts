@@ -2,6 +2,7 @@ import { Component, Optional, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { BrnDialogRef } from '@spartan-ng/brain/dialog';
+import { HlmAlertImports } from '@supremegaming/ui/helm/alert';
 import { HlmButtonImports } from '@supremegaming/ui/helm/button';
 import { HlmDialogImports } from '@supremegaming/ui/helm/dialog';
 
@@ -14,7 +15,7 @@ import { AdminGame, AdminGameTypeSelectComponent } from '../game-type-select/gam
   templateUrl: './server-import-dialog.component.html',
   styleUrls: ['./server-import-dialog.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [HlmDialogImports, HlmButtonImports, AdminGameTypeSelectComponent],
+  imports: [HlmDialogImports, HlmButtonImports, HlmAlertImports, AdminGameTypeSelectComponent],
 })
 export class ServerImportDialogComponent {
   public selectedGame: AdminGame | '' = '';
