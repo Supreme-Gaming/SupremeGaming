@@ -44,8 +44,8 @@ describe('AdminHostsComponent', () => {
       providers: [{ provide: HostServersService, useValue: hosts }],
     }).compileComponents();
 
-    const compiled = compile(join(process.cwd(), 'libs/pages/admin/src/lib/modules/hosts/hosts.component.scss'), {
-      loadPaths: [process.cwd()],
+    const compiled = compile(join(__dirname, 'hosts.component.scss'), {
+      loadPaths: [join(__dirname, '../../../../../../..')],
     });
     styleElement = document.createElement('style');
     styleElement.textContent = compiled.css;

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { combineLatest, from, Observable, of } from 'rxjs';
 import {
@@ -26,6 +26,7 @@ import { ArkSupplyDropsService } from '@supremegaming/data-access';
     selector: 'supremegaming-ark-loot-table',
     templateUrl: './ark-loot-table.component.html',
     styleUrls: ['./ark-loot-table.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ArkLootTableComponent implements OnInit {

@@ -4,17 +4,6 @@
   "sourceRoot": "libs/common/nest/src",
   "projectType": "library",
   "tags": [],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "libs/common/nest/jest.config.ts"
-      }
-    }
-  }
+  "// targets": "to see all targets run: nx show project common-nest --web",
+  "targets": {}
 }

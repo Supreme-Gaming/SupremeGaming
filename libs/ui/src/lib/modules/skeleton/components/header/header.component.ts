@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { SessionService, UserSession } from '@supremegaming/common/ngx/auth';
 
@@ -6,6 +6,7 @@ import { SessionService, UserSession } from '@supremegaming/common/ngx/auth';
     selector: 'supremegaming-header',
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class HeaderComponent implements OnInit {

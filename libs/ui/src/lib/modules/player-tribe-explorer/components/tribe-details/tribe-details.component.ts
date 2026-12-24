@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, shareReplay, switchMap } from 'rxjs/operators';
 
@@ -11,6 +11,7 @@ import { AbstractResourceTableComponent } from '../abstract-resource-table/abstr
     selector: 'supremegaming-tribe-details',
     templateUrl: './tribe-details.component.html',
     styleUrls: ['../player-details/player-details.component.scss', './tribe-details.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class TribeDetailsComponent extends AbstractResourceTableComponent<TribeLookup> implements OnInit {

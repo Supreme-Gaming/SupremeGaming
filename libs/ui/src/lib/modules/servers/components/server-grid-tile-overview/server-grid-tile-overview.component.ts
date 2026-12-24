@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { map, pluck, shareReplay } from 'rxjs/operators';
 
@@ -14,6 +14,7 @@ import { EnvironmentService } from '@supremegaming/common/ngx/core';
     selector: 'supremegaming-server-grid-tile-overview',
     templateUrl: './server-grid-tile-overview.component.html',
     styleUrls: ['./server-grid-tile-overview.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ServerGridTileOverviewComponent implements OnInit {

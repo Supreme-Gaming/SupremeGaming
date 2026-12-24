@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { map, shareReplay, switchMap } from 'rxjs/operators';
 
@@ -11,6 +11,7 @@ import { AbstractResourceTableComponent } from '../abstract-resource-table/abstr
     selector: 'supremegaming-player-details',
     templateUrl: './player-details.component.html',
     styleUrls: ['./player-details.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class PlayerDetailsComponent extends AbstractResourceTableComponent<PlayerLookup> implements OnInit {

@@ -76,6 +76,7 @@
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
+      "continuous": true,
       "options": {
         "buildTarget": "supremegaming-angular:build"
       },
@@ -84,24 +85,14 @@
           "buildTarget": "supremegaming-angular:build:production"
         }
       },
-      "continuous": true
+      "readyWhen": {
+        "signal": true
+      }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
         "buildTarget": "supremegaming-angular:build"
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/supremegaming-angular"],
-      "options": {
-        "jestConfig": "apps/supremegaming-angular/jest.config.ts",
-        "tsConfig": "apps/supremegaming-angular/tsconfig.spec.json"
       }
     }
   }

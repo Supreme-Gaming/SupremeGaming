@@ -3,25 +3,13 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/supremegaming-angular-e2e/src",
   "projectType": "application",
+  "tags": [],
+  "implicitDependencies": ["supremegaming-angular"],
   "targets": {
     "e2e": {
-      "executor": "@nx/cypress:cypress",
       "options": {
-        "cypressConfig": "apps/supremegaming-angular-e2e/cypress.config.ts",
-        "devServerTarget": "supremegaming-angular:serve:development",
-        "testingType": "e2e"
-      },
-      "configurations": {
-        "production": {
-          "devServerTarget": "supremegaming-angular:serve:production"
-        }
+        "config-file": "./cypress.config.ts"
       }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
     }
-  },
-  "tags": [],
-  "implicitDependencies": ["supremegaming-angular"]
+  }
 }

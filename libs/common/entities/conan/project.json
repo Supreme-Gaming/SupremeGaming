@@ -5,17 +5,6 @@
   "projectType": "library",
   "tags": [],
   "generators": {},
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "jestConfig": "libs/common/entities/conan/jest.config.ts"
-      },
-      "outputs": ["{workspaceRoot}/coverage/libs/common/entities/conan"]
-    }
-  }
+  "// targets": "to see all targets run: nx show project common-entities-conan --web",
+  "targets": {}
 }

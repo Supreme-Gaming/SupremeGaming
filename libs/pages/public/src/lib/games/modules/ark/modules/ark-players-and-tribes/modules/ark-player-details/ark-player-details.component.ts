@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 import { pluck } from 'rxjs/operators';
@@ -9,6 +9,7 @@ import { explorerGame } from '../../explorer-game';
     selector: 'supremegaming-ark-player-details',
     templateUrl: './ark-player-details.component.html',
     styleUrls: ['./ark-player-details.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ArkPlayerDetailsComponent implements OnInit {

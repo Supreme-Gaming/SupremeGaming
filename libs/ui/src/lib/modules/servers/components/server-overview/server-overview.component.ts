@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { Observable } from 'rxjs';
 
@@ -10,6 +10,7 @@ import { shareReplay } from 'rxjs/operators';
     selector: 'supremegaming-server-overview',
     templateUrl: './server-overview.component.html',
     styleUrls: ['./server-overview.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ServerOverviewComponent implements OnInit {

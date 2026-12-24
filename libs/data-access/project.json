@@ -5,18 +5,6 @@
   "sourceRoot": "libs/data-access/src",
   "prefix": "supremegaming",
   "tags": [],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/data-access"],
-      "options": {
-        "jestConfig": "libs/data-access/jest.config.ts",
-        "tsConfig": "libs/data-access/tsconfig.spec.json"
-      }
-    }
-  }
+  "// targets": "to see all targets run: nx show project data-access --web",
+  "targets": {}
 }

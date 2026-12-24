@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 
 import { AdminGameServerRecord, CreateGameServerPayload, HostServerRecord } from '@supremegaming/common/interfaces';
@@ -9,6 +9,7 @@ import { mongoIdValidator, requiredPortValidators } from '../../validators/serve
     selector: 'supremegaming-ark-server-form',
     templateUrl: './ark-server-form.component.html',
     styleUrls: ['../../styles/server-form.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ArkServerFormComponent implements OnChanges {

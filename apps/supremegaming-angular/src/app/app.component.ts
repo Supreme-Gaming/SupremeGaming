@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { MetadataComponent } from '@supremegaming/common/ngx/core';
 
@@ -6,6 +6,7 @@ import { MetadataComponent } from '@supremegaming/common/ngx/core';
     selector: 'sg-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AppComponent extends MetadataComponent {}

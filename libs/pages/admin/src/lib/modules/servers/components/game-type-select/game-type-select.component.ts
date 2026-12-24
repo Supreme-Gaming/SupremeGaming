@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 export type AdminGame = 'ark-ascended' | 'ark-evolved' | 'atlas';
 
@@ -6,6 +6,7 @@ export type AdminGame = 'ark-ascended' | 'ark-evolved' | 'atlas';
     selector: 'supremegaming-admin-game-type-select',
     templateUrl: './game-type-select.component.html',
     styleUrls: ['./game-type-select.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AdminGameTypeSelectComponent {

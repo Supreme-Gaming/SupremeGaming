@@ -4,17 +4,6 @@
   "sourceRoot": "libs/agent/atlas/src",
   "projectType": "library",
   "tags": [],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "libs/agent/atlas/jest.config.ts"
-      }
-    }
-  }
+  "// targets": "to see all targets run: nx show project agent-atlas --web",
+  "targets": {}
 }

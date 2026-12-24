@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input } from '@angular/core';
+import { Component, HostBinding, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { GameServer } from '@supremegaming/common/interfaces';
 
@@ -6,6 +6,7 @@ import { GameServer } from '@supremegaming/common/interfaces';
     selector: 'supremegaming-server-list',
     templateUrl: './server-list.component.html',
     styleUrls: ['./server-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ServerListComponent {

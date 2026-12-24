@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { explorerGame } from '../../explorer-game';
@@ -7,6 +7,7 @@ import { explorerGame } from '../../explorer-game';
     selector: 'supremegaming-ark-players-list',
     templateUrl: './ark-players-list.component.html',
     styleUrls: ['./ark-players-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ArkPlayersListComponent {

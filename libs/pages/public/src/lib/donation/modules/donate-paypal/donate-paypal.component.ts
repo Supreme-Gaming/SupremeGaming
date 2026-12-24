@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ICartItem, IDonationGame, IDonationPackageEvent, ShopService } from '@supremegaming/ui';
@@ -9,6 +9,7 @@ import { DonationService } from '@supremegaming/data-access';
     selector: 'supremegaming-donate-paypal',
     templateUrl: './donate-paypal.component.html',
     styleUrls: ['./donate-paypal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DonatePaypalComponent implements OnInit {

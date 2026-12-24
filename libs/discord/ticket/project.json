@@ -4,17 +4,6 @@
   "sourceRoot": "libs/discord/ticket/src",
   "projectType": "library",
   "tags": [],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/discord/ticket"],
-      "options": {
-        "jestConfig": "libs/discord/ticket/jest.config.ts"
-      }
-    }
-  }
+  "// targets": "to see all targets run: nx show project discord-ticket --web",
+  "targets": {}
 }

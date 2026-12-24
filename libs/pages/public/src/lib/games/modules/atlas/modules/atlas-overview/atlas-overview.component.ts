@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { shareReplay } from 'rxjs/operators';
 
@@ -9,6 +9,7 @@ import { GameServer } from '@supremegaming/common/interfaces';
     selector: 'supremegaming-atlas-overview',
     templateUrl: './atlas-overview.component.html',
     styleUrls: ['./atlas-overview.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AtlasOverviewComponent implements OnInit {

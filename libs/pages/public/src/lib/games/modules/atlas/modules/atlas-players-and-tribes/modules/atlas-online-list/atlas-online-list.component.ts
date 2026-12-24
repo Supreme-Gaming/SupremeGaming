@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { GameServer } from '@supremegaming/common/interfaces';
@@ -8,6 +8,7 @@ import { ServersService } from '@supremegaming/data-access';
     selector: 'supremegaming-atlas-online-list',
     templateUrl: './atlas-online-list.component.html',
     styleUrls: ['./atlas-online-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AtlasOnlineListComponent implements OnInit {

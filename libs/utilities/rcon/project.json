@@ -4,17 +4,6 @@
   "sourceRoot": "libs/utilities/rcon/src",
   "projectType": "library",
   "tags": [],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/utilities/rcon"],
-      "options": {
-        "jestConfig": "libs/utilities/rcon/jest.config.ts"
-      }
-    }
-  }
+  "// targets": "to see all targets run: nx show project utilities-rcon --web",
+  "targets": {}
 }

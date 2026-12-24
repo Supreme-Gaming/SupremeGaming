@@ -49,8 +49,8 @@
         <tr>
           <td></td>
           <td><strong>Total</strong></td>
-          <td><strong>{{cartTotal?.points | number}} Points</strong></td>
-          <td><strong>{{cartTotal?.dollars | currency}}</strong></td>
+          <td><strong>{{$safeNavigationMigration(cartTotal?.points) | number}} Points</strong></td>
+          <td><strong>{{$safeNavigationMigration(cartTotal?.dollars) | currency}}</strong></td>
         </tr>
       </tbody>
     </table>

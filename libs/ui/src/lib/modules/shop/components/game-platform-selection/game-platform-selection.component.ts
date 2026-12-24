@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { catchError, of } from 'rxjs';
 
 import { DonationService } from '@supremegaming/data-access';
@@ -15,6 +15,7 @@ const DONATION_GAME_CARDS: Record<string, IDonationGame> = {
     selector: 'supremegaming-game-platform-selection',
     templateUrl: './game-platform-selection.component.html',
     styleUrls: ['./game-platform-selection.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class GamePlatformSelectionComponent implements OnInit {

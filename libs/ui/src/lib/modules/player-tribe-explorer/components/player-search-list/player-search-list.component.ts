@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -12,6 +12,7 @@ import { AbstractSearchListComponent } from '../abstract-search-list/abstract-se
     selector: 'supremegaming-player-search-list',
     templateUrl: './player-search-list.component.html',
     styleUrls: ['./player-search-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class PlayerSearchListComponent extends AbstractSearchListComponent<PlayerLookup> implements OnInit {

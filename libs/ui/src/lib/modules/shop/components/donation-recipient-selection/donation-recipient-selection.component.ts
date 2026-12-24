@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { BehaviorSubject, combineLatest, fromEvent, iif, merge, Observable, of } from 'rxjs';
 import {
@@ -19,6 +19,7 @@ import { PlayersService } from '@supremegaming/data-access';
     selector: 'supremegaming-donation-recipient-selection',
     templateUrl: './donation-recipient-selection.component.html',
     styleUrls: ['./donation-recipient-selection.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DonationRecipientSelectionComponent implements OnInit {

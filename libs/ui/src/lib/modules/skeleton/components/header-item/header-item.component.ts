@@ -1,4 +1,4 @@
-import { Component, OnInit, HostBinding, ElementRef } from '@angular/core';
+import { Component, OnInit, HostBinding, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { fromEvent, of } from 'rxjs';
 import { switchMap, distinctUntilChanged } from 'rxjs/operators';
 
@@ -6,6 +6,7 @@ import { switchMap, distinctUntilChanged } from 'rxjs/operators';
     selector: 'supremegaming-header-item',
     templateUrl: './header-item.component.html',
     styleUrls: ['./header-item.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class HeaderItemComponent implements OnInit {

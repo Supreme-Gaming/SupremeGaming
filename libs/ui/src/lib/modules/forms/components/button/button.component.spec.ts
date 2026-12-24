@@ -17,8 +17,8 @@ describe('ButtonComponent', () => {
       declarations: [ButtonComponent],
     }).compileComponents();
 
-    const compiled = compile(join(process.cwd(), 'libs/ui/src/lib/modules/forms/components/button/button.component.scss'), {
-      loadPaths: [process.cwd()],
+    const compiled = compile(join(__dirname, 'button.component.scss'), {
+      loadPaths: [join(__dirname, '../../../../../../../..')],
     });
     parentStyleElement = document.createElement('style');
     parentStyleElement.textContent =

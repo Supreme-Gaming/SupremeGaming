@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 
@@ -11,6 +11,7 @@ import { explorerGame } from '../../explorer-game';
     selector: 'supremegaming-ark-online-list',
     templateUrl: './ark-online-list.component.html',
     styleUrls: ['./ark-online-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ArkOnlineListComponent implements OnInit {

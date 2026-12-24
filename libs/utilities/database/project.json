@@ -4,17 +4,6 @@
   "sourceRoot": "libs/utilities/database/src",
   "projectType": "library",
   "tags": [],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/utilities/database"],
-      "options": {
-        "jestConfig": "libs/utilities/database/jest.config.ts"
-      }
-    }
-  }
+  "// targets": "to see all targets run: nx show project utilities-database --web",
+  "targets": {}
 }

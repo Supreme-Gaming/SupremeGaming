@@ -87,17 +87,6 @@
           "buildTarget": "supreme-host-agent-node:build:production"
         }
       }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/supreme-host-agent-node/jest.config.ts"
-      }
     }
   }
 }

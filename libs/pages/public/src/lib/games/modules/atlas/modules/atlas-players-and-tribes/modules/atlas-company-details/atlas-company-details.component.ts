@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 import { pluck } from 'rxjs/operators';
@@ -7,6 +7,7 @@ import { pluck } from 'rxjs/operators';
     selector: 'supremegaming-atlas-company-details',
     templateUrl: './atlas-company-details.component.html',
     styleUrls: ['./atlas-company-details.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AtlasCompanyDetailsComponent implements OnInit {

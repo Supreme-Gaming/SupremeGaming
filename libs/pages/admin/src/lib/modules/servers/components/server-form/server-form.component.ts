@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { AfterViewChecked, Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { AfterViewChecked, Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
@@ -22,6 +22,7 @@ import { AdminGame } from '../game-type-select/game-type-select.component';
     selector: 'supremegaming-admin-server-form',
     templateUrl: './server-form.component.html',
     styleUrls: ['./server-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDestroy {

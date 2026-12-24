@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { GameServer } from '@supremegaming/common/interfaces';
 
@@ -6,6 +6,7 @@ import { GameServer } from '@supremegaming/common/interfaces';
     selector: 'supremegaming-server-grid-list',
     templateUrl: './server-grid-list.component.html',
     styleUrls: ['./server-grid-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ServerGridListComponent implements OnInit {

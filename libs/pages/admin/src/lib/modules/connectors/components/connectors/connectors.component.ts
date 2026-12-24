@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { ConnectorRecord, DonationConnectorKey } from '@supremegaming/common/interfaces';
@@ -12,6 +12,7 @@ import { DONATION_CONNECTOR_SLOTS } from '../../helpers/donation-connector-slots
     selector: 'supremegaming-admin-connectors',
     templateUrl: './connectors.component.html',
     styleUrls: ['./connectors.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AdminConnectorsComponent implements OnInit {

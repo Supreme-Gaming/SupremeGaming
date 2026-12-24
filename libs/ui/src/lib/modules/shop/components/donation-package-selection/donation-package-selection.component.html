@@ -4,7 +4,7 @@
   @for (package of packages; track package) {
     <div
       class="package-card wire-container hover-light"
-      [ngClass]="{lit: (cartItems | findByKeyValue : package : 'sku')?.count > 0}"
+      [ngClass]="{lit: $safeNavigationMigration((cartItems | findByKeyValue : package : 'sku')?.count) > 0}"
       >
       <div class="package-card__title">
         <h4>{{ package.name }} ({{package.points | number}} Points)</h4>

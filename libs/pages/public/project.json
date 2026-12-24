@@ -5,18 +5,6 @@
   "sourceRoot": "libs/pages/public/src",
   "prefix": "supremegaming",
   "tags": [],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/pages/public"],
-      "options": {
-        "jestConfig": "libs/pages/public/jest.config.ts",
-        "tsConfig": "libs/pages/public/tsconfig.spec.json"
-      }
-    }
-  }
+  "// targets": "to see all targets run: nx show project pages-public --web",
+  "targets": {}
 }

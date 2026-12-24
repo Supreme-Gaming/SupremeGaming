@@ -1,10 +1,11 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { Component, EventEmitter, Input, OnChanges, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 import { AbstractRoutableResourceComponent } from '../abstract-routable-resource/abstract-routable-resource.component';
 
 @Component({
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export abstract class AbstractResourceTableComponent<T> extends AbstractRoutableResourceComponent implements OnChanges {

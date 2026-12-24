@@ -8,30 +8,7 @@
   "generators": {},
   "targets": {
     "build": {
-      "executor": "@nx/webpack:webpack",
-      "options": {
-        "outputPath": "dist/apps/data-api-nest",
-        "main": "apps/data-api-nest/src/main.ts",
-        "tsConfig": "apps/data-api-nest/tsconfig.app.json",
-        "assets": ["apps/data-api-nest/src/assets", "apps/data-api-nest/src/Dockerfile"],
-        "target": "node",
-        "compiler": "tsc",
-        "webpackConfig": "apps/data-api-nest/webpack.config.js"
-      },
-      "configurations": {
-        "production": {
-          "optimization": true,
-          "extractLicenses": true,
-          "inspect": false,
-          "fileReplacements": [
-            {
-              "replace": "apps/data-api-nest/src/environments/environment.ts",
-              "with": "apps/data-api-nest/src/environments/environment.prod.ts"
-            }
-          ]
-        }
-      },
-      "outputs": ["{options.outputPath}"]
+      "outputs": ["{workspaceRoot}/dist/apps/data-api-nest"]
     },
     "image-build": {
       "executor": "nx:run-commands",
@@ -49,17 +26,6 @@
       "options": {
         "buildTarget": "data-api-nest:build"
       }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "jestConfig": "apps/data-api-nest/jest.config.ts"
-      },
-      "outputs": ["{workspaceRoot}/coverage/apps/data-api-nest"]
     }
   }
 }

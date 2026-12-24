@@ -5,18 +5,6 @@
   "sourceRoot": "libs/common/ngx/core/src",
   "prefix": "supremegaming",
   "tags": [],
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/common/ngx/core"],
-      "options": {
-        "jestConfig": "libs/common/ngx/core/jest.config.ts",
-        "tsConfig": "libs/common/ngx/core/tsconfig.spec.json"
-      }
-    }
-  }
+  "// targets": "to see all targets run: nx show project common-ngx-core --web",
+  "targets": {}
 }

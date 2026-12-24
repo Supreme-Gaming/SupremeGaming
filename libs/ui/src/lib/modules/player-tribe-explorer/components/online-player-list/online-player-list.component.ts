@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { from, Observable } from 'rxjs';
 import { mergeMap, scan } from 'rxjs/operators';
 
@@ -11,6 +11,7 @@ import { AbstractResourceTableComponent } from '../abstract-resource-table/abstr
     selector: 'supremegaming-online-player-list',
     templateUrl: './online-player-list.component.html',
     styleUrls: ['./online-player-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class OnlinePlayerListComponent extends AbstractResourceTableComponent<PlayerLookup> implements OnInit {

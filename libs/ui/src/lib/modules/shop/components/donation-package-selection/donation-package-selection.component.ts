@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 import { ICartItem, IDonationPackage, IDonationPackageEvent } from '../../interfaces/shop.interfaces';
 
@@ -6,6 +6,7 @@ import { ICartItem, IDonationPackage, IDonationPackageEvent } from '../../interf
     selector: 'supremegaming-donation-package-selection',
     templateUrl: './donation-package-selection.component.html',
     styleUrls: ['./donation-package-selection.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DonationPackageSelectionComponent {

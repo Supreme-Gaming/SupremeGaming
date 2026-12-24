@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   catchError,
@@ -21,6 +21,7 @@ import { DonationService } from '@supremegaming/data-access';
     selector: 'supremegaming-donation-confirm-status',
     templateUrl: './donation-confirm-status.component.html',
     styleUrls: ['./donation-confirm-status.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DonationConfirmStatusComponent implements OnInit {

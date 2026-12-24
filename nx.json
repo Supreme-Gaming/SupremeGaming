@@ -30,12 +30,6 @@
     "@schematics/angular:service": {
       "type": "service"
     },
-    "@nx/angular:scam": {
-      "type": "component"
-    },
-    "@nx/angular:scam-directive": {
-      "type": "directive"
-    },
     "@nx/angular:guard": {
       "typeSeparator": "."
     },
@@ -69,47 +63,191 @@
   },
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "targetDefaults": {
-    "build": {
-      "dependsOn": ["^build"],
-      "inputs": ["production", "^production"],
-      "cache": true
-    },
+    "build": [
+      {
+        "dependsOn": ["^build"],
+        "inputs": ["production", "^production"],
+        "cache": true
+      },
+      {
+        "filter": {
+          "plugin": "@nx/webpack/plugin"
+        },
+        "configurations": {
+          "production": {}
+        }
+      }
+    ],
     "e2e": {
       "inputs": ["default", "^default"],
       "cache": true
     },
-    "test": {
-      "inputs": ["default", "^default", "{workspaceRoot}/jest.preset.js"],
-      "cache": true
-    },
-    "lint": {
-      "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
-      "cache": true
-    },
-    "@nx/jest:jest": {
-      "cache": true,
-      "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
-      "options": {
-        "passWithNoTests": true
+    "test": [
+      {
+        "inputs": ["default", "^default", "{workspaceRoot}/jest.preset.js"],
+        "cache": true
       },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
+      {
+        "filter": {
+          "plugin": "@nx/jest/plugin"
+        },
+        "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
+        "configurations": {
+          "ci": {
+            "ci": true,
+            "coverage": true
+          }
+        },
+        "options": {
+          "passWithNoTests": true
         }
       }
-    },
-    "@nx/eslint:lint": {
-      "inputs": ["default", "^default", "{workspaceRoot}/.eslintrc.json", "{workspaceRoot}/tools/eslint-rules/**/*"],
-      "cache": true
-    }
+    ],
+    "lint": [
+      {
+        "inputs": ["default", "{workspaceRoot}/eslint.config.*"],
+        "cache": true
+      },
+      {
+        "filter": {
+          "plugin": "@nx/eslint/plugin"
+        },
+        "inputs": ["default", "^default", "{workspaceRoot}/eslint.config.*", "{workspaceRoot}/tools/eslint-rules/**/*"]
+      }
+    ]
   },
   "namedInputs": {
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
     "sharedGlobals": ["{workspaceRoot}/workspace.json", "{workspaceRoot}/tsconfig.base.json", "{workspaceRoot}/nx.json"],
-    "production": ["default", "!{projectRoot}/src/test-setup.[jt]s"]
+    "production": ["default", "!{projectRoot}/src/test-setup.[jt]s", "!{projectRoot}/eslint.config.*"]
   },
   "parallel": 1,
   "useInferencePlugins": false,
-  "defaultBase": "development"
+  "defaultBase": "development",
+  "affected": {
+    "legacy": true
+  },
+  "plugins": [
+    {
+      "plugin": "@nx/jest/plugin",
+      "options": {
+        "targetName": "test"
+      },
+      "include": [
+        "apps/data-api-nest/**/*",
+        "apps/ini-notifier-node/**/*",
+        "apps/supreme-discord-community-bot-node/**/*",
+        "apps/supreme-discord-ticket-bot-node/**/*",
+        "apps/supreme-host-agent-node/**/*",
+        "apps/supremegaming-angular/**/*",
+        "libs/agent/atlas/**/*",
+        "libs/agent/core/**/*",
+        "libs/agent/host/**/*",
+        "libs/agent/parsers/**/*",
+        "libs/api/core/**/*",
+        "libs/api/v1/**/*",
+        "libs/api/v2/**/*",
+        "libs/common/entities/ark/**/*",
+        "libs/common/entities/conan/**/*",
+        "libs/common/entities/**/*",
+        "libs/common/entities/servers/**/*",
+        "libs/common/entities/steam/**/*",
+        "libs/common/entities/v1/**/*",
+        "libs/common/interfaces/**/*",
+        "libs/common/nest/**/*",
+        "libs/common/ngx/auth/**/*",
+        "libs/common/ngx/core/**/*",
+        "libs/data-access/**/*",
+        "libs/discord/bootstrap/**/*",
+        "libs/discord/community/**/*",
+        "libs/discord/honeypot/**/*",
+        "libs/discord/templates/**/*",
+        "libs/discord/ticket/**/*",
+        "libs/pages/admin/**/*",
+        "libs/pages/public/**/*",
+        "libs/ui/**/*",
+        "libs/utilities/database/**/*",
+        "libs/utilities/ini-notifier/**/*",
+        "libs/utilities/local-storage/**/*",
+        "libs/utilities/mongo/**/*",
+        "libs/utilities/rcon/**/*",
+        "libs/utilities/redis/**/*"
+      ]
+    },
+    {
+      "plugin": "@nx/jest/plugin",
+      "options": {
+        "targetName": "e2e"
+      },
+      "include": ["apps/supreme-host-agent-node-e2e/**/*"]
+    },
+    {
+      "plugin": "@nx/cypress/plugin",
+      "options": {
+        "targetName": "e2e",
+        "ciTargetName": "e2e-ci",
+        "componentTestingTargetName": "component-test",
+        "openTargetName": "open-cypress",
+        "installBinary": false
+      }
+    },
+    {
+      "plugin": "@nx/webpack/plugin",
+      "options": {
+        "buildTargetName": "build",
+        "previewTargetName": "preview",
+        "serveStaticTargetName": "serve-static",
+        "serveTargetName": "serve"
+      }
+    },
+    {
+      "plugin": "@nx/eslint/plugin",
+      "options": {
+        "cwd": "workspaceRoot",
+        "targetName": "lint"
+      },
+      "include": [
+        "apps/data-api-nest/**/*",
+        "apps/ini-notifier-node/**/*",
+        "apps/supreme-discord-community-bot-node/**/*",
+        "apps/supreme-discord-ticket-bot-node/**/*",
+        "apps/supreme-host-agent-node/**/*",
+        "apps/supreme-host-agent-node-e2e/**/*",
+        "apps/supremegaming-angular-e2e/**/*",
+        "apps/supremegaming-angular/**/*",
+        "libs/agent/atlas/**/*",
+        "libs/agent/core/**/*",
+        "libs/agent/host/**/*",
+        "libs/agent/parsers/**/*",
+        "libs/api/core/**/*",
+        "libs/api/v1/**/*",
+        "libs/api/v2/**/*",
+        "libs/common/entities/ark/**/*",
+        "libs/common/entities/conan/**/*",
+        "libs/common/entities/**/*",
+        "libs/common/entities/servers/**/*",
+        "libs/common/entities/steam/**/*",
+        "libs/common/entities/v1/**/*",
+        "libs/common/interfaces/**/*",
+        "libs/common/nest/**/*",
+        "libs/common/ngx/auth/**/*",
+        "libs/common/ngx/core/**/*",
+        "libs/data-access/**/*",
+        "libs/discord/bootstrap/**/*",
+        "libs/discord/community/**/*",
+        "libs/discord/honeypot/**/*",
+        "libs/discord/templates/**/*",
+        "libs/discord/ticket/**/*",
+        "libs/pages/admin/**/*",
+        "libs/pages/public/**/*",
+        "libs/ui/**/*",
+        "libs/utilities/database/**/*",
+        "libs/utilities/ini-notifier/**/*",
+        "libs/utilities/local-storage/**/*",
+        "libs/utilities/mongo/**/*",
+        "libs/utilities/rcon/**/*",
+        "libs/utilities/redis/**/*"
+      ]
+    }
+  ]
 }

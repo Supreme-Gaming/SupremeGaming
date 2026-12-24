@@ -1,5 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { HostServerRecord, RegisteredGameServer } from '@supremegaming/common/interfaces';
@@ -11,6 +11,7 @@ import { ServerImportDialogComponent } from '../server-import-dialog/server-impo
     selector: 'supremegaming-admin-servers',
     templateUrl: './servers.component.html',
     styleUrls: ['./servers.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AdminServersComponent implements OnInit {

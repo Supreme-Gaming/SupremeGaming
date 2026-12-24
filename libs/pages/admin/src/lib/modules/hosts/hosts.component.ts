@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription, of, timer } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 
@@ -11,6 +11,7 @@ import { formatBytes } from '../../utilities/format-bytes';
     selector: 'supremegaming-admin-hosts',
     templateUrl: './hosts.component.html',
     styleUrls: ['./hosts.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AdminHostsComponent implements OnInit, OnDestroy {

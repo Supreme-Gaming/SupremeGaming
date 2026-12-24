@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { combineLatest, from, Observable, pipe } from 'rxjs';
 import {
   debounceTime,
@@ -28,6 +28,7 @@ import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
     selector: 'supremegaming-rewards-list',
     templateUrl: './rewards-list.component.html',
     styleUrls: ['./rewards-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class RewardsListComponent implements OnInit {
