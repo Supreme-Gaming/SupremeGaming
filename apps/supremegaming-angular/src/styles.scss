@@ -1,5 +1,6 @@
 // Imports
 @import '@angular/cdk/overlay-prebuilt.css';
+@import 'libs/scss/helm-scope';
 @import 'libs/scss/1140';
 @import 'libs/scss/mixins';
 @import 'libs/scss/dom_flexbox';
@@ -7,8 +8,6 @@
 @import 'libs/scss/colors';
 @import 'libs/scss/fonts';
 
-@import 'libs/scss/modules/tabs';
-@import 'libs/scss/modules/search';
 @import 'libs/scss/modules/tables';
 
 // GLobal styles
@@ -26,22 +25,22 @@ body {
   color: inherit;
 }
 
-p,
-a,
-li {
+// Helm hosts keep their own padding and color. :where() keeps specificity at element level.
+p#{$helm-legacy-scope},
+a#{$helm-legacy-scope},
+li#{$helm-legacy-scope} {
   padding: 0.25rem 0;
 }
 
-a {
+a#{$helm-legacy-scope} {
   text-decoration: none;
   color: $primary_lightened;
 }
 
-h1,
-h2,
-h3,
-h4,
-h4 {
+h1#{$helm-legacy-scope},
+h2#{$helm-legacy-scope},
+h3#{$helm-legacy-scope},
+h4#{$helm-legacy-scope} {
   font-family: $primary_font_family;
   color: inherit;
   font-weight: 400;
@@ -52,26 +51,26 @@ h4 {
   }
 }
 
-h1 {
+h1#{$helm-legacy-scope} {
   font-size: 2.5rem;
   font-weight: 600;
   margin-bottom: 1rem;
 }
 
-h2 {
+h2#{$helm-legacy-scope} {
   font-size: 1.75rem;
 }
 
-h3 {
+h3#{$helm-legacy-scope} {
   font-size: 1.4rem;
 }
 
-p + h4 {
+p + h4#{$helm-legacy-scope} {
   margin-bottom: 1.25rem;
   margin-top: 0.5rem;
 }
 
-h4 {
+h4#{$helm-legacy-scope} {
   font-size: 1.2rem;
 
   & > em {
@@ -83,14 +82,14 @@ h4 {
   }
 }
 
-hr {
+hr#{$helm-legacy-scope} {
   border-top: none;
   border-bottom: none;
   margin: 1.25rem 0;
 }
 
-ul,
-ol {
+ul#{$helm-legacy-scope},
+ol#{$helm-legacy-scope} {
   list-style-position: outside;
   margin: 0.5rem 0;
   margin-left: 1.75rem;
@@ -104,7 +103,7 @@ ol {
   }
 }
 
-code {
+code#{$helm-legacy-scope} {
   background: lighten($base_lightened, 20%);
   padding: 0.2rem 0.6rem;
   margin-left: 0.25rem;
@@ -113,7 +112,7 @@ code {
   font-size: 0.9rem;
 }
 
-blockquote {
+blockquote#{$helm-legacy-scope} {
   border-left: 3pt solid $primary;
   padding-left: 0.75rem;
   margin-left: 0.25rem;
@@ -124,45 +123,6 @@ blockquote {
     font-size: 1.1rem;
   }
 }
-
-section.root {
-  padding-bottom: 5rem;
-}
-
-.content-section {
-  margin-bottom: 3rem;
-}
-
-//
-// Deep penetrating sub-menu header styles
-//
-.right-content,
-.left-content {
-  color: $support;
-
-  @include flexbox();
-  @include flex-direction(row);
-
-  a {
-    font-weight: 300;
-    color: inherit;
-    padding: 0.75rem 0.75rem;
-    font-size: 0.9rem;
-    @include transition(color 0.3s);
-
-    &.active-sub-menu {
-      color: $white;
-      border-bottom: 2pt solid $primary_lightened;
-      font-weight: 500;
-    }
-
-    &:hover {
-      color: $white;
-    }
-  }
-}
-
-// END page sub-header
 
 .loader {
   font-size: 10px;
@@ -228,51 +188,6 @@ section.root {
   }
 }
 
-.wire-container {
-  padding: 1.25rem 1.5rem;
-  border: 1pt solid $base_lightened;
-  border-radius: 5pt;
-  transition: border-color 0.25s;
-
-  &.lit {
-    border-color: $base_focus;
-  }
-
-  &.hover-light {
-    &:hover {
-      border-color: $base_focus;
-    }
-  }
-}
-
-.interactable {
-  transition: opacity 0.25s;
-
-  &.deactivated {
-    opacity: 0.4;
-    pointer-events: none;
-  }
-}
-
-.hidden {
+.hidden#{$helm-legacy-scope} {
   display: none;
-}
-
-.inform-context {
-  border: 1pt solid $support;
-  padding: 1rem;
-  border-radius: 7pt;
-  font-size: 0.9rem;
-
-  background: #9db9ff0e;
-  border-color: #9dc6ff5e;
-
-  &.warn {
-    background: #fff59d0e;
-    border-color: #fff59d5e;
-  }
-}
-
-.center-text {
-  text-align: center;
 }

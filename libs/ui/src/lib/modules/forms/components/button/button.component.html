@@ -1,9 +1,0 @@
-<a *ngIf="routerLink; else actionButton" [routerLink]="routerLink"></a>
-<ng-template #actionButton>
-  <button [type]="type" [disabled]="disabled"></button>
-</ng-template>
-
-<div class="label">
-  <span *ngIf="icon" class="material-icons">{{ icon }}</span>
-  <ng-content></ng-content>
-</div>

@@ -1,17 +1,20 @@
-import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder } from '@angular/forms';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { UntypedFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 
 import { TribeLookup } from '@supremegaming/common/interfaces';
 import { TribesService } from '@supremegaming/data-access';
+import { HlmInputImports } from '@supremegaming/ui/helm/input';
 
 import { AbstractSearchListComponent } from '../abstract-search-list/abstract-search-list.component';
+import { TribeTableComponent } from '../tribe-table/tribe-table.component';
 
 @Component({
-  selector: 'supremegaming-tribe-search-list',
-  templateUrl: './tribe-search-list.component.html',
-  styleUrls: ['./tribe-search-list.component.scss'],
+    selector: 'supremegaming-tribe-search-list',
+    templateUrl: './tribe-search-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ReactiveFormsModule, TribeTableComponent, HlmInputImports]
 })
 export class TribeSearchListComponent extends AbstractSearchListComponent<TribeLookup> implements OnInit {
   constructor(

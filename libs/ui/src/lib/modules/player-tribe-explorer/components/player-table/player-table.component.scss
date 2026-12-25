@@ -1,17 +1,1 @@
-@import 'libs/scss/mixins';
 @import '../../styles/virtual-table';
-
-.character-profile-picture {
-  margin-right: 1.25rem;
-
-  img {
-    height: 1.75rem;
-    width: 1.75rem;
-    border-radius: 99rem;
-  }
-}
-
-.name-and-avatar {
-  @include flexbox();
-  @include align-items(center);
-}

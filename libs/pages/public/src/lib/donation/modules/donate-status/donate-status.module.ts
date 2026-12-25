@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 
-import { ShopModule } from '@supremegaming/ui';
+
 
 import { DonateStatusComponent } from './donate-status.component';
 
@@ -18,7 +18,6 @@ const routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(routes), ShopModule],
-  declarations: [DonateStatusComponent],
+    imports: [CommonModule, RouterModule.forChild(routes), DonateStatusComponent],
 })
 export class DonateStatusModule {}

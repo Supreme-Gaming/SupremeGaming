@@ -1,8 +1,60 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DestroyRef, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs/operators';
+
+import { HlmTabsImports } from '@supremegaming/ui/helm/tabs';
+
 
 @Component({
-  selector: 'supremegaming-ark-players-and-tribes',
-  templateUrl: './ark-players-and-tribes.component.html',
-  styleUrls: ['./ark-players-and-tribes.component.scss'],
+    selector: 'supremegaming-ark-players-and-tribes',
+    templateUrl: './ark-players-and-tribes.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [RouterLink, RouterOutlet, HlmTabsImports]
 })
-export class ArkPlayersAndTribesComponent {}
+export class ArkPlayersAndTribesComponent implements OnInit {
+  public activeTab = 'online';
+
+  constructor(
+    private readonly router: Router,
+    private readonly destroyRef: DestroyRef
+  ) {}
+
+  public ngOnInit(): void {
+    this.syncTab(this.router.url);
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((event) => {
+        this.syncTab(event.urlAfterRedirects);
+      });
+  }
+
+  private syncTab(url: string): void {
+    if (url.includes('/survivors')) {
+      this.activeTab = 'survivors';
+      return;
+    }
+
+    if (url.includes('/tribes')) {
+      this.activeTab = 'tribes';
+      return;
+    }
+
+    this.activeTab = 'online';
+  }
+
+  /** Opens the focused explorer tab the same way a click does. */
+  public openFocusedTab(event: Event): void {
+    const trigger = (event.target as HTMLElement | null)?.closest('a');
+
+    if (!trigger) {
+      return;
+    }
+
+    event.preventDefault();
+    trigger.click();
+  }
+}

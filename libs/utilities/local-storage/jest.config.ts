@@ -1,5 +1,5 @@
 /* eslint-disable */
-export default {
+module.exports = {
   displayName: 'utilities-local-storage',
   preset: '../../../jest.preset.js',
   testEnvironment: 'node',

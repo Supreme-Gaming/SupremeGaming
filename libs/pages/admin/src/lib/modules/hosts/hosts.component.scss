@@ -1,39 +1,13 @@
-@import 'libs/scss/colors';
-
 :host {
   display: block;
 }
 
-.page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 1.15rem 0 0.9rem;
-
-  h2 {
-    margin: 0;
-  }
+[data-slot='badge'].bg-success {
+  background-color: var(--success);
+  color: var(--primary-foreground);
 }
 
-.empty-hosts {
-  color: $support_darkened;
-}
-
-.host-layout {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.45rem 0.75rem;
-}
-
-.host-metrics,
-.host-details {
-  display: grid;
-  grid-template-columns: subgrid;
-  grid-column: 1 / -1;
-  gap: 0.45rem 0.75rem;
-}
-
-.host-metrics supremegaming-metric-stat:first-child {
-  padding-right: 1rem;
+[data-slot='badge'].bg-failure {
+  background-color: var(--failure);
+  color: var(--primary-foreground);
 }

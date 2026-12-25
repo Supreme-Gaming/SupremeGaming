@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { APP_INITIALIZER, ModuleWithProviders, NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule, inject, provideAppInitializer } from '@angular/core';
 
 import { AuthInterceptor } from './session/auth.interceptor';
 import { SessionLifecycle } from './session/session-lifecycle.service';
@@ -13,12 +13,7 @@ export class AuthModule {
     return {
       ngModule: AuthModule,
       providers: [
-        {
-          provide: APP_INITIALIZER,
-          multi: true,
-          deps: [SessionLifecycle],
-          useFactory: (lifecycle: SessionLifecycle) => () => lifecycle.bootstrap(),
-        },
+        provideAppInitializer(() => inject(SessionLifecycle).bootstrap()),
         {
           provide: HTTP_INTERCEPTORS,
           multi: true,

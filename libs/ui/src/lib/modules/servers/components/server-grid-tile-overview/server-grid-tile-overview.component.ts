@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { map, pluck, shareReplay } from 'rxjs/operators';
 
@@ -9,11 +9,14 @@ import {
 } from '@supremegaming/common/interfaces';
 import { GAME_SERVER_STATUS, ServersService } from '@supremegaming/data-access';
 import { EnvironmentService } from '@supremegaming/common/ngx/core';
+import { NgStyle, AsyncPipe } from '@angular/common';
 
 @Component({
-  selector: 'supremegaming-server-grid-tile-overview',
-  templateUrl: './server-grid-tile-overview.component.html',
-  styleUrls: ['./server-grid-tile-overview.component.scss'],
+    selector: 'supremegaming-server-grid-tile-overview',
+    templateUrl: './server-grid-tile-overview.component.html',
+    styleUrls: ['./server-grid-tile-overview.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [NgStyle, AsyncPipe]
 })
 export class ServerGridTileOverviewComponent implements OnInit {
   @Input()

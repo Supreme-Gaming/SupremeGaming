@@ -1,5 +1,5 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject, combineLatest, fromEvent, iif, merge, Observable, of } from 'rxjs';
 import {
   map,
@@ -11,14 +11,20 @@ import {
   withLatestFrom,
   tap,
 } from 'rxjs/operators';
+import { RouterLinkActive, RouterLink } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
 
 import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
+import { HlmFieldImports } from '@supremegaming/ui/helm/field';
+import { HlmInputImports } from '@supremegaming/ui/helm/input';
 
 @Component({
-  selector: 'supremegaming-donation-recipient-selection',
-  templateUrl: './donation-recipient-selection.component.html',
-  styleUrls: ['./donation-recipient-selection.component.scss'],
+    selector: 'supremegaming-donation-recipient-selection',
+    templateUrl: './donation-recipient-selection.component.html',
+    styleUrls: ['./donation-recipient-selection.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [RouterLinkActive, RouterLink, ReactiveFormsModule, AsyncPipe, HlmFieldImports, HlmInputImports]
 })
 export class DonationRecipientSelectionComponent implements OnInit {
   @Input()

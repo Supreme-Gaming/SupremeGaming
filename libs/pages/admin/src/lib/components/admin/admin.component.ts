@@ -1,42 +1,24 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { SessionService } from '@supremegaming/common/ngx/auth';
-import { SectionNavSection } from '@supremegaming/ui';
+import { HlmSidebarImports } from '@supremegaming/ui/helm/sidebar';
 
 @Component({
   selector: 'supremegaming-admin',
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [HlmSidebarImports, RouterLink, RouterLinkActive, RouterOutlet],
 })
 export class AdminComponent implements OnInit {
-  public tocSections: SectionNavSection[] = [
-    {
-      heading: 'Infrastructure',
-      items: [
-        { label: 'Hosts', icon: 'dns', routerLink: ['hosts'] },
-        { label: 'Servers', icon: 'sports_esports', routerLink: ['servers'] },
-      ],
-    },
-  ];
+  public canManageConnectors = false;
 
   constructor(private readonly sessions: SessionService) {}
 
   public ngOnInit(): void {
     this.sessions.hasPermission('connectors.manage').subscribe((allowed) => {
-      if (!allowed) {
-        return;
-      }
-
-      this.tocSections = [
-        {
-          heading: 'Infrastructure',
-          items: [
-            { label: 'Hosts', icon: 'dns', routerLink: ['hosts'] },
-            { label: 'Servers', icon: 'sports_esports', routerLink: ['servers'] },
-            { label: 'Connectors', icon: 'cable', routerLink: ['connectors'] },
-          ],
-        },
-      ];
+      this.canManageConnectors = allowed;
     });
   }
 }

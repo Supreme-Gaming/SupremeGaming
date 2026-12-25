@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { AfterViewChecked, Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { AfterViewChecked, Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
@@ -11,17 +11,29 @@ import {
 } from '@supremegaming/common/interfaces';
 import { SessionService } from '@supremegaming/common/ngx/auth';
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
+import { HlmAccordionImports } from '@supremegaming/ui/helm/accordion';
+import { HlmAlertImports } from '@supremegaming/ui/helm/alert';
+import { HlmButtonImports } from '@supremegaming/ui/helm/button';
 
 import { AtlasImportDraft } from '../../atlas-grid-import';
 import { AtlasImportSession } from '../../atlas-import.session';
 import { ArkServerFormComponent } from '../ark-server-form/ark-server-form.component';
 import { AtlasServerFormComponent } from '../atlas-server-form/atlas-server-form.component';
-import { AdminGame } from '../game-type-select/game-type-select.component';
+import { AdminGame, AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
 
 @Component({
   selector: 'supremegaming-admin-server-form',
   templateUrl: './server-form.component.html',
   styleUrls: ['./server-form.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    HlmAccordionImports,
+    HlmAlertImports,
+    HlmButtonImports,
+    AtlasServerFormComponent,
+    AdminGameTypeSelectComponent,
+    ArkServerFormComponent,
+  ],
 })
 export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDestroy {
   @ViewChildren(AtlasServerFormComponent)
@@ -185,11 +197,11 @@ export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDes
     }
   }
 
-  public saveServer(payload: CreateGameServerPayload): void {
+  public saveServer(payload: CreateGameServerPayload | UpdateGameServerPayload): void {
     this.errorMessage = '';
 
     if (this.isCreate) {
-      this.gameServers.createServer(payload).subscribe({
+      this.gameServers.createServer(this.asCreatePayload(payload)).subscribe({
         next: () => {
           this.importSession.clearAll();
           this.router.navigate(['/admin/servers']);
@@ -205,7 +217,12 @@ export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDes
       throw new Error('Admin server record is required to save edits');
     }
 
-    const update: UpdateGameServerPayload = payload;
+    const update: UpdateGameServerPayload = { ...payload };
+
+    if (!update.rconpass) {
+      delete update.rconpass;
+    }
+
     this.gameServers.updateServer(this.server.id, update).subscribe({
       next: () => this.router.navigate(['/admin/servers']),
       error: (error: HttpErrorResponse) => {
@@ -220,7 +237,7 @@ export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDes
     }
 
     this.errorMessage = '';
-    const servers = this.atlasForms.map((form) => form.readPayload());
+    const servers = this.atlasForms.map((form) => this.asCreatePayload(form.readPayload()));
 
     this.gameServers.createServers({ servers }).subscribe({
       next: () => {
@@ -247,5 +264,34 @@ export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDes
     }
 
     throw new Error(`Unsupported game type: ${game}`);
+  }
+
+  private asCreatePayload(payload: CreateGameServerPayload | UpdateGameServerPayload): CreateGameServerPayload {
+    if (
+      typeof payload.host !== 'string' ||
+      typeof payload.port !== 'number' ||
+      typeof payload.rconport !== 'number' ||
+      typeof payload.game !== 'string' ||
+      typeof payload.rconpass !== 'string' ||
+      payload.rconpass.length === 0
+    ) {
+      throw new Error('Create server payload is missing required values');
+    }
+
+    return {
+      host: payload.host,
+      port: payload.port,
+      rconport: payload.rconport,
+      game: payload.game,
+      rconpass: payload.rconpass,
+      mapName: payload.mapName,
+      clusterKey: payload.clusterKey,
+      shouldProcess: payload.shouldProcess,
+      serverDirectory: payload.serverDirectory,
+      serverAltDir: payload.serverAltDir,
+      atlasRedisHost: payload.atlasRedisHost,
+      atlasRedisPort: payload.atlasRedisPort,
+      atlasRedisPassword: payload.atlasRedisPassword,
+    };
   }
 }

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { map, shareReplay, switchMap } from 'rxjs/operators';
 
@@ -6,11 +6,15 @@ import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
 
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
+import { RouterLink } from '@angular/router';
+import { PlayerTableComponent } from '../player-table/player-table.component';
+import { AsyncPipe, DatePipe } from '@angular/common';
 
 @Component({
-  selector: 'supremegaming-player-details',
-  templateUrl: './player-details.component.html',
-  styleUrls: ['./player-details.component.scss'],
+    selector: 'supremegaming-player-details',
+    templateUrl: './player-details.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [RouterLink, PlayerTableComponent, AsyncPipe, DatePipe]
 })
 export class PlayerDetailsComponent extends AbstractResourceTableComponent<PlayerLookup> implements OnInit {
   @Input()

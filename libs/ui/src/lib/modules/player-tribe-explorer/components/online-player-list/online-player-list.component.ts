@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { from, Observable } from 'rxjs';
 import { mergeMap, scan } from 'rxjs/operators';
 
@@ -6,11 +6,14 @@ import { GameServer, PlayerLookup } from '@supremegaming/common/interfaces';
 import { ServersService } from '@supremegaming/data-access';
 
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
+import { PlayerTableComponent } from '../player-table/player-table.component';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
-  selector: 'supremegaming-online-player-list',
-  templateUrl: './online-player-list.component.html',
-  styleUrls: ['./online-player-list.component.scss'],
+    selector: 'supremegaming-online-player-list',
+    templateUrl: './online-player-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [PlayerTableComponent, AsyncPipe]
 })
 export class OnlinePlayerListComponent extends AbstractResourceTableComponent<PlayerLookup> implements OnInit {
   @Input()

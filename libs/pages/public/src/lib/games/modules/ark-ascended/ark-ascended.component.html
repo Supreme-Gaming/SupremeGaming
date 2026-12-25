@@ -1,11 +1,8 @@
-<div class="column12">
-  <supremegaming-sub-header>
-    <div class="left-content">
-      <a [routerLink]="['players-and-tribes']" routerLinkActive="active-sub-menu">Players &amp; Tribes</a>
-    </div>
-  </supremegaming-sub-header>
-</div>
-
-<div class="column12">
+<supremegaming-sub-header>
+  <div class="left-content">
+    <a [routerLink]="['players-and-tribes']" routerLinkActive="active-sub-menu">Players &amp; Tribes</a>
+  </div>
+</supremegaming-sub-header>
+<section class="px-6 py-8">
   <router-outlet></router-outlet>
-</div>
+</section>

@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { catchError, of } from 'rxjs';
 
 import { DonationService } from '@supremegaming/data-access';
+import { HlmCardImports } from '@supremegaming/ui/helm/card';
 
 import { IDonationGame } from '../../interfaces/shop.interfaces';
 
@@ -12,9 +13,11 @@ const DONATION_GAME_CARDS: Record<string, IDonationGame> = {
 };
 
 @Component({
-  selector: 'supremegaming-game-platform-selection',
-  templateUrl: './game-platform-selection.component.html',
-  styleUrls: ['./game-platform-selection.component.scss'],
+    selector: 'supremegaming-game-platform-selection',
+    templateUrl: './game-platform-selection.component.html',
+    styleUrls: ['./game-platform-selection.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [HlmCardImports]
 })
 export class GamePlatformSelectionComponent implements OnInit {
   @Output() public gameSelected = new EventEmitter<IDonationGame>();

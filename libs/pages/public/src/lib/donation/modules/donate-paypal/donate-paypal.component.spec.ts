@@ -1,12 +1,20 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 
-import { DonationService } from '@supremegaming/data-access';
+import { EnvironmentService } from '@supremegaming/common/ngx/core';
+import { DonationService, PlayersService } from '@supremegaming/data-access';
 import { ShopService } from '@supremegaming/ui';
 
 import { DonatePaypalComponent } from './donate-paypal.component';
+
+jest.mock('@paypal/paypal-js', () => ({
+  loadScript: jest.fn().mockResolvedValue({
+    Buttons: () => ({
+      render: jest.fn(),
+    }),
+  }),
+}));
 
 describe('DonatePaypalComponent', () => {
   let component: DonatePaypalComponent;
@@ -19,8 +27,7 @@ describe('DonatePaypalComponent', () => {
     );
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [DonatePaypalComponent],
+      imports: [RouterTestingModule, DonatePaypalComponent],
       providers: [
         {
           provide: ShopService,
@@ -34,8 +41,24 @@ describe('DonatePaypalComponent', () => {
           },
         },
         { provide: DonationService, useValue: { donationGames } },
+        { provide: PlayersService, useValue: { searchPlayers: jest.fn().mockReturnValue(of([])) } },
+        {
+          provide: EnvironmentService,
+          useValue: {
+            value: (key?: string) => {
+              if (key === 'paypalClientId') {
+                return 'test-paypal-client';
+              }
+
+              if (key === 'production') {
+                return false;
+              }
+
+              return null;
+            },
+          },
+        },
       ],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DonatePaypalComponent);
@@ -72,5 +95,22 @@ describe('DonatePaypalComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Donations are unavailable.');
     expect(fixture.nativeElement.querySelector('supremegaming-game-platform-selection')).toBeNull();
+  });
+
+  it('keeps checkout copy on Helm cards without column chrome', () => {
+    const text = fixture.nativeElement.textContent as string;
+
+    expect(text).toContain('Help Keep the');
+    expect(text).toContain('Lights On');
+    expect(text).toContain('Donations are completely optional and voluntary');
+    expect(text).toContain('Step 1');
+    expect(text).toContain('Pick Your Game');
+    expect(text).toContain('Small Point Pack');
+    expect(text).toContain('Select Your Character');
+    expect(text).toContain('Review & Checkout');
+    expect(fixture.nativeElement.querySelector('[hlmCard], hlm-card, [data-slot="card"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.column12')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.content-section')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.wire-container')).toBeNull();
   });
 });

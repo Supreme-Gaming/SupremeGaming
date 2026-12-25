@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 
-import { UiDashboardModule } from '@supremegaming/ui';
+
 
 import { AdminComponent } from './components/admin/admin.component';
 import { ConnectorsManageGuard } from './modules/connectors/guards/connectors-manage.guard';
@@ -50,8 +50,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(routes), UiDashboardModule],
-  declarations: [AdminComponent],
-  exports: [RouterModule],
+    imports: [CommonModule, RouterModule.forChild(routes), AdminComponent],
+    exports: [RouterModule],
 })
 export class AdminModule {}

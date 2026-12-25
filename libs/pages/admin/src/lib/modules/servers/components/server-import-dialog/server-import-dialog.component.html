@@ -1,60 +1,74 @@
-<supremegaming-dialog title="Import game servers">
-  <supremegaming-admin-game-type-select
-    [value]="selectedGame"
-    (valueChange)="selectGame($event)"
-  ></supremegaming-admin-game-type-select>
+<div hlmDialogHeader>
+  <h3 hlmDialogTitle>Import game servers</h3>
+</div>
 
-  <p *ngIf="isUnsupportedGame">Import is currently not supported for this game.</p>
+<supremegaming-admin-game-type-select
+  [value]="selectedGame"
+  (valueChange)="selectGame($event)"
+></supremegaming-admin-game-type-select>
 
-  <div *ngIf="isAtlas" class="file-fields">
+@if (isUnsupportedGame) {
+  <p>Import is currently not supported for this game.</p>
+}
+
+@if (isAtlas) {
+  <div class="mt-4 grid gap-3">
     <div
-      class="drop-zone"
+      class="grid cursor-pointer justify-items-center gap-1 rounded-lg border border-dashed p-4 text-center"
       data-drop-server-grid
-      [class.has-file]="serverGridFile"
+      [class.border-primary]="serverGridFile"
       (dragover)="onDragOver($event)"
       (drop)="onServerGridDropped($event)"
       (click)="serverGridInput.click()"
     >
-      <span class="material-icons drop-icon">upload</span>
-      <p class="drop-title">ServerGrid.json</p>
-      <p class="drop-copy">Drag and Drop or <span>Browse</span> to Upload</p>
-      <p class="drop-hint">Supported format: json</p>
-      <p *ngIf="serverGridFile" class="drop-file">{{ serverGridFile.name }}</p>
+      <span class="material-icons text-primary text-2xl">upload</span>
+      <p class="m-0">ServerGrid.json</p>
+      <p class="m-0">Drag and Drop or <span class="text-primary">Browse</span> to Upload</p>
+      <p class="text-muted-foreground m-0 text-sm">Supported format: json</p>
+      @if (serverGridFile) {
+        <p class="m-0">{{ serverGridFile.name }}</p>
+      }
       <input
         #serverGridInput
+        class="hidden"
         type="file"
         accept=".json,application/json"
         (click)="$event.stopPropagation()"
         (change)="onServerGridSelected($event)"
       />
     </div>
-
     <div
-      class="drop-zone"
+      class="grid cursor-pointer justify-items-center gap-1 rounded-lg border border-dashed p-4 text-center"
       data-drop-server-only
-      [class.has-file]="serverOnlyFile"
+      [class.border-primary]="serverOnlyFile"
       (dragover)="onDragOver($event)"
       (drop)="onServerOnlyDropped($event)"
       (click)="serverOnlyInput.click()"
     >
-      <span class="material-icons drop-icon">upload</span>
-      <p class="drop-title">ServerGrid.ServerOnly.json</p>
-      <p class="drop-copy">Drag and Drop or <span>Browse</span> to Upload</p>
-      <p class="drop-hint">Supported format: json</p>
-      <p *ngIf="serverOnlyFile" class="drop-file">{{ serverOnlyFile.name }}</p>
+      <span class="material-icons text-primary text-2xl">upload</span>
+      <p class="m-0">ServerGrid.ServerOnly.json</p>
+      <p class="m-0">Drag and Drop or <span class="text-primary">Browse</span> to Upload</p>
+      <p class="text-muted-foreground m-0 text-sm">Supported format: json</p>
+      @if (serverOnlyFile) {
+        <p class="m-0">{{ serverOnlyFile.name }}</p>
+      }
       <input
         #serverOnlyInput
+        class="hidden"
         type="file"
         accept=".json,application/json"
         (click)="$event.stopPropagation()"
         (change)="onServerOnlySelected($event)"
       />
     </div>
-
-    <supremegaming-button data-import-continue size="medium" [disabled]="!canContinue" (click)="continueImport()">
+    <button hlmBtn data-import-continue type="button" [disabled]="!canContinue" (click)="continueImport()">
       Continue
-    </supremegaming-button>
+    </button>
   </div>
+}
 
-  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
-</supremegaming-dialog>
+@if (errorMessage) {
+  <div hlmAlert variant="destructive">
+    <p hlmAlertDescription>{{ errorMessage }}</p>
+  </div>
+}

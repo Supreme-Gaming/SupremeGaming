@@ -1,72 +1,111 @@
-<ng-container *ngIf="virtualScroll; else plainTable">
-  <div class="virtual-table" [style.--columns]="columnTemplate">
-    <div class="virtual-header">
-      <span *ngIf="showCount">#</span>
-      <span *ngFor="let title of columnLabels">{{ title }}</span>
-    </div>
-
+@if (virtualScroll) {
+  <div hlmTableContainer>
+    <table hlmTable class="virtual-table">
+      <thead hlmTHead>
+        <tr hlmTr class="virtual-header" [style.grid-template-columns]="columnTemplate">
+          @if (showCount) {
+            <th hlmTh>#</th>
+          }
+          @for (title of columnLabels; track title) {
+            <th hlmTh>{{ title }}</th>
+          }
+        </tr>
+      </thead>
+    </table>
     <cdk-virtual-scroll-viewport [itemSize]="rowHeight" class="list-viewport" (scrolledIndexChange)="onScrolledIndex($event)">
-      <div *cdkVirtualFor="let player of data; let i = index" class="virtual-row">
-        <span *ngIf="showCount">{{ i + 1 }}.</span>
-
-        <span *ngIf="columnsVisible | includes : 'characterName'">
-          <a *ngIf="player.id; else characterName" [routerLink]="[playerDetailsRoute, player.id]">{{ player.characterName }}</a>
-          <ng-template #characterName>{{ player.characterName }}</ng-template>
-        </span>
-
-        <span *ngIf="columnsVisible | includes : 'level'">{{ player.level }}</span>
-
-        <span *ngIf="columnsVisible | includes : 'tribeName'">
-          <a *ngIf="player.tribeDocumentId; else tribeName" [routerLink]="[tribeDetailsRoute, player.tribeDocumentId]">{{
-            player.tribeName
-          }}</a>
-          <ng-template #tribeName>{{ player.tribeName }}</ng-template>
-        </span>
-
-        <span *ngIf="columnsVisible | includes : 'mapName'">{{ player.mapName }}</span>
-
-        <span *ngIf="columnsVisible | includes : 'fileUpdated'">{{ player.fileUpdated | date : 'short' }}</span>
+      <div
+        *cdkVirtualFor="let player of data; let i = index"
+        class="virtual-row grid items-center"
+        [style.grid-template-columns]="columnTemplate"
+      >
+        @if (showCount) {
+          <span class="truncate px-2">{{ i + 1 }}.</span>
+        }
+        @if (columnsVisible | includes : 'characterName') {
+          <span class="truncate px-2">
+            @if (player.id) {
+              <a [routerLink]="[playerDetailsRoute, player.id]">{{ player.characterName }}</a>
+            } @else {
+              {{ player.characterName }}
+            }
+          </span>
+        }
+        @if (columnsVisible | includes : 'level') {
+          <span class="truncate px-2">{{ player.level }}</span>
+        }
+        @if (columnsVisible | includes : 'tribeName') {
+          <span class="truncate px-2">
+            @if (player.tribeDocumentId) {
+              <a [routerLink]="[tribeDetailsRoute, player.tribeDocumentId]">{{ player.tribeName }}</a>
+            } @else {
+              {{ player.tribeName }}
+            }
+          </span>
+        }
+        @if (columnsVisible | includes : 'mapName') {
+          <span class="truncate px-2">{{ player.mapName }}</span>
+        }
+        @if (columnsVisible | includes : 'fileUpdated') {
+          <span class="truncate px-2">{{ player.fileUpdated | date : 'short' }}</span>
+        }
       </div>
     </cdk-virtual-scroll-viewport>
   </div>
-</ng-container>
-
-<ng-template #plainTable>
-  <table>
-    <thead>
-      <tr>
-        <th *ngIf="showCount">#</th>
-        <th *ngFor="let title of columnLabels">{{ title }}</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <tr *ngFor="let player of data; let i = index">
-        <td *ngIf="showCount"><span class="character-count">{{ i + 1 }}.</span></td>
-
-        <td class="name-and-avatar" *ngIf="columnsVisible | includes : 'characterName'">
-          <a *ngIf="player.id; else plainCharacterName" [routerLink]="[playerDetailsRoute, player.id]" routerLinkActive="router-link-active">{{
-            player.characterName
-          }}</a>
-          <ng-template #plainCharacterName>{{ player.characterName }}</ng-template>
-        </td>
-
-        <td *ngIf="columnsVisible | includes : 'level'">{{ player.level }}</td>
-
-        <td *ngIf="columnsVisible | includes : 'tribeName'">
-          <a
-            *ngIf="player.tribeDocumentId; else plainTribeName"
-            [routerLink]="[tribeDetailsRoute, player.tribeDocumentId]"
-            routerLinkActive="router-link-active"
-            >{{ player.tribeName }}</a
-          >
-          <ng-template #plainTribeName>{{ player.tribeName }}</ng-template>
-        </td>
-
-        <td *ngIf="columnsVisible | includes : 'mapName'">{{ player.mapName }}</td>
-
-        <td *ngIf="columnsVisible | includes : 'fileUpdated'">{{ player.fileUpdated | date : 'short' }}</td>
-      </tr>
-    </tbody>
-  </table>
-</ng-template>
+} @else {
+  <div hlmTableContainer>
+    <table hlmTable>
+      <thead hlmTHead>
+        <tr hlmTr>
+          @if (showCount) {
+            <th hlmTh>#</th>
+          }
+          @for (title of columnLabels; track title) {
+            <th hlmTh>{{ title }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody hlmTBody>
+        @for (player of data; track player; let i = $index) {
+          <tr hlmTr>
+            @if (showCount) {
+              <td hlmTd>{{ i + 1 }}.</td>
+            }
+            @if (columnsVisible | includes : 'characterName') {
+              <td hlmTd>
+                @if (player.id) {
+                  <a [routerLink]="[playerDetailsRoute, player.id]" routerLinkActive="router-link-active">{{
+                    player.characterName
+                  }}</a>
+                } @else {
+                  {{ player.characterName }}
+                }
+              </td>
+            }
+            @if (columnsVisible | includes : 'level') {
+              <td hlmTd>{{ player.level }}</td>
+            }
+            @if (columnsVisible | includes : 'tribeName') {
+              <td hlmTd>
+                @if (player.tribeDocumentId) {
+                  <a
+                    [routerLink]="[tribeDetailsRoute, player.tribeDocumentId]"
+                    routerLinkActive="router-link-active"
+                    >{{ player.tribeName }}</a
+                  >
+                } @else {
+                  {{ player.tribeName }}
+                }
+              </td>
+            }
+            @if (columnsVisible | includes : 'mapName') {
+              <td hlmTd>{{ player.mapName }}</td>
+            }
+            @if (columnsVisible | includes : 'fileUpdated') {
+              <td hlmTd>{{ player.fileUpdated | date : 'short' }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

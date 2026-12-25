@@ -1,14 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 
-import { ICartItem, IDonationGame, IDonationPackageEvent, ShopService } from '@supremegaming/ui';
 import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { DonationService } from '@supremegaming/data-access';
+import { ICartItem, IDonationGame, IDonationPackageEvent, ShopService, GamePlatformSelectionComponent, DonationPackageSelectionComponent, DonationRecipientSelectionComponent, DonationSelectionsReviewComponent } from '@supremegaming/ui';
+import { HlmAlertImports } from '@supremegaming/ui/helm/alert';
 
 @Component({
-  selector: 'supremegaming-donate-paypal',
-  templateUrl: './donate-paypal.component.html',
-  styleUrls: ['./donate-paypal.component.scss'],
+    selector: 'supremegaming-donate-paypal',
+    templateUrl: './donate-paypal.component.html',
+    styleUrls: ['./donate-paypal.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [RouterLink, GamePlatformSelectionComponent, DonationPackageSelectionComponent, DonationRecipientSelectionComponent, DonationSelectionsReviewComponent, AsyncPipe, HlmAlertImports]
 })
 export class DonatePaypalComponent implements OnInit {
   public selectedGame: Observable<IDonationGame> = this.ss.game;

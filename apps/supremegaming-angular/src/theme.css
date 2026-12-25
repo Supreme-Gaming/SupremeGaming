@@ -1,0 +1,62 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+
+:root {
+  --background: #0f1121;
+  --foreground: #d5d7e4;
+  --card: #171a33;
+  --card-foreground: #d5d7e4;
+  --popover: #171a33;
+  --popover-foreground: #d5d7e4;
+  --primary: #9effe9;
+  --primary-foreground: #0f1121;
+  --secondary: #171a33;
+  --secondary-foreground: #d5d7e4;
+  --muted: #171a33;
+  --muted-foreground: #a6abc6;
+  --accent: #2f3567;
+  --accent-foreground: #d5d7e4;
+  --destructive: #ff22e2;
+  --destructive-foreground: #ffffff;
+  --border: #2a305d;
+  --input: #2a305d;
+  --ring: #9effe9;
+  --radius: 0.45rem;
+  --failure: #ff3d00;
+  --success: #85f985;
+  --font-sans: 'Poppins', sans-serif;
+}
+
+@theme inline {
+  --color-failure: var(--failure);
+  --color-success: var(--success);
+  --font-sans: var(--font-sans);
+  --radius-xl: var(--radius);
+}
+
+/* Helm [data-slot] hosts and buttons need a scoped reset so existing SCSS pages stay unchanged. */
+@layer base {
+  [data-slot],
+  [data-slot] * {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  button[hlmBtn],
+  a[hlmBtn] {
+    appearance: none;
+    background-color: transparent;
+    background-image: none;
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    margin: 0;
+    text-transform: none;
+  }
+}

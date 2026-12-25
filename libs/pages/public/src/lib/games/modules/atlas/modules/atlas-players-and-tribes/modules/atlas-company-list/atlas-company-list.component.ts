@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { TribeSearchListComponent } from '@supremegaming/ui';
 
 @Component({
-  selector: 'supremegaming-atlas-company-list',
-  templateUrl: './atlas-company-list.component.html',
-  styleUrls: ['./atlas-company-list.component.scss'],
+    selector: 'supremegaming-atlas-company-list',
+    templateUrl: './atlas-company-list.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [TribeSearchListComponent]
 })
 export class AtlasCompanyListComponent {}

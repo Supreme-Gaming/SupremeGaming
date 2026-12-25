@@ -1,0 +1,7 @@
+{
+  "componentsPath": "libs/ui/helm",
+  "importAlias": "@supremegaming/ui/helm",
+  "buildable": false,
+  "generateAs": "entrypoint",
+  "style": "nova"
+}

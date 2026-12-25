@@ -1,43 +1,43 @@
-<form [formGroup]="form" (ngSubmit)="submit()">
-  <label>
-    Host
-    <select formControlName="host">
-      <option value="">Select a host</option>
-      <option *ngFor="let host of hosts" [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
-    </select>
-  </label>
-  <label>
-    Port
-    <input formControlName="port" type="number" />
-  </label>
-  <label>
-    RCON port
-    <input formControlName="rconport" type="number" />
-  </label>
-  <label>
-    RCON password
-    <input formControlName="rconpass" type="password" />
-  </label>
-  <label>
-    Map name
-    <input formControlName="mapName" type="text" />
-  </label>
-  <label class="checkbox">
-    <input formControlName="shouldProcess" type="checkbox" />
-    Process game data
-  </label>
-  <label>
-    Server directory
-    <input formControlName="serverDirectory" type="text" />
-  </label>
-  <label>
-    Alternate directory
-    <input formControlName="serverAltDir" type="text" />
-  </label>
-  <div class="form-actions">
-    <supremegaming-button size="medium" variant="secondary" icon="close" (click)="cancel()">Cancel</supremegaming-button>
-    <supremegaming-button type="submit" size="medium" [icon]="submitIcon" [disabled]="!canSubmit"
-      >{{ submitLabel }}</supremegaming-button
-    >
+<form class="mt-4 grid max-w-sm gap-4" [formGroup]="form" (ngSubmit)="submit()">
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-host'">Host</label>
+    <hlm-native-select class="w-full" [selectId]="fieldId + '-host'" formControlName="host">
+      <option hlmNativeSelectOption value="">Select a host</option>
+      @for (host of hosts; track host) {
+        <option hlmNativeSelectOption [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
+      }
+    </hlm-native-select>
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-port'">Port</label>
+    <input hlmInput [id]="fieldId + '-port'" formControlName="port" type="number" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-rconport'">RCON port</label>
+    <input hlmInput [id]="fieldId + '-rconport'" formControlName="rconport" type="number" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-rconpass'">RCON password</label>
+    <input hlmInput [id]="fieldId + '-rconpass'" formControlName="rconpass" type="password" autocomplete="new-password" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-mapName'">Map name</label>
+    <input hlmInput [id]="fieldId + '-mapName'" formControlName="mapName" type="text" />
+  </div>
+  <div hlmField orientation="horizontal">
+    <hlm-checkbox [inputId]="fieldId + '-shouldProcess'" formControlName="shouldProcess" />
+    <label hlmFieldLabel [attr.for]="fieldId + '-shouldProcess'">Process game data</label>
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-serverDirectory'">Server directory</label>
+    <input hlmInput [id]="fieldId + '-serverDirectory'" formControlName="serverDirectory" type="text" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-serverAltDir'">Alternate directory</label>
+    <input hlmInput [id]="fieldId + '-serverAltDir'" formControlName="serverAltDir" type="text" />
+  </div>
+  <div class="form-actions flex items-center gap-2">
+    <button hlmBtn variant="secondary" type="button" (click)="cancel()">Cancel</button>
+    <button hlmBtn type="submit" [disabled]="!canSubmit">{{ submitLabel }}</button>
   </div>
 </form>

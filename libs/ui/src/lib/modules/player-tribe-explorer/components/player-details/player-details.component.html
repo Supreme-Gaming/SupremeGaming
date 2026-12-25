@@ -1,64 +1,60 @@
-<div class="overview">
-  <ng-container *ngIf="(player | async) as pl">
-    <div class="character-fragment">
-      <div class="details">
-        <div class="row">
-          <div class="name">
-            <h2>{{ pl.characterName }}</h2>
-          </div>
-        </div>
-
-        <div>
-          <div class="tribe-membership">
-            <div *ngIf="game === 'atlas'; else tribeMembership">
-              <div *ngIf="pl.tribeDocumentId; else noCompany">
-                <span class="player-attribute">Company: </span>
-                <a [routerLink]="[tribeDetailsRoute, pl.tribeDocumentId]">{{ pl.tribeName }}</a>
-              </div>
-              <ng-template #noCompany><span class="player-attribute">Company: </span>Not in any company</ng-template>
-            </div>
-
-            <ng-template #tribeMembership>
-              <div *ngIf="pl.tribeDocumentId; else noTribe">
-                <span class="player-attribute">Tribe: </span>
-                <a [routerLink]="[tribeDetailsRoute, pl.tribeDocumentId]">{{ pl.tribeName }}</a>
-              </div>
-              <ng-template #noTribe><span class="player-attribute">Tribe: </span>Not in any tribe</ng-template>
-            </ng-template>
-          </div>
-
-          <p *ngIf="pl.playerName"><span class="player-attribute">Owner</span>: {{ pl.playerName }}</p>
-
-          <p *ngIf="pl.level"><span class="player-attribute">Level: </span>{{ pl.level }}</p>
-
-          <p>
-            <span class="player-attribute">{{ game === 'atlas' ? 'Grid' : 'Map' }}: </span>{{ pl.mapName }}
-          </p>
-
-          <p *ngIf="pl.fileUpdated"><span class="player-attribute">Last Online</span>: {{ pl.fileUpdated | date : 'short' }}</p>
-        </div>
-
-        <div class="metadata">
-          <p class="player-attribute-metadata" *ngIf="pl.steamId">Steam ID: <code>{{ pl.steamId }}</code></p>
-          <p class="player-attribute-metadata">Player ID: <code>{{ pl.playerId }}</code></p>
-        </div>
+<div class="flex flex-col gap-8 md:flex-row">
+  <div class="flex-1">
+    @if ((player | async); as pl) {
+      <h2 class="mb-4 text-xl font-semibold">{{ pl.characterName }}</h2>
+      <div class="space-y-2">
+        @if (game === 'atlas') {
+          @if (pl.tribeDocumentId) {
+            <p>
+              <span class="font-semibold">Company: </span>
+              <a [routerLink]="[tribeDetailsRoute, pl.tribeDocumentId]">{{ pl.tribeName }}</a>
+            </p>
+          } @else {
+            <p><span class="font-semibold">Company: </span>Not in any company</p>
+          }
+        } @else {
+          @if (pl.tribeDocumentId) {
+            <p>
+              <span class="font-semibold">Tribe: </span>
+              <a [routerLink]="[tribeDetailsRoute, pl.tribeDocumentId]">{{ pl.tribeName }}</a>
+            </p>
+          } @else {
+            <p><span class="font-semibold">Tribe: </span>Not in any tribe</p>
+          }
+        }
+        @if (pl.playerName) {
+          <p><span class="font-semibold">Owner</span>: {{ pl.playerName }}</p>
+        }
+        @if (pl.level) {
+          <p><span class="font-semibold">Level: </span>{{ pl.level }}</p>
+        }
+        <p>
+          <span class="font-semibold">{{ game === 'atlas' ? 'Grid' : 'Map' }}: </span>{{ pl.mapName }}
+        </p>
+        @if (pl.fileUpdated) {
+          <p><span class="font-semibold">Last Online</span>: {{ pl.fileUpdated | date : 'short' }}</p>
+        }
       </div>
-    </div>
-  </ng-container>
-</div>
+      <div class="text-muted-foreground mt-3 space-y-1 text-sm">
+        @if (pl.steamId) {
+          <p>Steam ID: <code>{{ pl.steamId }}</code></p>
+        }
+        <p>Player ID: <code>{{ pl.playerId }}</code></p>
+      </div>
+    }
+  </div>
 
-<div class="alternate-entities wire-container">
-  <h2>Related Characters</h2>
-
-  <p>The following list shows all other characters linked to the same SteamID and the last visited maps.</p>
-
-  <supremegaming-player-table
-    [data]="entities | async"
-    [showAvatar]="showAvatar"
-    [showCount]="showCount"
-    [columnsVisible]="columnsVisible"
-    [columnLabels]="columnLabels"
-    [playerDetailsRoute]="playerDetailsRoute"
-    [tribeDetailsRoute]="tribeDetailsRoute"
-  ></supremegaming-player-table>
+  <div class="flex-1">
+    <h2 class="mb-4 text-xl font-semibold">Related Characters</h2>
+    <p class="mb-4">The following list shows all other characters linked to the same SteamID and the last visited maps.</p>
+    <supremegaming-player-table
+      [data]="entities | async"
+      [showAvatar]="showAvatar"
+      [showCount]="showCount"
+      [columnsVisible]="columnsVisible"
+      [columnLabels]="columnLabels"
+      [playerDetailsRoute]="playerDetailsRoute"
+      [tribeDetailsRoute]="tribeDetailsRoute"
+    ></supremegaming-player-table>
+  </div>
 </div>

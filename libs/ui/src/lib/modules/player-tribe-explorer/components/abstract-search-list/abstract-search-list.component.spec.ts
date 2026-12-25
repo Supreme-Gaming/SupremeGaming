@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule, UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -9,6 +9,8 @@ import { AbstractSearchListComponent, SEARCH_PAGE_LIMIT } from './abstract-searc
 
 @Component({
   template: '',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class TestSearchListComponent extends AbstractSearchListComponent<string> {
   public pages: Record<number, Array<string>> = {};

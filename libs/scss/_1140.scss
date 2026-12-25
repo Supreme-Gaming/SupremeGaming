@@ -1,76 +1,83 @@
+@import 'libs/scss/helm-scope';
+
 html,
-body,
-div,
-span,
-object,
-iframe,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-blockquote,
-pre,
-a,
-abbr,
-address,
-cite,
-code,
-del,
-dfn,
-em,
-img,
-ins,
-q,
-small,
-strong,
-sub,
-sup,
-dl,
-dt,
-dd,
-ol,
-ul,
-li,
-fieldset,
-form,
-label,
-legend,
-table,
-caption,
-tbody,
-tfoot,
-thead,
-tr,
-th,
-td {
+body {
   border: 0;
   margin: 0;
   padding: 0;
 }
-article,
-aside,
-figure,
-figure img,
-figcaption,
-hgroup,
-footer,
-header,
-nav,
-section,
-video,
-object {
+
+div#{$helm-legacy-scope},
+span#{$helm-legacy-scope},
+object#{$helm-legacy-scope},
+iframe#{$helm-legacy-scope},
+h1#{$helm-legacy-scope},
+h2#{$helm-legacy-scope},
+h3#{$helm-legacy-scope},
+h4#{$helm-legacy-scope},
+h5#{$helm-legacy-scope},
+h6#{$helm-legacy-scope},
+p#{$helm-legacy-scope},
+blockquote#{$helm-legacy-scope},
+pre#{$helm-legacy-scope},
+a#{$helm-legacy-scope},
+abbr#{$helm-legacy-scope},
+address#{$helm-legacy-scope},
+cite#{$helm-legacy-scope},
+code#{$helm-legacy-scope},
+del#{$helm-legacy-scope},
+dfn#{$helm-legacy-scope},
+em#{$helm-legacy-scope},
+img#{$helm-legacy-scope},
+ins#{$helm-legacy-scope},
+q#{$helm-legacy-scope},
+small#{$helm-legacy-scope},
+strong#{$helm-legacy-scope},
+sub#{$helm-legacy-scope},
+sup#{$helm-legacy-scope},
+dl#{$helm-legacy-scope},
+dt#{$helm-legacy-scope},
+dd#{$helm-legacy-scope},
+ol#{$helm-legacy-scope},
+ul#{$helm-legacy-scope},
+li#{$helm-legacy-scope},
+fieldset#{$helm-legacy-scope},
+form#{$helm-legacy-scope},
+label#{$helm-legacy-scope},
+legend#{$helm-legacy-scope},
+table#{$helm-legacy-scope},
+caption#{$helm-legacy-scope},
+tbody#{$helm-legacy-scope},
+tfoot#{$helm-legacy-scope},
+thead#{$helm-legacy-scope},
+tr#{$helm-legacy-scope},
+th#{$helm-legacy-scope},
+td#{$helm-legacy-scope} {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+article#{$helm-legacy-scope},
+aside#{$helm-legacy-scope},
+figure#{$helm-legacy-scope},
+figure img#{$helm-legacy-scope},
+figcaption#{$helm-legacy-scope},
+hgroup#{$helm-legacy-scope},
+footer#{$helm-legacy-scope},
+header#{$helm-legacy-scope},
+nav#{$helm-legacy-scope},
+section#{$helm-legacy-scope},
+video#{$helm-legacy-scope},
+object#{$helm-legacy-scope} {
   display: block;
 }
-a img {
+a img#{$helm-legacy-scope} {
   border: 0;
 }
-figure {
+figure#{$helm-legacy-scope} {
   position: relative;
 }
-figure img {
+figure img#{$helm-legacy-scope} {
   width: 100%;
 }
 .container12,
@@ -786,11 +793,11 @@ figure img {
 .clearfix {
   zoom: 1;
 }
-img,
-object,
-embed {
+img#{$helm-legacy-scope},
+object#{$helm-legacy-scope},
+embed#{$helm-legacy-scope} {
   max-width: 100%;
 }
-img {
+img#{$helm-legacy-scope} {
   height: auto;
 }

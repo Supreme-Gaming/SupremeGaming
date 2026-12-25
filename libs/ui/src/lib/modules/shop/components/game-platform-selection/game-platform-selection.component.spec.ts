@@ -20,8 +20,7 @@ describe('GamePlatformSelectionComponent', () => {
     );
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule],
-      declarations: [GamePlatformSelectionComponent],
+      imports: [CommonModule, GamePlatformSelectionComponent],
       providers: [{ provide: DonationService, useValue: { donationGames } }],
     }).compileComponents();
 
@@ -71,7 +70,7 @@ describe('GamePlatformSelectionComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelectorAll('.game-card').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('[hlmCard], hlm-card, [data-slot="card"]').length).toBe(0);
   });
 
   it('leaves games empty when donationGames fails', () => {
@@ -82,6 +81,35 @@ describe('GamePlatformSelectionComponent', () => {
     fixture.detectChanges();
 
     expect(component.games).toEqual([]);
-    expect(fixture.nativeElement.querySelectorAll('.game-card').length).toBe(0);
+    expect(fixture.nativeElement.querySelectorAll('[hlmCard], hlm-card, [data-slot="card"]').length).toBe(0);
+  });
+
+  it('renders enabled games on Helm cards and keeps the step copy', () => {
+    const text = fixture.nativeElement.textContent as string;
+    const cards = fixture.nativeElement.querySelectorAll('[hlmCard], hlm-card, [data-slot="card"]');
+
+    expect(text).toContain('Step 1');
+    expect(text).toContain('Pick Your Game');
+    expect(text).toContain('ATLAS');
+    expect(text).toContain('Ark');
+    expect(cards.length).toBe(2);
+    expect(fixture.nativeElement.querySelector('.wire-container')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.game-card')).toBeNull();
+  });
+
+  it('emits the selected game when a Helm card is clicked', () => {
+    const selected: string[] = [];
+    component.gameSelected.subscribe((game) => selected.push(game.game));
+
+    const cards = Array.from(
+      fixture.nativeElement.querySelectorAll('[hlmCard], hlm-card, [data-slot="card"]')
+    ) as HTMLElement[];
+    const atlas = cards.find((card) => card.textContent?.includes('ATLAS'));
+
+    expect(atlas).toBeTruthy();
+
+    atlas?.click();
+
+    expect(selected).toEqual(['atlas']);
   });
 });

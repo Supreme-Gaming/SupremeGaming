@@ -1,10 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { ConnectorRecord, UpsertConnectorPayload } from '@supremegaming/common/interfaces';
 import { ConnectorsService } from '@supremegaming/data-access';
+import { HlmAlertImports } from '@supremegaming/ui/helm/alert';
+import { HlmButtonImports } from '@supremegaming/ui/helm/button';
+import { HlmFieldImports } from '@supremegaming/ui/helm/field';
+import { HlmInputImports } from '@supremegaming/ui/helm/input';
+import { HlmLabelImports } from '@supremegaming/ui/helm/label';
 
 import { apiErrorMessage } from '../../helpers/api-error-message';
 import {
@@ -17,6 +22,15 @@ import {
   selector: 'supremegaming-admin-connector-form',
   templateUrl: './connector-form.component.html',
   styleUrls: ['./connector-form.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    ReactiveFormsModule,
+    HlmAlertImports,
+    HlmButtonImports,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmLabelImports,
+  ],
 })
 export class AdminConnectorFormComponent implements OnInit {
   public slot!: DonationConnectorSlot;
@@ -25,6 +39,9 @@ export class AdminConnectorFormComponent implements OnInit {
   public statusMessage = '';
   public loadReady = false;
   public loadFailed = false;
+
+  private static nextId = 0;
+  public readonly fieldId = `connector-form-${AdminConnectorFormComponent.nextId++}`;
 
   public readonly form = this.fb.group({
     host: [CONNECTOR_FORM_DEFAULTS.host, Validators.required],

@@ -1,79 +1,69 @@
-<div class="page-heading">
-  <h2>{{ isImport ? 'Import Atlas servers' : isCreate ? 'Add game server' : 'Edit game server' }}</h2>
-</div>
+<h2>{{ isImport ? 'Import Atlas servers' : isCreate ? 'Add game server' : 'Edit game server' }}</h2>
 
-<ng-container *ngIf="isImport; else singleServer">
-  <div class="import-accordion" cdkAccordion multi>
-    <div
-      class="import-accordion-item"
-      data-import-accordion-item
-      cdkAccordionItem
-      #accordionItem="cdkAccordionItem"
-      *ngFor="let draft of importDrafts; let index = index"
-      [class.alt]="index % 2 === 1"
-    >
-      <button type="button" class="import-accordion-header" data-import-accordion-header (click)="accordionItem.toggle()">
-        <span>{{ draft.mapName }} · {{ draft.port }}</span>
-        <span class="material-icons">{{ accordionItem.expanded ? 'expand_less' : 'expand_more' }}</span>
-      </button>
-      <div class="import-accordion-body" data-import-accordion-body [hidden]="!accordionItem.expanded">
-        <supremegaming-atlas-server-form
-          [hosts]="hosts"
-          [draft]="draft"
-          [hideActions]="true"
-          [disabled]="!canSave"
-        ></supremegaming-atlas-server-form>
+@if (isImport) {
+  <div hlmAccordion type="multiple" class="mt-4 grid gap-3">
+    @for (draft of importDrafts; track draft) {
+      <div hlmAccordionItem data-import-accordion-item class="rounded-lg border px-3">
+        <hlm-accordion-trigger data-import-accordion-header>
+          {{ draft.mapName }} · {{ draft.port }}
+        </hlm-accordion-trigger>
+        <hlm-accordion-content data-import-accordion-body>
+          <supremegaming-atlas-server-form
+            [hosts]="hosts"
+            [draft]="draft"
+            [hideActions]="true"
+            [disabled]="!canSave"
+          ></supremegaming-atlas-server-form>
+        </hlm-accordion-content>
       </div>
-    </div>
+    }
   </div>
-
-  <div class="form-actions">
-    <supremegaming-button size="medium" variant="secondary" icon="close" (click)="cancel()">Cancel</supremegaming-button>
-    <supremegaming-button
-      data-import-save
-      size="medium"
-      icon="save"
-      [disabled]="!canSaveImport"
-      (click)="saveImportedServers()"
-    >
+  <div class="form-actions mt-4 flex items-center gap-2">
+    <button hlmBtn variant="secondary" type="button" (click)="cancel()">Cancel</button>
+    <button hlmBtn data-import-save type="button" [disabled]="!canSaveImport" (click)="saveImportedServers()">
       Save servers
-    </supremegaming-button>
+    </button>
   </div>
-</ng-container>
+} @else {
+  @if (isCreate) {
+    <supremegaming-admin-game-type-select
+      [value]="selectedGame"
+      (valueChange)="selectGame($event)"
+    ></supremegaming-admin-game-type-select>
+  }
+  @if (selectedGame === 'ark-ascended' || selectedGame === 'ark-evolved') {
+    <supremegaming-ark-server-form
+      [game]="arkGame"
+      [hosts]="hosts"
+      [server]="server"
+      [restoredValues]="createValues"
+      [disabled]="!canSave"
+      [submitLabel]="isCreate ? 'Create server' : 'Save server'"
+      (submitted)="saveServer($event)"
+      (cancelled)="cancel()"
+    ></supremegaming-ark-server-form>
+  }
+  @if (selectedGame === 'atlas') {
+    <supremegaming-atlas-server-form
+      [hosts]="hosts"
+      [server]="server"
+      [restoredValues]="createValues"
+      [disabled]="!canSave"
+      [submitLabel]="isCreate ? 'Create server' : 'Save server'"
+      (submitted)="saveServer($event)"
+      (cancelled)="cancel()"
+    ></supremegaming-atlas-server-form>
+  }
+}
 
-<ng-template #singleServer>
-  <supremegaming-admin-game-type-select
-    *ngIf="isCreate"
-    [value]="selectedGame"
-    (valueChange)="selectGame($event)"
-  ></supremegaming-admin-game-type-select>
-
-  <supremegaming-ark-server-form
-    *ngIf="selectedGame === 'ark-ascended' || selectedGame === 'ark-evolved'"
-    [game]="arkGame"
-    [hosts]="hosts"
-    [server]="server"
-    [restoredValues]="createValues"
-    [disabled]="!canSave"
-    [submitLabel]="isCreate ? 'Create server' : 'Save server'"
-    (submitted)="saveServer($event)"
-    (cancelled)="cancel()"
-  ></supremegaming-ark-server-form>
-
-  <supremegaming-atlas-server-form
-    *ngIf="selectedGame === 'atlas'"
-    [hosts]="hosts"
-    [server]="server"
-    [restoredValues]="createValues"
-    [disabled]="!canSave"
-    [submitLabel]="isCreate ? 'Create server' : 'Save server'"
-    (submitted)="saveServer($event)"
-    (cancelled)="cancel()"
-  ></supremegaming-atlas-server-form>
-</ng-template>
-
-<p *ngIf="sessionReady && !canSave">
-  {{ isCreate ? 'Creating a server requires the server.create permission.' : 'Editing a server requires the server.update
-  permission.' }}
-</p>
-<p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+@if (sessionReady && !canSave) {
+  <p>
+    {{ isCreate ? 'Creating a server requires the server.create permission.' : 'Editing a server requires the server.update
+    permission.' }}
+  </p>
+}
+@if (errorMessage) {
+  <div hlmAlert variant="destructive" class="mt-4">
+    <p hlmAlertDescription>{{ errorMessage }}</p>
+  </div>
+}

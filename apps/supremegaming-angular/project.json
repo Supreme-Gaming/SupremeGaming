@@ -4,6 +4,7 @@
   "projectType": "application",
   "sourceRoot": "apps/supremegaming-angular/src",
   "prefix": "supremegaming",
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
@@ -27,7 +28,10 @@
           "apps/supremegaming-angular/src/.dockerignore",
           "apps/supremegaming-angular/src/.nginx"
         ],
-        "styles": ["apps/supremegaming-angular/src/styles.scss"],
+        "styles": [
+          "apps/supremegaming-angular/src/theme.css",
+          "apps/supremegaming-angular/src/styles.scss"
+        ],
         "scripts": [],
         "allowedCommonJsDependencies": ["webfontloader"]
       },
@@ -75,36 +79,24 @@
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
+      "continuous": true,
       "options": {
-        "browserTarget": "supremegaming-angular:build"
+        "buildTarget": "supremegaming-angular:build"
       },
       "configurations": {
         "production": {
-          "browserTarget": "supremegaming-angular:build:production"
+          "buildTarget": "supremegaming-angular:build:production"
         }
+      },
+      "readyWhen": {
+        "signal": true
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "supremegaming-angular:build"
-      }
-    },
-    "lint": {
-      "executor": "@nx/linter:eslint",
-      "options": {
-        "lintFilePatterns": ["apps/supremegaming-angular/src/**/*.ts", "apps/supremegaming-angular/src/**/*.html"]
-      },
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/supremegaming-angular"],
-      "options": {
-        "jestConfig": "apps/supremegaming-angular/jest.config.ts",
-        "passWithNoTests": true
+        "buildTarget": "supremegaming-angular:build"
       }
     }
-  },
-  "tags": []
+  }
 }

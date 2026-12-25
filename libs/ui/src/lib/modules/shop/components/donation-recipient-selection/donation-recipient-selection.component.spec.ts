@@ -1,6 +1,7 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 
 import { PlayersService } from '@supremegaming/data-access';
@@ -18,8 +19,7 @@ describe('DonationRecipientSelectionComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ReactiveFormsModule],
-      declarations: [DonationRecipientSelectionComponent],
+      imports: [ReactiveFormsModule, RouterTestingModule, DonationRecipientSelectionComponent],
       providers: [{ provide: PlayersService, useValue: playersService }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -53,5 +53,19 @@ describe('DonationRecipientSelectionComponent', () => {
 
     expect(input.placeholder).toBe('Search by in-game name or Steam ID');
     expect(fixture.nativeElement.textContent).toContain('Steam ID');
+  });
+
+  it('keeps recipient search copy on a Helm field and input', () => {
+    const text = fixture.nativeElement.textContent as string;
+    const input = fixture.nativeElement.querySelector('input[hlmInput], [data-slot="input"]') as HTMLInputElement;
+
+    expect(text).toContain('Step 3');
+    expect(text).toContain('Select Your Character');
+    expect(text).toContain('Type to search for the recipient in-game character');
+    expect(text).toContain('please contact an admin on Discord');
+    expect(input).not.toBeNull();
+    expect(input.placeholder).toBe('Search by in-game name or Steam ID');
+    expect(fixture.nativeElement.querySelector('[hlmField], [data-slot="field"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.search-container')).toBeNull();
   });
 });

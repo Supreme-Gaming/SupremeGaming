@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { firstValueFrom, of } from 'rxjs';
+import { firstValueFrom, of, throwError } from 'rxjs';
 
 import { IDonationStatus } from '@supremegaming/common/interfaces';
 import { DonationService } from '@supremegaming/data-access';
@@ -41,8 +41,7 @@ describe('DonationConfirmStatusComponent', () => {
     donationStatus = jest.fn().mockReturnValue(of(camelCaseStatus));
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule, RouterTestingModule],
-      declarations: [DonationConfirmStatusComponent],
+      imports: [CommonModule, RouterTestingModule, DonationConfirmStatusComponent],
       providers: [
         { provide: DonationService, useValue: { donationStatus } },
         {
@@ -78,5 +77,36 @@ describe('DonationConfirmStatusComponent', () => {
     expect(receipt).toContain(camelCaseStatus.characterName);
     expect(receipt).toContain('$10.00');
     expect(receipt).toContain('1,000');
+  });
+
+  it('keeps status copy on Helm cards', () => {
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+
+    expect(text).toContain('thank you so much for your contribution');
+    expect(text).toContain('Payment Details');
+    expect(text).toContain('Payment Status');
+    expect(text).toContain('Transaction ID');
+    expect(text).toContain('Received');
+    expect(text).toContain('Processing');
+    expect(text).toContain('Disbursed');
+    expect(fixture.nativeElement.querySelector('[hlmCard], hlm-card, [data-slot="card"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.column6')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.inform-context')).toBeNull();
+  });
+
+  it('shows a Helm alert when the donation order cannot be retrieved', () => {
+    donationStatus.mockReturnValue(throwError(() => new Error('status unavailable')));
+
+    fixture = TestBed.createComponent(DonationConfirmStatusComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+
+    expect(text).toContain('Oh noes, something went wrong!');
+    expect(text).toContain('PAYPAL-123');
+    expect(fixture.nativeElement.querySelector('hlm-alert, [hlmAlert], [data-slot="alert"]')).toBeTruthy();
   });
 });

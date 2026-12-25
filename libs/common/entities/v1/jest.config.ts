@@ -1,5 +1,5 @@
 /* eslint-disable */
-export default {
+module.exports = {
   displayName: 'common-entities-v1',
   preset: '../../../../jest.preset.js',
   globals: {

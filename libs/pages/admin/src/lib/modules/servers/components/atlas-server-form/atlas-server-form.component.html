@@ -1,51 +1,59 @@
-<form [formGroup]="form" (ngSubmit)="submit()">
-  <label>
-    Host
-    <select formControlName="host">
-      <option value="">Select a host</option>
-      <option *ngFor="let host of hosts" [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
-    </select>
-  </label>
-  <label>
-    Redis Host port
-    <input formControlName="port" type="number" />
-  </label>
-  <label>
-    RCON port
-    <input formControlName="rconport" type="number" />
-  </label>
-  <label>
-    RCON password
-    <input formControlName="rconpass" type="password" />
-  </label>
-  <label>
-    Grid cell
-    <input formControlName="mapName" type="text" />
-  </label>
-  <label>
-    Cluster key
-    <input formControlName="clusterKey" type="text" />
-  </label>
-  <label class="checkbox">
-    <input formControlName="shouldProcess" type="checkbox" />
-    Process game data
-  </label>
-  <label>
-    Atlas Redis host
-    <input formControlName="atlasRedisHost" type="text" />
-  </label>
-  <label>
-    Atlas Redis port
-    <input formControlName="atlasRedisPort" type="number" />
-  </label>
-  <label>
-    Atlas Redis password
-    <input formControlName="atlasRedisPassword" type="password" />
-  </label>
-  <div class="form-actions" *ngIf="!hideActions">
-    <supremegaming-button size="medium" variant="secondary" icon="close" (click)="cancel()">Cancel</supremegaming-button>
-    <supremegaming-button type="submit" size="medium" [icon]="submitIcon" [disabled]="!canSubmit"
-      >{{ submitLabel }}</supremegaming-button
-    >
+<form class="mt-4 grid max-w-sm gap-4" [formGroup]="form" (ngSubmit)="submit()">
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-host'">Host</label>
+    <hlm-native-select class="w-full" [selectId]="fieldId + '-host'" formControlName="host">
+      <option hlmNativeSelectOption value="">Select a host</option>
+      @for (host of hosts; track host) {
+        <option hlmNativeSelectOption [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
+      }
+    </hlm-native-select>
   </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-port'">Redis Host port</label>
+    <input hlmInput [id]="fieldId + '-port'" formControlName="port" type="number" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-rconport'">RCON port</label>
+    <input hlmInput [id]="fieldId + '-rconport'" formControlName="rconport" type="number" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-rconpass'">RCON password</label>
+    <input hlmInput [id]="fieldId + '-rconpass'" formControlName="rconpass" type="password" autocomplete="new-password" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-mapName'">Grid cell</label>
+    <input hlmInput [id]="fieldId + '-mapName'" formControlName="mapName" type="text" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-clusterKey'">Cluster key</label>
+    <input hlmInput [id]="fieldId + '-clusterKey'" formControlName="clusterKey" type="text" />
+  </div>
+  <div hlmField orientation="horizontal">
+    <hlm-checkbox [inputId]="fieldId + '-shouldProcess'" formControlName="shouldProcess" />
+    <label hlmFieldLabel [attr.for]="fieldId + '-shouldProcess'">Process game data</label>
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-atlasRedisHost'">Atlas Redis host</label>
+    <input hlmInput [id]="fieldId + '-atlasRedisHost'" formControlName="atlasRedisHost" type="text" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-atlasRedisPort'">Atlas Redis port</label>
+    <input hlmInput [id]="fieldId + '-atlasRedisPort'" formControlName="atlasRedisPort" type="number" />
+  </div>
+  <div hlmField>
+    <label hlmFieldLabel [attr.for]="fieldId + '-atlasRedisPassword'">Atlas Redis password</label>
+    <input
+      hlmInput
+      [id]="fieldId + '-atlasRedisPassword'"
+      formControlName="atlasRedisPassword"
+      type="password"
+      autocomplete="new-password"
+    />
+  </div>
+  @if (!hideActions) {
+    <div class="form-actions flex items-center gap-2">
+      <button hlmBtn variant="secondary" type="button" (click)="cancel()">Cancel</button>
+      <button hlmBtn type="submit" [disabled]="!canSubmit">{{ submitLabel }}</button>
+    </div>
+  }
 </form>

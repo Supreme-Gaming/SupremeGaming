@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  selector: 'supremegaming-games',
-  templateUrl: './games.component.html',
-  styleUrls: ['./games.component.scss'],
+    selector: 'supremegaming-games',
+    templateUrl: './games.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [RouterOutlet]
 })
 export class GamesComponent {}

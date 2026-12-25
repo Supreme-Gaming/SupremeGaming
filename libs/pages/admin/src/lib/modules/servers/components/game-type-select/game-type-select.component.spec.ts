@@ -8,8 +8,7 @@ describe('AdminGameTypeSelectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule],
-      declarations: [AdminGameTypeSelectComponent],
+      imports: [FormsModule, AdminGameTypeSelectComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AdminGameTypeSelectComponent);
@@ -21,6 +20,7 @@ describe('AdminGameTypeSelectComponent', () => {
       (option: HTMLOptionElement) => option.textContent
     );
 
+    expect(fixture.nativeElement.querySelector('hlm-native-select, [data-slot="native-select"]')).toBeTruthy();
     expect(labels).toEqual(['Select a game', 'ARK: Survival Ascended', 'ARK: Survival Evolved', 'Atlas']);
   });
 

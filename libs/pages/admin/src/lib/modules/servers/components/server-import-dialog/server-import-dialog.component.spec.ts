@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
-import { UiDialogModule, UIFormsModule } from '@supremegaming/ui';
+import { BrnDialogRef } from '@spartan-ng/brain/dialog';
 
 import { AtlasImportSession } from '../../atlas-import.session';
 import { AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
@@ -17,8 +17,8 @@ describe('ServerImportDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, RouterTestingModule, UiDialogModule, UIFormsModule],
-      declarations: [ServerImportDialogComponent, AdminGameTypeSelectComponent],
+      imports: [CommonModule, FormsModule, RouterTestingModule, ServerImportDialogComponent, AdminGameTypeSelectComponent],
+      providers: [{ provide: BrnDialogRef, useValue: { dialogId: 1, close: jest.fn() } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ServerImportDialogComponent);
@@ -35,6 +35,12 @@ describe('ServerImportDialogComponent', () => {
     fixture.detectChanges();
   }
 
+  it('renders Helm dialog chrome instead of the domain dialog', () => {
+    expect(fixture.nativeElement.querySelector('supremegaming-dialog')).toBeNull();
+    expect(fixture.nativeElement.querySelector('hlm-dialog, [hlmDialogTitle], [data-slot="dialog-title"]')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Import game servers');
+  });
+
   it('shows unsupported copy for ARK games', () => {
     selectGame('ark-ascended');
 
@@ -44,8 +50,9 @@ describe('ServerImportDialogComponent', () => {
   it('keeps Continue disabled until both Atlas files are chosen', () => {
     selectGame('atlas');
 
-    const continueButton: HTMLButtonElement = fixture.nativeElement.querySelector('[data-import-continue] button');
+    const continueButton: HTMLButtonElement = fixture.nativeElement.querySelector('[data-import-continue]');
 
+    expect(continueButton).toBeTruthy();
     expect(continueButton.disabled).toBe(true);
   });
 
@@ -54,6 +61,7 @@ describe('ServerImportDialogComponent', () => {
 
     expect(fixture.nativeElement.querySelector('[data-drop-server-grid]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[data-drop-server-only]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-import-continue]')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Drag and Drop or Browse to Upload');
     expect(fixture.nativeElement.textContent).toContain('Supported format: json');
   });
@@ -85,6 +93,7 @@ describe('ServerImportDialogComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('WorldAtlasId is required');
+    expect(fixture.nativeElement.querySelector('hlm-alert, [hlmAlert], [data-slot="alert"]')).toBeTruthy();
     expect(router.navigate).not.toHaveBeenCalled();
   });
 

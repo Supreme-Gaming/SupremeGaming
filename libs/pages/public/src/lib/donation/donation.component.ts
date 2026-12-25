@@ -1,8 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { SubHeaderComponent } from '@supremegaming/ui';
+import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
-  selector: 'supremegaming-donation',
-  templateUrl: './donation.component.html',
-  styleUrls: ['./donation.component.scss'],
+    selector: 'supremegaming-donation',
+    templateUrl: './donation.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [SubHeaderComponent, RouterLinkActive, RouterLink, RouterOutlet]
 })
 export class DonationComponent {}

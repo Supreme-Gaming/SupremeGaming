@@ -1,47 +1,77 @@
-<ng-container *ngIf="virtualScroll; else plainTable">
-  <div class="virtual-table" [style.--columns]="columnTemplate">
-    <div class="virtual-header">
-      <span *ngIf="showCount">#</span>
-      <span *ngFor="let title of columnLabels">{{ title }}</span>
-    </div>
-
+@if (virtualScroll) {
+  <div hlmTableContainer>
+    <table hlmTable class="virtual-table">
+      <thead hlmTHead>
+        <tr hlmTr class="virtual-header" [style.grid-template-columns]="columnTemplate">
+          @if (showCount) {
+            <th hlmTh>#</th>
+          }
+          @for (title of columnLabels; track title) {
+            <th hlmTh>{{ title }}</th>
+          }
+        </tr>
+      </thead>
+    </table>
     <cdk-virtual-scroll-viewport [itemSize]="rowHeight" class="list-viewport" (scrolledIndexChange)="onScrolledIndex($event)">
-      <div *cdkVirtualFor="let tribe of data; let i = index" class="virtual-row">
-        <span *ngIf="showCount">{{ i + 1 }}.</span>
-
-        <span *ngIf="columnsVisible | includes : 'name'">
-          <a *ngIf="tribe.id" [routerLink]="[tribeDetailsRoute, tribe.id]">{{ tribe.name }}</a>
-        </span>
-
-        <span *ngIf="columnsVisible | includes : 'memberCount'">{{ tribe.memberCount ?? tribe.members.length }}</span>
-
-        <span *ngIf="columnsVisible | includes : 'mapName'">{{ tribe.mapName }}</span>
+      <div
+        *cdkVirtualFor="let tribe of data; let i = index"
+        class="virtual-row grid items-center"
+        [style.grid-template-columns]="columnTemplate"
+      >
+        @if (showCount) {
+          <span class="truncate px-2">{{ i + 1 }}.</span>
+        }
+        @if (columnsVisible | includes : 'name') {
+          <span class="truncate px-2">
+            @if (tribe.id) {
+              <a [routerLink]="[tribeDetailsRoute, tribe.id]">{{ tribe.name }}</a>
+            }
+          </span>
+        }
+        @if (columnsVisible | includes : 'memberCount') {
+          <span class="truncate px-2">{{ tribe.memberCount ?? tribe.members.length }}</span>
+        }
+        @if (columnsVisible | includes : 'mapName') {
+          <span class="truncate px-2">{{ tribe.mapName }}</span>
+        }
       </div>
     </cdk-virtual-scroll-viewport>
   </div>
-</ng-container>
-
-<ng-template #plainTable>
-  <table>
-    <thead>
-      <tr>
-        <th *ngIf="showCount">#</th>
-        <th *ngFor="let title of columnLabels">{{ title }}</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <tr *ngFor="let tribe of data; let i = index">
-        <td *ngIf="showCount"><span class="character-count">{{ i + 1 }}.</span></td>
-
-        <td class="name-and-avatar" *ngIf="columnsVisible | includes : 'name'">
-          <a *ngIf="tribe.id" [routerLink]="[tribeDetailsRoute, tribe.id]" routerLinkActive="router-link-active">{{ tribe.name }}</a>
-        </td>
-
-        <td *ngIf="columnsVisible | includes : 'memberCount'">{{ tribe.memberCount ?? tribe.members.length }}</td>
-
-        <td *ngIf="columnsVisible | includes : 'mapName'">{{ tribe.mapName }}</td>
-      </tr>
-    </tbody>
-  </table>
-</ng-template>
+} @else {
+  <div hlmTableContainer>
+    <table hlmTable>
+      <thead hlmTHead>
+        <tr hlmTr>
+          @if (showCount) {
+            <th hlmTh>#</th>
+          }
+          @for (title of columnLabels; track title) {
+            <th hlmTh>{{ title }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody hlmTBody>
+        @for (tribe of data; track tribe; let i = $index) {
+          <tr hlmTr>
+            @if (showCount) {
+              <td hlmTd>{{ i + 1 }}.</td>
+            }
+            @if (columnsVisible | includes : 'name') {
+              <td hlmTd>
+                @if (tribe.id) {
+                  <a [routerLink]="[tribeDetailsRoute, tribe.id]" routerLinkActive="router-link-active">{{ tribe.name }}</a>
+                }
+              </td>
+            }
+            @if (columnsVisible | includes : 'memberCount') {
+              <td hlmTd>{{ tribe.memberCount ?? tribe.members.length }}</td>
+            }
+            @if (columnsVisible | includes : 'mapName') {
+              <td hlmTd>{{ tribe.mapName }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -12,7 +12,6 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(routes)],
-  declarations: [ConanPlayersAndTribesComponent],
+    imports: [CommonModule, RouterModule.forChild(routes), ConanPlayersAndTribesComponent],
 })
 export class ConanPlayersAndTribesModule {}

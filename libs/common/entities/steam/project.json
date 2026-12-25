@@ -3,24 +3,8 @@
   "$schema": "..\\..\\..\\..\\node_modules\\nx\\schemas\\project-schema.json",
   "sourceRoot": "libs/common/entities/steam/src",
   "projectType": "library",
+  "tags": [],
   "generators": {},
-  "targets": {
-    "lint": {
-      "executor": "@nx/linter:eslint",
-      "options": {
-        "lintFilePatterns": ["libs/common/entities/steam/**/*.ts"]
-      },
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "jestConfig": "libs/common/entities/steam/jest.config.ts",
-        "tsConfig": "libs/common/entities/steam/tsconfig.spec.json",
-        "passWithNoTests": true
-      },
-      "outputs": ["{workspaceRoot}/coverage/libs/common/entities/steam"]
-    }
-  },
-  "tags": []
+  "// targets": "to see all targets run: nx show project common-entities-steam --web",
+  "targets": {}
 }

@@ -1,38 +1,29 @@
-@import 'libs/scss/colors';
+.virtual-table,
+.virtual-table thead {
+  display: block;
+  width: 100%;
+}
 
-.virtual-table {
-  .virtual-header,
-  .virtual-row {
-    display: grid;
-    grid-template-columns: var(--columns);
-    align-items: center;
-  }
+.virtual-header {
+  display: grid;
+  width: 100%;
+  align-items: center;
+}
 
-  .virtual-header {
-    font-weight: 600;
-    font-size: 1.1rem;
-    min-height: 3rem;
-    border-bottom: 1pt solid $base_lightened;
-  }
+.virtual-header th {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-  .virtual-header > span,
-  .virtual-row > span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    padding: 0 1rem;
-  }
+.virtual-row {
+  height: 72px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border);
+}
 
-  .virtual-row {
-    height: 72px;
-    box-sizing: border-box;
-    border-bottom: 1pt solid $base_lightened;
-
-    &:hover {
-      background: $base_lightened;
-    }
-  }
+.virtual-row:hover {
+  background: var(--muted);
 }
 
 .list-viewport {

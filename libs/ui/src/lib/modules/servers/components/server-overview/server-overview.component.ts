@@ -1,15 +1,23 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { Observable } from 'rxjs';
+import { shareReplay } from 'rxjs/operators';
 
 import { GameServer } from '@supremegaming/common/interfaces';
 import { ServersService } from '@supremegaming/data-access';
-import { shareReplay } from 'rxjs/operators';
+import { HlmBadgeImports } from '@supremegaming/ui/helm/badge';
+import { HlmButtonImports } from '@supremegaming/ui/helm/button';
+import { HlmCardImports } from '@supremegaming/ui/helm/card';
+
+import { CopyComponent } from '../../../interactions/components/copy/copy.component';
 
 @Component({
-  selector: 'supremegaming-server-overview',
-  templateUrl: './server-overview.component.html',
-  styleUrls: ['./server-overview.component.scss'],
+    selector: 'supremegaming-server-overview',
+    templateUrl: './server-overview.component.html',
+    styleUrls: ['./server-overview.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [CopyComponent, AsyncPipe, HlmCardImports, HlmBadgeImports, HlmButtonImports]
 })
 export class ServerOverviewComponent implements OnInit {
   @Input()

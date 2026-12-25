@@ -5,8 +5,7 @@ import { MetaService } from './meta.service';
 import { MetadataComponent } from './components/metadata/metadata.component';
 
 @NgModule({
-  imports: [CommonModule],
-  declarations: [MetadataComponent],
-  providers: [MetaService],
+    imports: [CommonModule, MetadataComponent],
+    providers: [MetaService],
 })
 export class MetaModule {}

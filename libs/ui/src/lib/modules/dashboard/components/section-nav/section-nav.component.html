@@ -1,9 +1,0 @@
-<nav class="section-nav">
-  <section *ngFor="let section of sections" class="section-nav-group">
-    <h3>{{ section.heading }}</h3>
-    <a *ngFor="let item of section.items" [routerLink]="item.routerLink" routerLinkActive="active">
-      <span class="material-icons">{{ item.icon }}</span>
-      {{ item.label }}
-    </a>
-  </section>
-</nav>

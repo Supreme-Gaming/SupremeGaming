@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { DonationConfirmStatusComponent } from '@supremegaming/ui';
 
 @Component({
-  selector: 'supremegaming-donate-status',
-  templateUrl: './donate-status.component.html',
-  styleUrls: ['./donate-status.component.scss'],
+    selector: 'supremegaming-donate-status',
+    templateUrl: './donate-status.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DonationConfirmStatusComponent]
 })
 export class DonateStatusComponent {}

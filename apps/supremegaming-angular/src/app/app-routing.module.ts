@@ -11,6 +11,15 @@ const routes: Routes = [
     loadChildren: () => import('@supremegaming/pages/public').then((m) => m.LandingModule),
   },
   {
+    path: 'helm',
+    loadChildren: () => import('@supremegaming/pages/public').then((m) => m.HelmSampleModule),
+    data: {
+      meta: {
+        title: 'Helm sample',
+      },
+    },
+  },
+  {
     path: 'community',
     loadChildren: () => import('@supremegaming/pages/public').then((m) => m.CommunityModule),
   },

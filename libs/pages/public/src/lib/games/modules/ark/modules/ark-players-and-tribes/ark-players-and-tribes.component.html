@@ -1,9 +1,9 @@
-<div class="tabs leader-2 trailer-3">
-  <div class="tab" [routerLink]="['./']" [routerLinkActive]="'active'" [routerLinkActiveOptions]="{exact: true}">
-    Online Players
+<div hlmTabs [tab]="activeTab" activationMode="manual" class="mb-6">
+  <div hlmTabsList (keydown.enter)="openFocusedTab($event)" (keydown.space)="openFocusedTab($event)">
+    <a hlmTabsTrigger="online" [routerLink]="['./']">Online Players</a>
+    <a hlmTabsTrigger="survivors" [routerLink]="['./survivors']">Survivors</a>
+    <a hlmTabsTrigger="tribes" [routerLink]="['./tribes']">Tribes</a>
   </div>
-  <div class="tab" [routerLink]="['./survivors']" [routerLinkActive]="'active'">Survivors</div>
-  <div class="tab" [routerLink]="['./tribes']" [routerLinkActive]="'active'">Tribes</div>
 </div>
 
 <router-outlet></router-outlet>

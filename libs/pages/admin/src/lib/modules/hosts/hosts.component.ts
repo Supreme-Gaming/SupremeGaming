@@ -1,9 +1,13 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription, of, timer } from 'rxjs';
 import { catchError, switchMap, tap } from 'rxjs/operators';
 
 import { HostOsInfo, HostServerRecord } from '@supremegaming/common/interfaces';
+import { TimeAgoPipe } from '@supremegaming/common/ngx/core';
 import { HostServersService } from '@supremegaming/data-access';
+import { HlmBadgeImports } from '@supremegaming/ui/helm/badge';
+import { HlmCardImports } from '@supremegaming/ui/helm/card';
+import { HlmProgressImports } from '@supremegaming/ui/helm/progress';
 
 import { formatBytes } from '../../utilities/format-bytes';
 
@@ -11,6 +15,8 @@ import { formatBytes } from '../../utilities/format-bytes';
   selector: 'supremegaming-admin-hosts',
   templateUrl: './hosts.component.html',
   styleUrls: ['./hosts.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [HlmCardImports, HlmBadgeImports, HlmProgressImports, TimeAgoPipe],
 })
 export class AdminHostsComponent implements OnInit, OnDestroy {
   public hosts: HostServerRecord[] = [];
@@ -83,18 +89,6 @@ export class AdminHostsComponent implements OnInit, OnDestroy {
     }
 
     throw new Error(`Unsupported OS platform: ${osInfo.platform}`);
-  }
-
-  public statusDot(status?: string): 'online' | 'offline' | 'busy' {
-    if (status === 'ready') {
-      return 'online';
-    }
-
-    if (status === 'offline') {
-      return 'offline';
-    }
-
-    return 'busy';
   }
 
   public statusLabel(status?: string): string {

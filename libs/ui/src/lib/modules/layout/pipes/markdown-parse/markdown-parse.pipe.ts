@@ -3,9 +3,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 import * as marked from 'marked';
 
-@Pipe({
-  name: 'markdownParse',
-})
+@Pipe({ name: 'markdownParse' })
 export class MarkdownParsePipe implements PipeTransform {
   constructor(private sanitizer: DomSanitizer) {}
 

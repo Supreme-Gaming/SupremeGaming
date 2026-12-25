@@ -1,36 +1,40 @@
-<div class="page-heading">
+<div class="flex flex-col gap-4">
   <h2>{{ record ? 'Edit' : 'Configure' }} {{ slot?.label }} connector</h2>
+
+  @if (!loadFailed) {
+    <form class="grid max-w-sm gap-4" [formGroup]="form" (ngSubmit)="save()">
+      <div hlmField>
+        <label hlmLabel [attr.for]="fieldId + '-host'">Host</label>
+        <input hlmInput [id]="fieldId + '-host'" formControlName="host" type="text" />
+      </div>
+      <div hlmField>
+        <label hlmLabel [attr.for]="fieldId + '-port'">Port</label>
+        <input hlmInput [id]="fieldId + '-port'" formControlName="port" type="number" />
+      </div>
+      <div hlmField>
+        <label hlmLabel [attr.for]="fieldId + '-username'">Username</label>
+        <input hlmInput [id]="fieldId + '-username'" formControlName="username" type="text" />
+      </div>
+      <div hlmField>
+        <label hlmLabel [attr.for]="fieldId + '-database'">Database</label>
+        <input hlmInput [id]="fieldId + '-database'" formControlName="database" type="text" />
+      </div>
+      <div hlmField>
+        <label hlmLabel [attr.for]="fieldId + '-password'">Password</label>
+        <input hlmInput [id]="fieldId + '-password'" formControlName="password" type="password" autocomplete="new-password" />
+      </div>
+      <div class="flex items-center gap-2">
+        <button hlmBtn variant="secondary" type="button" (click)="cancel()">Cancel</button>
+        <button hlmBtn variant="secondary" type="button" [disabled]="!canSubmit" (click)="test()">Test</button>
+        <button hlmBtn type="submit" [disabled]="!canSubmit">Save</button>
+      </div>
+    </form>
+  }
+
+  @if (statusMessage) {
+    <div hlmAlert>{{ statusMessage }}</div>
+  }
+  @if (errorMessage) {
+    <div hlmAlert variant="destructive">{{ errorMessage }}</div>
+  }
 </div>
-
-<form *ngIf="!loadFailed" [formGroup]="form" (ngSubmit)="save()">
-  <label>
-    Host
-    <input formControlName="host" type="text" />
-  </label>
-  <label>
-    Port
-    <input formControlName="port" type="number" />
-  </label>
-  <label>
-    Username
-    <input formControlName="username" type="text" />
-  </label>
-  <label>
-    Password
-    <input formControlName="password" type="password" autocomplete="new-password" />
-  </label>
-  <label>
-    Database
-    <input formControlName="database" type="text" />
-  </label>
-  <div class="form-actions">
-    <supremegaming-button size="medium" variant="secondary" icon="close" (click)="cancel()">Cancel</supremegaming-button>
-    <supremegaming-button size="medium" variant="secondary" icon="cable" [disabled]="!canSubmit" (click)="test()">
-      Test
-    </supremegaming-button>
-    <supremegaming-button type="submit" size="medium" icon="save" [disabled]="!canSubmit">Save</supremegaming-button>
-  </div>
-</form>
-
-<p *ngIf="statusMessage" class="status">{{ statusMessage }}</p>
-<p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>

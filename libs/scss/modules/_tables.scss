@@ -1,7 +1,8 @@
 @import 'libs/scss/mixins';
 @import 'libs/scss/colors';
+@import 'libs/scss/helm-scope';
 
-table {
+table#{$helm-legacy-scope} {
   width: 100%;
   border-collapse: collapse;
 

@@ -8,7 +8,7 @@ describe('CopyComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CopyComponent],
+      imports: [CopyComponent],
     }).compileComponents();
   });
 

@@ -1,22 +1,30 @@
-<div class="info">
-  <div class="status-container">
-    <p class="server-name">{{server.map_name}}</p>
-    <div class="server-status" *ngIf="queryStatus">
-      <div [ngSwitch]="status | async">
-        <div *ngSwitchCase="'online'"><span title="Server is online" class="status-dot online"></span></div>
-        <div *ngSwitchCase="'offline'"><span title="Server is offline" class="status-dot offline"></span></div>
-        <div *ngSwitchCase="'busy'"><span title="Server is busy. Try again later." class="status-dot busy"></span></div>
-        <div *ngSwitchDefault><span class="loader"></span></div>
-      </div>
-    </div>
+<article hlmCard>
+  <div hlmCardHeader class="flex flex-row items-start justify-between gap-2">
+    <h3 hlmCardTitle>{{ server.map_name }}</h3>
+    @if (queryStatus) {
+      @switch (status | async) {
+        @case ('online') {
+          <span hlmBadge class="bg-success" title="Server is online">Server is online</span>
+        }
+        @case ('offline') {
+          <span hlmBadge class="bg-failure" title="Server is offline">Server is offline</span>
+        }
+        @case ('busy') {
+          <span hlmBadge title="Server is busy. Try again later.">Server is busy. Try again later.</span>
+        }
+        @default {
+          <span hlmBadge>Checking status</span>
+        }
+      }
+    }
   </div>
 
-  <div class="server-connection">
-    <p class="server-ip"><a [href]="connection">{{server.host}}:{{server.port}}</a></p>
+  <div hlmCardContent class="flex items-center gap-2">
+    <a [href]="connection" class="text-primary no-underline">{{ server.host }}:{{ server.port }}</a>
     <supremegaming-copy [text]="server.host + ':' + server.port"></supremegaming-copy>
   </div>
-</div>
 
-<div class="action">
-  <a [href]="connection" title="Join Server" class="join-button"><span class="material-icons-outlined">play_circle</span></a>
-</div>
+  <div hlmCardFooter class="justify-end">
+    <a hlmBtn class="no-underline" [href]="connection" title="Join Server">Join Server</a>
+  </div>
+</article>

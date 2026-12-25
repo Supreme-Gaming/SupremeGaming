@@ -8,7 +8,7 @@ describe('OverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [OverviewComponent],
+      imports: [OverviewComponent],
     }).compileComponents();
   });
 
@@ -20,5 +20,12 @@ describe('OverviewComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('keeps the games heading without 1140 grid chrome', () => {
+    expect(fixture.nativeElement.textContent).toContain('Games');
+    expect(fixture.nativeElement.textContent).toContain('We have all the games');
+    expect(fixture.nativeElement.querySelector('.container12')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.column12')).toBeNull();
   });
 });
