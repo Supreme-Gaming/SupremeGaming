@@ -10,6 +10,7 @@ const configValues = {
       generatePackageJson: true,
       target: 'node',
       compiler: 'tsc',
+      outputHashing: 'none',
     },
     production: {
       optimization: true,

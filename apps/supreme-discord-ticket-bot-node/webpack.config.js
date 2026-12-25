@@ -9,6 +9,7 @@ const configValues = {
       assets: ['./src/assets', './src/Dockerfile'],
       target: 'node',
       compiler: 'tsc',
+      outputHashing: 'none',
     },
     production: {
       optimization: true,
