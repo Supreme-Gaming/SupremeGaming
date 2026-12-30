@@ -10,14 +10,14 @@ Match the redesigned public chrome in `libs/ui` skeleton components. Respect the
 ## Surfaces
 
 - Page background is `$dark_06`.
-- Raised panels, the main nav, hero, and sub-header use `$dark_10`.
+- Raised panels, the main nav, hero, sub-header, donate cards, and server status cards use `$dark_10`.
 - Main nav border is `1px solid $navbar_border`.
 - Dropdown panels use `$dark_12` with a `$dark_15` border.
 
 ## Radius
 
 - Main nav card: `16px`. Nav pills: `12px`.
-- Hero: `20px`. Hero card: `16px`. Sub-header: `12px`.
+- Hero: `20px`. Hero card, donate cards, and server status cards: `16px`. Sub-header: `12px`.
 - Status dots and icon buttons stay fully rounded.
 
 ## Navigation
@@ -32,7 +32,8 @@ Match the redesigned public chrome in `libs/ui` skeleton components. Respect the
 
 - Header owns `$space_page_top` above the nav and `$space_stack` below it.
 - Hero and sub-header use `$space_stack` after themselves.
-- Clear the 1140 column `margin-bottom` on the header nav so the grid does not add a second gap.
+- Page content below the sub-header starts after that stack. Do not add a second `$space_stack` on the first content block.
+- Clear the 1140 column `margin-bottom` on the header nav and on the column that wraps the sub-header so the grid does not add a second gap.
 
 ## Do not
 

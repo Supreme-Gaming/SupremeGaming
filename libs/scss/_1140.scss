@@ -751,6 +751,11 @@ figure img {
     margin: 0;
   }
 }
+
+.container12 .column12:has(> supremegaming-sub-header) {
+  margin-bottom: 0;
+}
+
 .clearfix:before,
 .clearfix:after,
 .row:before,

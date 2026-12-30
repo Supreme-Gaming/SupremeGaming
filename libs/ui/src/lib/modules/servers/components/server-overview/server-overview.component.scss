@@ -1,27 +1,22 @@
 @import 'libs/scss/mixins';
 @import 'libs/scss/colors';
+@import 'libs/scss/fonts';
+@import 'libs/scss/space';
 @import 'libs/scss/modules/servers/server-status';
 
 :host {
-  margin-top: 0.75rem;
-  margin-bottom: 0.75rem;
-  padding: 1rem 1.5rem;
-  border: 1pt solid $base_lightened;
-  border-radius: 5pt;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 0;
+  padding: $space_md $space_lg;
   box-sizing: border-box;
-  @include flexbox();
-  @include justify-content(space-between);
-  @include align-items(center);
-  @include transition(border-color 0.3s);
+  background: $dark_10;
+  border-radius: 16px;
+  @include transition(background 0.3s);
 
   &:hover {
-    border-color: lighten($color: $base_lightened, $amount: 15%);
-
-    .action {
-      a {
-        opacity: 0.5;
-      }
-    }
+    background: $dark_12;
   }
 }
 
@@ -29,6 +24,16 @@
   @include flexbox();
   @include flex-direction(column);
   @include align-items(flex-start);
+  min-width: 0;
+
+  .server-name {
+    margin: 0 $space_md 0 0;
+    color: $support;
+    font-family: $display_font_family;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
 
   .server-connection {
     @include flexbox();
@@ -37,27 +42,32 @@
     @include align-items(center);
 
     .server-ip {
-      color: $primary_lightened;
+      margin: 0 $space_xs 0 0;
+      color: $grey_40;
+      font-family: $nav_font_family;
       font-size: 0.75rem;
-      margin-right: 0.5rem;
+      line-height: 1.5;
+
+      a {
+        color: inherit;
+      }
     }
   }
 }
 
 .action {
   a.join-button {
-    opacity: 0.25;
+    color: $primary;
+    opacity: 0.7;
 
     &:hover {
       opacity: 1;
     }
 
     span {
-      font-size: 1.8rem;
       display: block;
-      opacity: inherit;
-      padding: 0 0.75rem;
-
+      padding: 0 $space_xs;
+      font-size: 1.8rem;
       @include transition(opacity 0.3s);
     }
   }
