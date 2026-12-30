@@ -26,3 +26,5 @@ export * from './lib/modules/shop/components/donation-selections-review/donation
 export * from './lib/modules/shop/components/game-platform-selection/game-platform-selection.component';
 export * from './lib/modules/skeleton/components/header/header.component';
 export * from './lib/modules/skeleton/components/sub-header/sub-header.component';
+
+export * from './lib/modules/skeleton/components/hero/hero.component';

@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { SubHeaderComponent } from '@supremegaming/ui';
+import { HeroComponent, SubHeaderComponent } from '@supremegaming/ui';
 import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
@@ -7,6 +7,6 @@ import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
     templateUrl: './donation.component.html',
     styleUrls: ['./donation.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [SubHeaderComponent, RouterLinkActive, RouterLink, RouterOutlet]
+    imports: [HeroComponent, SubHeaderComponent, RouterLinkActive, RouterLink, RouterOutlet]
 })
 export class DonationComponent {}

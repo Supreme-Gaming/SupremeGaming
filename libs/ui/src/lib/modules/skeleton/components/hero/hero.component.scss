@@ -1,0 +1,165 @@
+@import 'libs/scss/mixins';
+@import 'libs/scss/colors';
+@import 'libs/scss/fonts';
+@import 'libs/scss/space';
+
+:host {
+  display: block;
+  width: 100%;
+  margin: 0 0 $space_stack;
+}
+
+.hero {
+  @include flexbox();
+  @include flex-direction(row);
+  @include align-items(center);
+  @include justify-content(center);
+  gap: 2.5rem;
+  width: 100%;
+  padding: 2.5rem 2rem 2.5rem 3rem;
+  box-sizing: border-box;
+  background: $dark_10;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.hero-copy {
+  @include flexbox();
+  @include flex-direction(column);
+  @include flex(1);
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.hero-heading {
+  @include flexbox();
+  @include flex-direction(column);
+  gap: 0.25rem;
+}
+
+h1 {
+  margin: 0;
+  color: $support;
+  font-family: $display_font_family;
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+p {
+  margin: 0;
+  padding: 0 4rem 0 0;
+  color: $grey_40;
+  font-family: $display_font_family;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.hero-card {
+  position: relative;
+  @include flexbox();
+  @include flex-direction(row);
+  @include align-items(flex-end);
+  @include justify-content(space-between);
+  flex-shrink: 0;
+  width: 22.5rem;
+  height: 22rem;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.hero-card-image,
+.hero-card-tint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+}
+
+.hero-card-image {
+  object-fit: cover;
+}
+
+.hero-card-tint {
+  background: rgba($primary, 0.8);
+  mix-blend-mode: color;
+  pointer-events: none;
+}
+
+.hero-card-tag,
+.hero-card-link {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-card-tag {
+  padding: 0.625rem 0.875rem;
+  color: $white;
+  font-family: $display_font_family;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+}
+
+.hero-card-link {
+  @include flexbox();
+  @include flex-direction(row);
+  @include align-items(center);
+  gap: 0.5rem;
+  color: $white;
+  font-family: $nav_font_family;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hero-card-link-icon {
+  @include flexbox();
+  @include align-items(center);
+  @include justify-content(center);
+  padding: 0.5rem;
+  color: $dark_06;
+  font-size: 1.25rem;
+  line-height: 1;
+  background: $white;
+  border-radius: 100px;
+}
+
+@media only screen and (max-width: 1160px) {
+  h1 {
+    font-size: 2.4rem;
+  }
+
+  .hero-card {
+    width: 18rem;
+    height: 18rem;
+  }
+}
+
+@media only screen and (max-width: 959px) {
+  .hero {
+    @include flex-direction(column);
+    padding: 2rem;
+  }
+
+  p {
+    padding-right: 0;
+  }
+
+  .hero-card {
+    width: 100%;
+    height: 18rem;
+  }
+}

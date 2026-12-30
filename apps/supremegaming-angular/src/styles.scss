@@ -19,7 +19,7 @@ html {
   line-height: 1.6;
   letter-spacing: 0.2px;
   color: $support;
-  background: $base;
+  background: $dark_06;
 }
 
 body {
@@ -138,26 +138,53 @@ section.root {
 //
 .right-content,
 .left-content {
-  color: $support;
+  color: $grey_40;
 
   @include flexbox();
   @include flex-direction(row);
+  @include align-items(center);
+  @include flex-wrap(wrap);
+  gap: 0.75rem 1.25rem;
 
   a {
-    font-weight: 300;
-    color: inherit;
-    padding: 0.75rem 0.75rem;
-    font-size: 0.9rem;
+    @include flexbox();
+    @include flex-direction(row);
+    @include align-items(center);
+    gap: 1.25rem;
+    font-family: $nav_font_family;
+    font-weight: 500;
+    color: $grey_40;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: transparent;
     @include transition(color 0.3s);
 
+    @media only screen and (max-width: 1160px) {
+      font-size: 0.75rem;
+    }
+
+    &:not(:last-child)::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      background: currentColor;
+      border-radius: 50%;
+    }
+
     &.active-sub-menu {
-      color: $white;
-      border-bottom: 2pt solid $primary_lightened;
-      font-weight: 500;
+      color: $primary;
     }
 
     &:hover {
-      color: $white;
+      color: $primary_lightened;
+    }
+
+    &.active-sub-menu:hover {
+      color: $primary;
     }
   }
 }

@@ -1,0 +1,41 @@
+---
+description: Follow the redesigned public-site layout, surfaces, navigation, and 1140 grid.
+alwaysApply: true
+---
+
+# Public site design
+
+Match the redesigned public chrome in `libs/ui` skeleton components. Respect the 1140 grid in `libs/scss/_1140.scss`.
+
+## Surfaces
+
+- Page background is `$dark_06`.
+- Raised panels, the main nav, hero, and sub-header use `$dark_10`.
+- Main nav border is `1px solid $navbar_border`.
+- Dropdown panels use `$dark_12` with a `$dark_15` border.
+
+## Radius
+
+- Main nav card: `16px`. Nav pills: `12px`.
+- Hero: `20px`. Hero card: `16px`. Sub-header: `12px`.
+- Status dots and icon buttons stay fully rounded.
+
+## Navigation
+
+- Main nav type is `0.875rem`, and `0.75rem` at `max-width: 1160px`.
+- Sub-header type matches that hierarchy and stays at or below the main nav size.
+- Inactive nav and sub-header labels use `$grey_50` or `$grey_40`. The selected route uses `$primary`.
+- Sub-header separator dots use `currentColor` so they match the adjacent label.
+- Login is the filled `$primary` CTA with `$dark_06` text.
+
+## Page stack
+
+- Header owns `$space_page_top` above the nav and `$space_stack` below it.
+- Hero and sub-header use `$space_stack` after themselves.
+- Clear the 1140 column `margin-bottom` on the header nav so the grid does not add a second gap.
+
+## Do not
+
+- Restyle a public page with the admin `$base` / `0.45rem` language.
+- Make sub-header labels larger than the main nav.
+- Animate the sub-header as a marquee; it is static navigation.

@@ -1,13 +1,36 @@
 @import 'libs/scss/mixins';
+@import 'libs/scss/colors';
+@import 'libs/scss/space';
 
 :host {
-  @include flexbox();
-  min-height: 3px;
-  margin-bottom: 2.5rem;
+  display: block;
+  width: 100%;
+  margin-bottom: $space_stack;
 }
 
 .sub-header {
   @include flexbox();
-  @include flex-direction(row-reverse);
+  @include flex-direction(row);
+  @include align-items(center);
   @include justify-content(space-between);
+  gap: 1.25rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  box-sizing: border-box;
+  background: $dark_10;
+  border-radius: 12px;
+}
+
+.left-area,
+.right-area {
+  @include flexbox();
+  @include flex-direction(row);
+  @include align-items(center);
+  min-width: 0;
+}
+
+@media only screen and (max-width: 959px) {
+  .sub-header {
+    padding: 0.875rem 1rem;
+  }
 }

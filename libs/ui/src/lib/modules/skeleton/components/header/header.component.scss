@@ -1,23 +1,33 @@
 @import 'libs/scss/mixins';
 @import 'libs/scss/colors';
+@import 'libs/scss/fonts';
+@import 'libs/scss/space';
 
 :host {
   display: block;
   position: relative;
   width: 100%;
-  padding: 0 1.5rem;
+  padding: $space_page_top 0 $space_stack;
   box-sizing: border-box;
-  margin-bottom: 0.5rem;
 }
 
 header {
   position: inherit;
   z-index: 1;
+
   .nav {
     position: relative;
     @include flexbox();
     @include flex-direction(row);
+    @include align-items(center);
     @include justify-content(space-between);
+    width: 100%;
+    margin-bottom: 0;
+    padding: 1.25rem 1.25rem 1.25rem 2.5rem;
+    box-sizing: border-box;
+    background: $dark_10;
+    border: 1px solid $navbar_border;
+    border-radius: 16px;
   }
 
   .branding-block {
@@ -26,6 +36,9 @@ header {
     @include align-items(center);
 
     h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      line-height: 1.1;
       -webkit-text-fill-color: $base;
       background: linear-gradient(60deg, $primary_darkened, $secondary);
       -webkit-text-stroke: 3pt transparent;
@@ -40,44 +53,67 @@ header {
   }
 }
 
-h1 {
-  // color: #5a4350;
-}
-
 a {
   text-decoration: none;
   @include flexbox();
   @include flex-direction(row);
   @include align-items(center);
+  font-family: $nav_font_family;
   font-weight: 500;
+  color: $grey_50;
 }
 
 ul {
   @include flexbox();
   @include flex-direction(row);
+  @include align-items(center);
+  gap: 0.875rem;
   margin: 0;
 }
 
 li {
   list-style-type: none;
-  padding: 1.5rem 1rem;
+  padding: 0;
+
+  > a {
+    padding: 0.875rem 1.25rem;
+    background: $dark_06;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-transform: uppercase;
+    white-space: nowrap;
+    @include transition(color 0.3s, background 0.3s);
+
+    &.router-link-active {
+      color: $primary;
+    }
+
+    &:hover {
+      color: $primary_lightened;
+    }
+  }
+
+  &.nav-cta > a {
+    color: $dark_06;
+    background: $primary;
+
+    &:hover {
+      color: $dark_06;
+    }
+  }
 
   &.dropdown {
-    padding: 1.5rem 0.7rem;
     position: relative;
-
     perspective: 400px;
     -webkit-perspective: 400px;
     perspective-origin: center;
     -webkit-perspective-origin: center;
 
-    a {
-      @include transition(color 0.3s);
-
+    > a {
       span.material-icons {
         font-size: 1.1rem;
-        margin-right: 0.4rem;
-        margin-left: 0.4rem;
+        margin-left: 0.25rem;
         @include transition(transform 0.25s);
       }
     }
@@ -86,7 +122,7 @@ li {
       position: absolute;
       min-width: 20rem;
       left: 50%;
-      top: calc(100% - 1rem);
+      top: calc(100% + 0.5rem);
       z-index: 9999;
       padding: 0.75rem;
       box-sizing: border-box;
@@ -100,9 +136,12 @@ li {
       ul {
         @include flexbox();
         @include flex-direction(column);
+        @include align-items(stretch);
         @include justify-content(flex-start);
-        background: $base_lightened;
-        border-radius: 7px;
+        gap: 0;
+        background: $dark_12;
+        border: 1px solid $dark_15;
+        border-radius: 12px;
 
         li {
           padding: 0.25rem 1rem;
@@ -115,6 +154,17 @@ li {
             padding-bottom: 1rem;
           }
 
+          a {
+            padding: 0.35rem 0;
+            background: none;
+            border-radius: 0;
+            text-transform: none;
+            font-family: $primary_font_family;
+            font-size: 1rem;
+            color: $support;
+            white-space: normal;
+          }
+
           &.descriptive-menu-item {
             a {
               color: $support;
@@ -125,7 +175,7 @@ li {
 
               span:last-child {
                 font-size: 0.8rem;
-                color: darken($support, 15%);
+                color: $grey_50;
               }
             }
           }
@@ -139,20 +189,6 @@ li {
         }
       }
 
-      &::before {
-        content: '';
-        display: block;
-        position: absolute;
-        top: 0.25rem;
-        left: 50%;
-        @include transform(translate(-50%) rotateZ(45deg));
-        height: 1.5rem;
-        width: 1.5rem;
-        border-radius: 5px;
-        background: $base_lightened;
-        z-index: -1;
-      }
-
       .sub-sub-menu {
         position: absolute;
         left: calc(100% - 0.85rem);
@@ -160,8 +196,9 @@ li {
         height: calc(100% - 1.5rem);
         opacity: 0;
         pointer-events: none;
-        background: lighten($base_lightened, 10%);
+        background: $dark_15;
         min-width: 15rem;
+        border-radius: 0 12px 12px 0;
 
         li {
           white-space: nowrap;
@@ -169,6 +206,7 @@ li {
 
         ul {
           background: none;
+          border: 0;
           border-top-left-radius: 0;
           border-bottom-left-radius: 0;
         }
@@ -197,8 +235,8 @@ li {
 
     &:hover,
     &.active {
-      a {
-        color: $primary_darkened;
+      > a {
+        color: $primary;
 
         span.material-icons {
           @include transform(rotate3d(0, 0, 1, -180deg));
@@ -217,3 +255,15 @@ li {
     cursor: pointer;
   }
 }
+
+@media only screen and (max-width: 1160px) {
+  header .nav {
+    padding: 1rem 1rem 1rem 1.5rem;
+  }
+
+  li > a {
+    padding: 0.75rem 0.9rem;
+    font-size: 0.75rem;
+  }
+}
+
