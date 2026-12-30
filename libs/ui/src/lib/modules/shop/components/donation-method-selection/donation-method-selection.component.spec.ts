@@ -22,4 +22,17 @@ describe('DonationMethodSelectionComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('uses the shared button for the Patreon and PayPal calls to action', () => {
+    const buttons: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('supremegaming-button'));
+    const patreon = buttons.find((button) => button.textContent?.includes('Go to Patreon'));
+    const paypal = buttons.find((button) => button.textContent?.includes('Donate with PayPal'));
+
+    expect(fixture.nativeElement.querySelector('a.button')).toBeNull();
+    expect(patreon).toBeDefined();
+    expect(paypal).toBeDefined();
+    expect(patreon?.querySelector('a')?.getAttribute('href')).toBe('https://www.patreon.com/supremegaming');
+    expect(patreon?.querySelector('a')?.getAttribute('target')).toBe('_blank');
+    expect(paypal?.querySelector('a')?.getAttribute('href')).toBe('/one-time');
+  });
 });

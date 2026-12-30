@@ -18,10 +18,9 @@
 
       <span class="hero-card-tag">{{ imageTag }}</span>
 
-      <a class="hero-card-link" [routerLink]="imageCtaLink">
-        <span class="hero-card-link-icon material-icons">north_east</span>
-        <span>{{ imageCtaLabel }}</span>
-      </a>
+      <supremegaming-button variant="hero" icon="north_east" [routerLink]="imageCtaLink">
+        {{ imageCtaLabel }}
+      </supremegaming-button>
     </div>
   </section>
 </div>

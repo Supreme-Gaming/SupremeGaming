@@ -73,11 +73,11 @@ describe('AdminServersComponent', () => {
     const addButton = buttons.find((button) => button.textContent?.includes('Add'));
 
     expect(importButton).toBeDefined();
-    expect(importButton?.classList).toContain('secondary');
+    expect(importButton?.classList).toContain('variant-secondary');
     expect(importButton?.classList).toContain('compact');
     expect(importButton?.querySelector('button')?.disabled).toBe(false);
     expect(addButton).toBeDefined();
-    expect(addButton?.classList).toContain('primary');
+    expect(addButton?.classList).toContain('variant-primary');
     expect(addButton?.querySelector('a')?.getAttribute('href')).toBe('/admin/servers/new');
   });
 

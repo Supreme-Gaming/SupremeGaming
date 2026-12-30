@@ -33,14 +33,9 @@ input {
   }
 }
 
-a.button,
-supremegaming-button .label {
-  padding: 0.85rem 1.25rem;
-}
-
-supremegaming-button,
 a.button {
   position: relative;
+  padding: 0.85rem 1.25rem;
   color: $primary;
   border: 2pt solid $primary;
   border-radius: 10pt;

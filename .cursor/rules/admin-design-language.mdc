@@ -15,7 +15,8 @@ Match nearby admin and dashboard UI. Public-site pages follow `public-site-desig
 
 ## Radius
 
-- Buttons, TOC/section nav, cards, dialogs, drop zones, and accordions use `border-radius: 0.45rem`.
+- TOC/section nav, cards, dialogs, drop zones, and accordions use `border-radius: 0.45rem`.
+- Shared actions use `supremegaming-button`, which defaults to the public 12px pill.
 - Status dots and pills stay fully rounded (`999px` / `10rem` / `50%`).
 - Clip overflow on rounded panels so inner content follows the corner.
 

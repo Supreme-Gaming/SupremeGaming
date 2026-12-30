@@ -94,15 +94,6 @@ li {
     }
   }
 
-  &.nav-cta > a {
-    color: $dark_06;
-    background: $primary;
-
-    &:hover {
-      color: $dark_06;
-    }
-  }
-
   &.dropdown {
     position: relative;
     perspective: 400px;
@@ -273,6 +264,10 @@ li {
 
   li > a {
     padding: 0.75rem 0.9rem;
+    font-size: 0.75rem;
+  }
+
+  li.nav-cta supremegaming-button {
     font-size: 0.75rem;
   }
 }

@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+
+import { ButtonComponent } from '../../../forms/components/button/button.component';
 
 @Component({
   selector: 'supremegaming-hero',
-  imports: [RouterLink],
+  imports: [ButtonComponent],
   templateUrl: './hero.component.html',
   styleUrls: ['./hero.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,

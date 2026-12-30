@@ -26,7 +26,7 @@ Match the redesigned public chrome in `libs/ui` skeleton components. Respect the
 - Sub-header type matches that hierarchy and stays at or below the main nav size.
 - Inactive nav and sub-header labels use `$grey_50` or `$grey_40`. The selected route uses `$primary`.
 - Sub-header separator dots use `currentColor` so they match the adjacent label.
-- Login is the filled `$primary` CTA with `$dark_06` text.
+- Public CTAs use `supremegaming-button`. Login is the default primary pill. Hero card actions use `variant="hero"`.
 
 ## Page stack
 

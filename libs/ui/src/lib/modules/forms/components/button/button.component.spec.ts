@@ -2,7 +2,7 @@ import { join } from 'path';
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { compile } from 'sass';
+import { compile, compileString } from 'sass';
 
 import { ButtonComponent } from './button.component';
 
@@ -43,8 +43,18 @@ describe('ButtonComponent', () => {
 
   it('defaults to a large primary button', () => {
     expect(fixture.nativeElement.classList).toContain('large');
-    expect(fixture.nativeElement.classList).toContain('primary');
+    expect(fixture.nativeElement.classList).toContain('variant-primary');
     expect(fixture.nativeElement.querySelector('button')).not.toBeNull();
+  });
+
+  it('uses the public primary pill as the default look', () => {
+    const styles = getComputedStyle(fixture.nativeElement);
+
+    expect(normalizeColor(styles.backgroundColor)).toBe('rgb(158, 255, 233)');
+    expect(normalizeColor(styles.color)).toBe('rgb(15, 15, 15)');
+    expect(styles.borderRadius).toBe('12px');
+    expect(styles.textTransform).toBe('uppercase');
+    expect(styles.fontFamily).toContain('Roboto Mono');
   });
 
   it('applies compact size and secondary variant', () => {
@@ -53,18 +63,34 @@ describe('ButtonComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.classList).toContain('compact');
-    expect(fixture.nativeElement.classList).toContain('secondary');
+    expect(fixture.nativeElement.classList).toContain('variant-secondary');
   });
 
-  it('uses a support outline for secondary and does not keep a mint fill', () => {
+  it('uses the dark nav pill look for secondary', () => {
     fixture.componentInstance.variant = 'secondary';
     fixture.detectChanges();
 
     const styles = getComputedStyle(fixture.nativeElement);
 
-    expect(normalizeColor(styles.color)).toBe('rgb(213, 215, 228)');
-    expect(normalizeColor(styles.borderTopColor)).toBe('rgb(213, 215, 228)');
+    expect(normalizeColor(styles.backgroundColor)).toBe('rgb(15, 15, 15)');
+    expect(normalizeColor(styles.color)).toBe('rgb(129, 128, 126)');
+    expect(styles.borderRadius).toBe('12px');
+  });
+
+  it('uses the hero card link look for the hero variant', () => {
+    fixture.componentInstance.variant = 'hero';
+    fixture.componentInstance.icon = 'north_east';
+    fixture.detectChanges();
+
+    const styles = getComputedStyle(fixture.nativeElement);
+    const icon = fixture.nativeElement.querySelector('.material-icons');
+    const iconStyles = getComputedStyle(icon);
+
     expect(['rgba(0, 0, 0, 0)', 'transparent', '']).toContain(styles.backgroundColor);
+    expect(normalizeColor(styles.color)).toBe('rgb(255, 255, 255)');
+    expect(normalizeColor(iconStyles.backgroundColor)).toBe('rgb(255, 255, 255)');
+    expect(normalizeColor(iconStyles.color)).toBe('rgb(15, 15, 15)');
+    expect(iconStyles.borderRadius).toBe('100px');
   });
 
   it('renders a material icon before the label', () => {
@@ -91,6 +117,45 @@ describe('ButtonComponent', () => {
     expect(link).not.toBeNull();
     expect(link.getAttribute('href')).toBe('/admin/servers/new');
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
+  });
+
+  it('uses an external href when one is set', () => {
+    fixture.componentInstance.href = 'http://api/auth/steam';
+    fixture.detectChanges();
+
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
+
+    expect(link).not.toBeNull();
+    expect(link.getAttribute('href')).toBe('http://api/auth/steam');
+    expect(fixture.nativeElement.querySelector('button')).toBeNull();
+  });
+
+  it('opens an external href in a new tab when target is set', () => {
+    fixture.componentInstance.href = 'https://www.patreon.com/supremegaming';
+    fixture.componentInstance.target = '_blank';
+    fixture.detectChanges();
+
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
+
+    expect(link.getAttribute('href')).toBe('https://www.patreon.com/supremegaming');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('keeps the default pill when leftover form styles are present', () => {
+    const forms = compileString("@import 'libs/scss/mixins';\n@import 'libs/scss/modules/forms';", {
+      loadPaths: [join(__dirname, '../../../../../../../..')],
+    });
+    const formsStyle = document.createElement('style');
+    formsStyle.textContent = forms.css;
+    document.head.appendChild(formsStyle);
+
+    const styles = getComputedStyle(fixture.nativeElement);
+
+    expect(styles.display).toBe('inline-flex');
+    expect(styles.marginTop).toBe('0px');
+    expect(styles.borderTopWidth).toBe('0px');
+
+    formsStyle.remove();
   });
 });
 
