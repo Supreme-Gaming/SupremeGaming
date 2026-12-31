@@ -1,5 +1,209 @@
-@use 'libs/scss/mixins' as *;
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/fonts' as *;
+@use 'libs/scss/space' as *;
 
 :host {
-  @include flexbox();
+  display: block;
+  width: 100%;
+}
+
+.prose {
+  max-width: 68ch;
+  color: $support;
+  font-family: $primary_font_family;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+}
+
+.prose ::ng-deep {
+  > *:first-child {
+    margin-top: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: $support;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+
+  h1 {
+    margin: 0 0 $space_xl;
+    font-family: $display_font_family;
+    font-size: 2.25rem;
+  }
+
+  h2 {
+    margin: $space_3xl 0 $space_sm;
+    font-family: $display_font_family;
+    font-size: 1.5rem;
+  }
+
+  h3 {
+    margin: $space_2xl 0 $space_xs;
+    font-size: 1.2rem;
+  }
+
+  h4,
+  h5,
+  h6 {
+    margin: $space_xl 0 $space_xs;
+    font-size: 1.05rem;
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote,
+  pre,
+  table,
+  hr {
+    margin: 0 0 $space_md;
+  }
+
+  p,
+  li,
+  a {
+    padding: 0;
+  }
+
+  p {
+    max-width: 68ch;
+  }
+
+  a {
+    color: $primary;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+
+    &:hover {
+      color: $primary_lightened;
+    }
+  }
+
+  strong {
+    font-weight: 600;
+    color: $support;
+  }
+
+  em {
+    font-style: italic;
+  }
+
+  ul,
+  ol {
+    padding-left: $space_xl;
+    margin-left: 0;
+  }
+
+  li {
+    margin: 0 0 $space_xs;
+    padding-left: $space_2xs;
+  }
+
+  li > ul,
+  li > ol {
+    margin-top: $space_xs;
+    margin-bottom: $space_xs;
+  }
+
+  li > h3,
+  li > h4 {
+    margin-top: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  hr {
+    height: 0;
+    border: 0;
+    border-top: 1px solid $dark_15;
+    margin: $space_2xl 0;
+  }
+
+  blockquote {
+    margin-left: 0;
+    padding: $space_sm $space_md;
+    border-left: 3px solid $primary;
+    background: $dark_10;
+    border-radius: 0 12px 12px 0;
+    font-style: normal;
+    color: $support;
+
+    > *:last-child {
+      margin-bottom: 0;
+    }
+
+    p {
+      font-size: 1rem;
+    }
+  }
+
+  code {
+    margin: 0;
+    padding: 0.15em 0.4em;
+    border: 1px solid $dark_15;
+    border-radius: 6px;
+    background: $dark_12;
+    color: $primary;
+    font-family: $nav_font_family;
+    font-size: 0.875em;
+    font-weight: 500;
+  }
+
+  pre {
+    max-width: 100%;
+    padding: $space_md;
+    overflow-x: auto;
+    border: 1px solid $dark_15;
+    border-radius: 12px;
+    background: $dark_12;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  pre code {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $support;
+    font-size: 0.9rem;
+    font-weight: 400;
+    white-space: inherit;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: $space_md 0 $space_xl;
+    border-radius: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: $space_xs $space_sm;
+    border-bottom: 1px solid $dark_15;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: $grey_70;
+    font-weight: 600;
+  }
 }
