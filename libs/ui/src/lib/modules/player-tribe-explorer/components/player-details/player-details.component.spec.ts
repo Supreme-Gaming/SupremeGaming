@@ -1,9 +1,6 @@
-import { join } from 'path';
-
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { compile } from 'sass';
 
 import { PlayerLookup } from '@supremegaming/common/interfaces';
 import { PlayersService } from '@supremegaming/data-access';
@@ -91,37 +88,4 @@ describe('PlayerDetailsComponent', () => {
     expect(card).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.wire-container')).toBeNull();
   });
-
-  it('uses brand body text for steam and player id metadata', () => {
-    const compiled = compile(join(__dirname, 'player-details.component.scss'), {
-      loadPaths: [join(__dirname, '../../../../../../../..')],
-    });
-    const styleElement = document.createElement('style');
-    styleElement.textContent = compiled.css;
-    document.head.appendChild(styleElement);
-
-    const fixture = TestBed.createComponent(PlayerDetailsComponent);
-    fixture.componentInstance.game = 'ark';
-    fixture.componentInstance.playerId = of(player.id);
-    fixture.detectChanges();
-
-    const metadata: HTMLElement = fixture.nativeElement.querySelector('.player-attribute-metadata');
-
-    expect(normalizeColor(getComputedStyle(metadata).color)).toBe('rgb(213, 215, 228)');
-    styleElement.remove();
-  });
 });
-
-function normalizeColor(value: string): string {
-  if (value.startsWith('#')) {
-    const hex = value.slice(1);
-    const red = parseInt(hex.slice(0, 2), 16);
-    const green = parseInt(hex.slice(2, 4), 16);
-    const blue = parseInt(hex.slice(4, 6), 16);
-
-    return `rgb(${red}, ${green}, ${blue})`;
-  }
-
-  return value;
-}
-

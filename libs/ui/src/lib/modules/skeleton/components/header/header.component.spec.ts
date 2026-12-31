@@ -1,9 +1,6 @@
-import { join } from 'path';
-
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { compile } from 'sass';
 import { of } from 'rxjs';
 
 import { SessionService, UserSession } from '@supremegaming/common/ngx/auth';
@@ -13,8 +10,6 @@ import { HeaderComponent } from './header.component';
 describe('HeaderComponent', () => {
   let fixture: ComponentFixture<HeaderComponent>;
   let sessions: { current: jest.Mock; logout: jest.Mock; steamLoginHref: jest.Mock };
-  let styleElement: HTMLStyleElement;
-  let compiledCss: string;
 
   beforeEach(async () => {
     sessions = {
@@ -22,14 +17,6 @@ describe('HeaderComponent', () => {
       logout: jest.fn(() => of(undefined)),
       steamLoginHref: jest.fn((page: string) => `http://api/auth/steam?returnTo=${encodeURIComponent(page)}`),
     };
-
-    const compiled = compile(join(__dirname, 'header.component.scss'), {
-      loadPaths: [join(__dirname, '../../../../../../../..')],
-    });
-    compiledCss = compiled.css;
-    styleElement = document.createElement('style');
-    styleElement.textContent = compiled.css;
-    document.head.appendChild(styleElement);
 
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
@@ -41,10 +28,6 @@ describe('HeaderComponent', () => {
         },
       ],
     }).compileComponents();
-  });
-
-  afterEach(() => {
-    styleElement.remove();
   });
 
   function render(): void {
@@ -105,16 +88,5 @@ describe('HeaderComponent', () => {
     render();
 
     expect(fixture.nativeElement.textContent).not.toContain('Admin');
-  });
-
-  it('draws a halo outline around the main nav', () => {
-    render();
-
-    const nav: HTMLElement = fixture.nativeElement.querySelector('.nav');
-    const styles = getComputedStyle(nav);
-
-    expect(['0px', 'none', '']).toContain(styles.borderTopWidth);
-    expect(compiledCss).toMatch(/\.nav\s*\{[^}]*outline:\s*1px solid #262626/);
-    expect(compiledCss).toMatch(/\.nav\s*\{[^}]*outline-offset:\s*1px/);
   });
 });

@@ -1,0 +1,22 @@
+---
+description: Keep tests functional. Do not assert colors, styles, or layout.
+alwaysApply: true
+---
+
+# Functional tests
+
+Tests cover behavior: rendered content, user actions, inputs and outputs, routing, and state.
+
+Do not write tests for colors, styles, or layout. Theme tokens change, and those assertions hardcode values that break when the theme changes.
+
+- Do not assert computed CSS, compiled SCSS, `getComputedStyle`, hardcoded `rgb()` or hex colors, spacing, radius, fonts, outlines, or grid layout.
+- Do assert what the component does: text, attributes, classes that reflect inputs or state, clicks, navigation, and service calls.
+
+```typescript
+// ❌ BAD
+expect(normalizeColor(getComputedStyle(card).backgroundColor)).toBe('rgb(26, 26, 26)');
+
+// ✅ GOOD
+expect(fixture.nativeElement.textContent).toContain('Projected content');
+expect(fixture.nativeElement.classList.contains('selected')).toBe(true);
+```

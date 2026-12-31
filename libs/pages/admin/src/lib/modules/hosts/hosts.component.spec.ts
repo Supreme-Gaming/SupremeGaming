@@ -1,8 +1,5 @@
-import { join } from 'path';
-
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { compile } from 'sass';
 import { of } from 'rxjs';
 
 import { HostServerRecord } from '@supremegaming/common/interfaces';
@@ -13,7 +10,6 @@ import { AdminHostsComponent } from './hosts.component';
 describe('AdminHostsComponent', () => {
   let fixture: ComponentFixture<AdminHostsComponent>;
   let hosts: { getHosts: jest.Mock };
-  let styleElement: HTMLStyleElement;
 
   const host: HostServerRecord = {
     id: 'host-1',
@@ -41,18 +37,7 @@ describe('AdminHostsComponent', () => {
       providers: [{ provide: HostServersService, useValue: hosts }],
     }).compileComponents();
 
-    const compiled = compile(join(__dirname, 'hosts.component.scss'), {
-      loadPaths: [join(__dirname, '../../../../../../..')],
-    });
-    styleElement = document.createElement('style');
-    styleElement.textContent = compiled.css;
-    document.head.appendChild(styleElement);
-
     fixture = TestBed.createComponent(AdminHostsComponent);
-  });
-
-  afterEach(() => {
-    styleElement.remove();
   });
 
   it('renders host telemetry at a glance', fakeAsync(() => {
@@ -87,7 +72,6 @@ describe('AdminHostsComponent', () => {
     expect(text).not.toContain('linux arm64');
     expect(fixture.nativeElement.querySelector('.usage-bar-fill')).not.toBeNull();
 
-    const layout: HTMLElement = fixture.nativeElement.querySelector('.host-layout');
     const metricsRow: HTMLElement = fixture.nativeElement.querySelector('.host-metrics');
     const detailsRow: HTMLElement = fixture.nativeElement.querySelector('.host-details');
     const heartbeatMetric: HTMLElement = metricsRow.querySelector('supremegaming-metric-stat');
@@ -104,11 +88,7 @@ describe('AdminHostsComponent', () => {
     expect(detailsRow.textContent).toContain('Public IP');
     expect(detailsRow.textContent).toContain('OS');
     expect(detailsRow.querySelector('supremegaming-usage-bar')).toBeNull();
-    expect(getComputedStyle(layout).gridTemplateColumns).toBe('max-content minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)');
-    expect(getComputedStyle(metricsRow).gridTemplateColumns).toBe('subgrid');
-    expect(getComputedStyle(detailsRow).gridTemplateColumns).toBe('subgrid');
     expect(heartbeatMetric).not.toBeNull();
-    expect(getComputedStyle(heartbeatMetric).paddingRight).toBe('1rem');
     expect(cpuMetricStat).not.toBeNull();
     expect(osLabel?.textContent).toBe('OS');
     expect(osLabel?.classList).toContain('preserve-case');
