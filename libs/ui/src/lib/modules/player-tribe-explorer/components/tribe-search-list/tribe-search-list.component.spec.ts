@@ -50,6 +50,14 @@ describe('TribeSearchListComponent', () => {
     expect(tribesService.searchTribesForGame).not.toHaveBeenCalled();
   });
 
+  it('uses the shared public card component for search results', () => {
+    tribesService.searchTribes.mockReturnValue(of([tribe('t1')]));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('supremegaming-card')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.wire-container')).toBeNull();
+  });
+
   it('pages atlas companies when the search term is empty', () => {
     fixture.detectChanges();
 
@@ -69,5 +77,25 @@ describe('TribeSearchListComponent', () => {
     expect(tribesService.searchTribes).toHaveBeenNthCalledWith(1, 'atlas', '', 0);
     expect(tribesService.searchTribes).toHaveBeenNthCalledWith(2, 'atlas', '', SEARCH_PAGE_LIMIT);
     expect(component.rows).toHaveLength(SEARCH_PAGE_LIMIT + 1);
+  });
+
+  it('renders the shared search input', () => {
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('supremegaming-input input') as HTMLInputElement;
+
+    expect(input).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('form > div.search-container > input')).toBeNull();
+  });
+
+  it('renders the search label', () => {
+    component.label = 'Search Ark tribes by name, tribe id, etc.';
+    component.placeholder = 'Search Ark tribes by name, tribe id, etc.';
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('legend').textContent).toContain(
+      'Search Ark tribes by name, tribe id, etc.'
+    );
+    expect(fixture.nativeElement.querySelector('input').hasAttribute('placeholder')).toBe(false);
   });
 });

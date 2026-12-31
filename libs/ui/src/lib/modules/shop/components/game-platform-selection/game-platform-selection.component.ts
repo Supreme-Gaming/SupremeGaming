@@ -4,7 +4,7 @@ import { catchError, of } from 'rxjs';
 import { DonationService } from '@supremegaming/data-access';
 
 import { IDonationGame } from '../../interfaces/shop.interfaces';
-import { NgClass } from '@angular/common';
+import { CardComponent } from '../../../layout/components/card/card.component';
 
 const DONATION_GAME_CARDS: Record<string, IDonationGame> = {
   atlas: { name: 'ATLAS', iconPath: 'assets/images/games/atlas.png', game: 'atlas' },
@@ -17,7 +17,7 @@ const DONATION_GAME_CARDS: Record<string, IDonationGame> = {
     templateUrl: './game-platform-selection.component.html',
     styleUrls: ['./game-platform-selection.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass]
+    imports: [CardComponent]
 })
 export class GamePlatformSelectionComponent implements OnInit {
   @Output() public gameSelected = new EventEmitter<IDonationGame>();

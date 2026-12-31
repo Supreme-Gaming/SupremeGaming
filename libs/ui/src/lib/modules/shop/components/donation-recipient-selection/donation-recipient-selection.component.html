@@ -15,22 +15,14 @@
   </p>
 
   <div class="donation-recipient-selection__search">
-    <div class="search-container" #searchContainer>
-      <input [formControl]="searchTerm" type="text" [placeholder]="searchPlaceholder" tabindex="0" />
-
-      <div [ngClass]="{hidden: (focused | async) === false}" #searchResultsContainer>
-        @if ((searchResults | async) ; as results) {
-          <div class="search-results" tabindex="0">
-            @for (result of results; track result) {
-              <div class="search-result" (click)="selectRecipient(result)">
-                <div class="search-result__name">
-                  {{ result.characterName }} ({{ result.tribeName }} &mdash; {{ result.mapName }})
-                </div>
-              </div>
-            }
-          </div>
-        }
-      </div>
+    <div class="search-container">
+      <supremegaming-combobox
+        [formControl]="searchTerm"
+        [placeholder]="searchPlaceholder"
+        [label]="searchPlaceholder"
+        [options]="recipientOptions"
+        (optionSelected)="selectRecipientById($event)"
+      ></supremegaming-combobox>
     </div>
   </div>
 </div>

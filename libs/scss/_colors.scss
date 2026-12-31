@@ -1,22 +1,31 @@
+@use "sass:color";
+
 $primary: #9effe9;
-$primary_lightened: lighten($primary, 5%);
-$primary_darkened: darken($primary, 5%);
+$primary_lightened: color.adjust($primary, $lightness: 5%, $space: hsl);
+$primary_darkened: color.adjust($primary, $lightness: -5%, $space: hsl);
 
 $secondary: #ff22e2;
 
 $support: #d5d7e4;
-$support_darkened: darken(
-  $color: $support,
-  $amount: 15%,
-);
+$support_darkened: color.adjust($support, $lightness: -15%, $space: hsl);
 
 $white: #ffffff;
 
 $base: #0f1121;
-$base_lightened: lighten($base, 5%);
-$base_darkened: darken($base, 5%);
+$base_lightened: color.adjust($base, $lightness: 5%, $space: hsl);
+$base_darkened: color.adjust($base, $lightness: -5%, $space: hsl);
 
-$base_focus: lighten($base_lightened, 15%);
+$base_focus: color.adjust($base_lightened, $lightness: 15%, $space: hsl);
 
 $success: #85f985;
 $failure: #ff3d00;
+
+$dark_06: #0f0f0f;
+$dark_10: #1a1a1a;
+$dark_12: #1f1f1f;
+$dark_15: #262626;
+$dark_20: #333333;
+$navbar_border: #1c1c21;
+$grey_40: #676665;
+$grey_50: #81807e;
+$grey_70: #b3b3b2;

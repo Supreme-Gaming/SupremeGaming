@@ -1,41 +1,17 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
-  <label>
-    Host
-    <select formControlName="host">
-      <option value="">Select a host</option>
-      @for (host of hosts; track host) {
-        <option [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
-      }
-    </select>
-  </label>
-  <label>
-    Port
-    <input formControlName="port" type="number" />
-  </label>
-  <label>
-    RCON port
-    <input formControlName="rconport" type="number" />
-  </label>
-  <label>
-    RCON password
-    <input formControlName="rconpass" type="password" />
-  </label>
-  <label>
-    Map name
-    <input formControlName="mapName" type="text" />
-  </label>
-  <label class="checkbox">
-    <input formControlName="shouldProcess" type="checkbox" />
-    Process game data
-  </label>
-  <label>
-    Server directory
-    <input formControlName="serverDirectory" type="text" />
-  </label>
-  <label>
-    Alternate directory
-    <input formControlName="serverAltDir" type="text" />
-  </label>
+  <supremegaming-select formControlName="host" label="Host">
+    <option value="">Host</option>
+    @for (host of hosts; track host) {
+      <option [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
+    }
+  </supremegaming-select>
+  <supremegaming-input formControlName="port" type="number" label="Port"></supremegaming-input>
+  <supremegaming-input formControlName="rconport" type="number" label="RCON port"></supremegaming-input>
+  <supremegaming-input formControlName="rconpass" type="password" label="RCON password"></supremegaming-input>
+  <supremegaming-input formControlName="mapName" type="text" label="Map name"></supremegaming-input>
+  <supremegaming-checkbox formControlName="shouldProcess" label="Process game data"></supremegaming-checkbox>
+  <supremegaming-input formControlName="serverDirectory" type="text" label="Server directory"></supremegaming-input>
+  <supremegaming-input formControlName="serverAltDir" type="text" label="Alternate directory"></supremegaming-input>
   <div class="form-actions">
     <supremegaming-button size="medium" variant="secondary" icon="close" (click)="cancel()">Cancel</supremegaming-button>
     <supremegaming-button type="submit" size="medium" [icon]="submitIcon" [disabled]="!canSubmit"

@@ -1,0 +1,48 @@
+@if (label) {
+  <fieldset class="field" [class.floated]="floated" [class.focused]="focused" [disabled]="disabled">
+    <legend [id]="labelId">{{ label }}</legend>
+    @if (type === 'textarea') {
+      <textarea
+        [value]="value"
+        [disabled]="disabled"
+        [attr.autocomplete]="autocomplete || null"
+        [attr.aria-labelledby]="labelId"
+        (input)="handleInput($event)"
+        (focus)="handleFocus()"
+        (blur)="handleBlur()"
+      ></textarea>
+    } @else {
+      <input
+        [type]="type"
+        [value]="value"
+        [disabled]="disabled"
+        [autofocus]="autofocus"
+        [attr.autocomplete]="autocomplete || null"
+        [attr.aria-labelledby]="labelId"
+        (input)="handleInput($event)"
+        (focus)="handleFocus()"
+        (blur)="handleBlur()"
+      />
+    }
+  </fieldset>
+} @else if (type === 'textarea') {
+  <textarea
+    [value]="value"
+    [placeholder]="placeholder"
+    [disabled]="disabled"
+    [attr.autocomplete]="autocomplete || null"
+    (input)="handleInput($event)"
+    (blur)="handleBlur()"
+  ></textarea>
+} @else {
+  <input
+    [type]="type"
+    [value]="value"
+    [placeholder]="placeholder"
+    [disabled]="disabled"
+    [autofocus]="autofocus"
+    [attr.autocomplete]="autocomplete || null"
+    (input)="handleInput($event)"
+    (blur)="handleBlur()"
+  />
+}

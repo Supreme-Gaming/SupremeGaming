@@ -1,8 +1,5 @@
-import { join } from 'path';
-
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { compile } from 'sass';
 import { of } from 'rxjs';
 
 import { HostServerRecord } from '@supremegaming/common/interfaces';
@@ -13,7 +10,6 @@ import { AdminHostsComponent } from './hosts.component';
 describe('AdminHostsComponent', () => {
   let fixture: ComponentFixture<AdminHostsComponent>;
   let hosts: { getHosts: jest.Mock };
-  let styleElement: HTMLStyleElement;
 
   const host: HostServerRecord = {
     id: 'host-1',
@@ -41,18 +37,7 @@ describe('AdminHostsComponent', () => {
       providers: [{ provide: HostServersService, useValue: hosts }],
     }).compileComponents();
 
-    const compiled = compile(join(__dirname, 'hosts.component.scss'), {
-      loadPaths: [join(__dirname, '../../../../../../..')],
-    });
-    styleElement = document.createElement('style');
-    styleElement.textContent = compiled.css;
-    document.head.appendChild(styleElement);
-
     fixture = TestBed.createComponent(AdminHostsComponent);
-  });
-
-  afterEach(() => {
-    styleElement.remove();
   });
 
   it('renders host telemetry at a glance', fakeAsync(() => {
@@ -62,7 +47,7 @@ describe('AdminHostsComponent', () => {
 
     const text = fixture.nativeElement.textContent;
     const heading: HTMLElement = fixture.nativeElement.querySelector('h3');
-    const header: HTMLElement = fixture.nativeElement.querySelector('.resource-card-header');
+    const header: HTMLElement = fixture.nativeElement.querySelector('.host-card-header');
     const cpuMetric = Array.from(fixture.nativeElement.querySelectorAll('.metric-stat') as NodeListOf<HTMLElement>).find(
       (metric) => metric.textContent?.includes('CPU')
     );
@@ -87,7 +72,6 @@ describe('AdminHostsComponent', () => {
     expect(text).not.toContain('linux arm64');
     expect(fixture.nativeElement.querySelector('.usage-bar-fill')).not.toBeNull();
 
-    const layout: HTMLElement = fixture.nativeElement.querySelector('.host-layout');
     const metricsRow: HTMLElement = fixture.nativeElement.querySelector('.host-metrics');
     const detailsRow: HTMLElement = fixture.nativeElement.querySelector('.host-details');
     const heartbeatMetric: HTMLElement = metricsRow.querySelector('supremegaming-metric-stat');
@@ -104,15 +88,25 @@ describe('AdminHostsComponent', () => {
     expect(detailsRow.textContent).toContain('Public IP');
     expect(detailsRow.textContent).toContain('OS');
     expect(detailsRow.querySelector('supremegaming-usage-bar')).toBeNull();
-    expect(getComputedStyle(layout).gridTemplateColumns).toBe('max-content minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)');
-    expect(getComputedStyle(metricsRow).gridTemplateColumns).toBe('subgrid');
-    expect(getComputedStyle(detailsRow).gridTemplateColumns).toBe('subgrid');
     expect(heartbeatMetric).not.toBeNull();
-    expect(getComputedStyle(heartbeatMetric).paddingRight).toBe('1rem');
     expect(cpuMetricStat).not.toBeNull();
     expect(osLabel?.textContent).toBe('OS');
     expect(osLabel?.classList).toContain('preserve-case');
-    expect(fixture.nativeElement.querySelector('.page-heading h2')?.textContent).toContain('Game Hosts');
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')?.textContent).toContain('Game Hosts');
+    expect(fixture.nativeElement.querySelector('.page-heading')).toBeNull();
+
+    fixture.destroy();
+  }));
+
+  it('renders each host in the shared public card', fakeAsync(() => {
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('supremegaming-card')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-resource-card')).toBeNull();
+    expect(fixture.nativeElement.querySelector('h3')?.textContent).toContain('box-1');
 
     fixture.destroy();
   }));

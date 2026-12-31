@@ -1,5 +1,5 @@
-@import 'libs/scss/mixins';
-@import 'libs/scss/colors';
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/colors' as *;
 
 table {
   width: 100%;
@@ -17,13 +17,13 @@ table {
 
   tr {
     &:not(:last-child) {
-      border-bottom: 1pt solid $base_lightened;
+      border-bottom: 1pt solid $dark_15;
     }
 
     @include transition(background 0.3s);
 
     &:hover {
-      background: $base_lightened;
+      background: $dark_12;
     }
   }
 

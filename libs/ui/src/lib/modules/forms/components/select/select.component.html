@@ -1,0 +1,22 @@
+@if (label) {
+  <fieldset class="field" [class.floated]="floated" [class.focused]="focused" [disabled]="disabled">
+    <legend [id]="labelId">{{ label }}</legend>
+    <ng-container [ngTemplateOutlet]="selectControl"></ng-container>
+  </fieldset>
+} @else {
+  <ng-container [ngTemplateOutlet]="selectControl"></ng-container>
+}
+
+<ng-template #selectControl>
+  <select
+    #nativeSelect
+    [value]="value"
+    [disabled]="disabled"
+    [attr.aria-labelledby]="label ? labelId : null"
+    (change)="handleChange($event)"
+    (focus)="handleFocus()"
+    (blur)="handleBlur()"
+  >
+    <ng-content></ng-content>
+  </select>
+</ng-template>

@@ -1,4 +1,4 @@
-@import 'libs/scss/colors';
+@use 'libs/scss/colors' as *;
 
 :host {
   display: block;
@@ -21,7 +21,7 @@
 
 .usage-bar-track {
   height: 0.35rem;
-  background: lighten($base_lightened, 8%);
+  background: $dark_15;
   overflow: hidden;
   border-radius: 999px;
 }

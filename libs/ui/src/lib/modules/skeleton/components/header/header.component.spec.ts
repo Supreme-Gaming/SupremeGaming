@@ -39,9 +39,10 @@ describe('HeaderComponent', () => {
     render();
 
     const page = `${window.location.origin}${window.location.pathname}${window.location.search}`;
-    const login: HTMLAnchorElement = fixture.nativeElement.querySelector('a[href*="/auth/steam"]');
+    const loginButton: HTMLElement = fixture.nativeElement.querySelector('supremegaming-button');
+    const login: HTMLAnchorElement = loginButton.querySelector('a[href*="/auth/steam"]');
 
-    expect(login.textContent).toContain('Login');
+    expect(loginButton.textContent).toContain('Login');
     expect(login.getAttribute('href')).toBe(`http://api/auth/steam?returnTo=${encodeURIComponent(page)}`);
   });
 

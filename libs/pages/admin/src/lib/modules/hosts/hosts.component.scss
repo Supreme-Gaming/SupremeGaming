@@ -1,29 +1,31 @@
-@import 'libs/scss/colors';
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/space' as *;
 
 :host {
   display: block;
-}
-
-.page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 1.15rem 0 0.9rem;
-
-  h2 {
-    margin: 0;
-  }
 }
 
 .empty-hosts {
   color: $support_darkened;
 }
 
+.host-card-header {
+  display: flex;
+  align-items: center;
+  gap: $space_xs;
+  margin-bottom: $space_sm;
+
+  h3 {
+    margin: 0;
+    color: $primary;
+    font-size: 0.95rem;
+  }
+}
+
 .host-layout {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.45rem 0.75rem;
+  gap: $space_xs $space_sm;
 }
 
 .host-metrics,
@@ -31,7 +33,7 @@
   display: grid;
   grid-template-columns: subgrid;
   grid-column: 1 / -1;
-  gap: 0.45rem 0.75rem;
+  gap: $space_xs $space_sm;
 }
 
 .host-metrics supremegaming-metric-stat:first-child {

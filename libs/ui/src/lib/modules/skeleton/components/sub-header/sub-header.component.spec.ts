@@ -1,24 +1,39 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubHeaderComponent } from './sub-header.component';
 
+@Component({
+  imports: [SubHeaderComponent],
+  template: `
+    <supremegaming-sub-header>
+      <div class="left-content">
+        <a href="/donate">Donate</a>
+        <a href="/donate/info">Donation System</a>
+      </div>
+    </supremegaming-sub-header>
+  `,
+})
+class SubHeaderHostComponent {}
+
 describe('SubHeaderComponent', () => {
-  let component: SubHeaderComponent;
-  let fixture: ComponentFixture<SubHeaderComponent>;
+  let fixture: ComponentFixture<SubHeaderHostComponent>;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({
-      imports: [SubHeaderComponent],
+    await TestBed.configureTestingModule({
+      imports: [SubHeaderHostComponent],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(SubHeaderComponent);
-    component = fixture.componentInstance;
+    fixture = TestBed.createComponent(SubHeaderHostComponent);
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('projects the section links into the sub-header navigation', () => {
+    const text = fixture.nativeElement.textContent;
+
+    expect(text).toContain('Donate');
+    expect(text).toContain('Donation System');
+    expect(fixture.nativeElement.querySelector('nav.sub-header')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('.left-content a').length).toBe(2);
   });
 });

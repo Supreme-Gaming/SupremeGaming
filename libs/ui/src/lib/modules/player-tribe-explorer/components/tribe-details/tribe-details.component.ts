@@ -8,6 +8,7 @@ import { TribesService } from '@supremegaming/data-access';
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
 import { RouterLink } from '@angular/router';
 import { PlayerTableComponent } from '../player-table/player-table.component';
+import { CardComponent } from '../../../layout/components/card/card.component';
 import { AsyncPipe } from '@angular/common';
 
 @Component({
@@ -15,7 +16,7 @@ import { AsyncPipe } from '@angular/common';
     templateUrl: './tribe-details.component.html',
     styleUrls: ['../player-details/player-details.component.scss', './tribe-details.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, PlayerTableComponent, AsyncPipe]
+    imports: [RouterLink, PlayerTableComponent, CardComponent, AsyncPipe]
 })
 export class TribeDetailsComponent extends AbstractResourceTableComponent<TribeLookup> implements OnInit {
   @Input()

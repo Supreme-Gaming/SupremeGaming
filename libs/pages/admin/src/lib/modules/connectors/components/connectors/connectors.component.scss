@@ -1,8 +1,22 @@
-@import 'libs/scss/colors';
-@import '../../styles/connectors.scss';
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/space' as *;
+@use '../../styles/connectors.scss' as *;
 
 :host {
   display: block;
+}
+
+.slot-card-header {
+  display: flex;
+  align-items: center;
+  gap: $space_xs;
+  margin-bottom: $space_sm;
+
+  h3 {
+    margin: 0;
+    color: $primary;
+    font-size: 0.95rem;
+  }
 }
 
 .slot-empty {
@@ -13,7 +27,7 @@
 .slot-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 0.45rem 0.75rem;
+  gap: $space_xs $space_sm;
 }
 
 .slot-actions {

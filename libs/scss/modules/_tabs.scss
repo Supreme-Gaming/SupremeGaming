@@ -1,5 +1,5 @@
-@import 'libs/scss/mixins';
-@import 'libs/scss/colors';
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/colors' as *;
 
 .tabs {
   @include flexbox();
@@ -8,7 +8,7 @@
 
   .tab {
     padding: 0.5rem 2rem;
-    color: darken($color: $support, $amount: 20%);
+    color: $grey_70;
     cursor: pointer;
     @include transition(color 0.3s);
 

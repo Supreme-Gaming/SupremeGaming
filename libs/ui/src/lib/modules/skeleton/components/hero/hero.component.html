@@ -1,0 +1,26 @@
+<div class="container12">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="hero-heading">
+        <h1>{{ headingLine1 }}</h1>
+
+        @if (headingLine2) {
+          <h1>{{ headingLine2 }}</h1>
+        }
+      </div>
+
+      <p>{{ body }}</p>
+    </div>
+
+    <div class="hero-card">
+      <img class="hero-card-image" [src]="imageSrc" [alt]="imageAlt" />
+      <div class="hero-card-tint"></div>
+
+      <span class="hero-card-tag">{{ imageTag }}</span>
+
+      <supremegaming-button variant="hero" icon="north_east" [routerLink]="imageCtaLink">
+        {{ imageCtaLabel }}
+      </supremegaming-button>
+    </div>
+  </section>
+</div>

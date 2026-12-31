@@ -1,0 +1,46 @@
+@use 'libs/scss/colors' as *;
+@use '../../styles/field' as *;
+@use '../../styles/floating-label' as *;
+
+@include floating-label-field;
+
+:host:not(:has(.field)) {
+  padding-top: 0;
+}
+
+:host > select {
+  @include field-chrome($dark_12, 1px solid $dark_15, 12px, $grey_50);
+  padding: 0.75rem 1rem;
+}
+
+.field select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: $dark_12;
+  background-color: $dark_12;
+  border: 0;
+  border-radius: 12px;
+  color: $support;
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.75rem 1rem;
+  border-right: 1rem solid transparent;
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:disabled {
+    opacity: 1;
+  }
+}
+
+.field:not(.floated) select {
+  color: transparent;
+}
+
+.field:not(.floated) option {
+  color: $support;
+}

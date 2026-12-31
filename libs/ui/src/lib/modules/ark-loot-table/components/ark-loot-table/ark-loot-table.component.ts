@@ -22,6 +22,7 @@ import {
 } from '@supremegaming/common/interfaces';
 import { ArkSupplyDropsService } from '@supremegaming/data-access';
 import { ArkLootCrateComponent } from '../ark-loot-crate/ark-loot-crate.component';
+import { InputComponent } from '../../../forms/components/input/input.component';
 import { AsyncPipe } from '@angular/common';
 
 @Component({
@@ -29,7 +30,7 @@ import { AsyncPipe } from '@angular/common';
     templateUrl: './ark-loot-table.component.html',
     styleUrls: ['./ark-loot-table.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, ArkLootCrateComponent, AsyncPipe]
+    imports: [ReactiveFormsModule, ArkLootCrateComponent, AsyncPipe, InputComponent]
 })
 export class ArkLootTableComponent implements OnInit {
   public itemDictionary: Observable<KeyedArkItemDictionary>;

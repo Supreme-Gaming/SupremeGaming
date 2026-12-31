@@ -1,0 +1,69 @@
+@if (virtualScroll) {
+  <div class="data-table virtual-table" [style.--columns]="columnTemplate">
+    <div class="data-table-header">
+      @if (showCount) {
+        <span>#</span>
+      }
+      @for (column of columns; track column.key) {
+        <span>{{ column.label }}</span>
+      }
+    </div>
+    <cdk-virtual-scroll-viewport
+      [itemSize]="rowHeight"
+      class="list-viewport"
+      (scrolledIndexChange)="onScrolledIndex($event)"
+    >
+      <div *cdkVirtualFor="let row of data; let i = index" class="data-table-row" (click)="onRowClick(row)">
+        @if (showCount) {
+          <span>{{ i + 1 }}.</span>
+        }
+        @for (column of columns; track column.key) {
+          <span>
+            @if (cellTemplate(column.key); as cell) {
+              <ng-container
+                [ngTemplateOutlet]="cell.template"
+                [ngTemplateOutletContext]="{ $implicit: row, index: i }"
+              ></ng-container>
+            } @else {
+              {{ cellValue(row, column.key) }}
+            }
+          </span>
+        }
+      </div>
+    </cdk-virtual-scroll-viewport>
+  </div>
+} @else {
+  <table class="data-table">
+    <thead>
+      <tr>
+        @if (showCount) {
+          <th>#</th>
+        }
+        @for (column of columns; track column.key) {
+          <th>{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of data; track row; let i = $index) {
+        <tr (click)="onRowClick(row)">
+          @if (showCount) {
+            <td>{{ i + 1 }}.</td>
+          }
+          @for (column of columns; track column.key) {
+            <td>
+              @if (cellTemplate(column.key); as cell) {
+                <ng-container
+                  [ngTemplateOutlet]="cell.template"
+                  [ngTemplateOutletContext]="{ $implicit: row, index: i }"
+                ></ng-container>
+              } @else {
+                {{ cellValue(row, column.key) }}
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}

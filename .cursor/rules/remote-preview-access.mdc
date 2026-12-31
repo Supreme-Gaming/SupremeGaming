@@ -1,0 +1,26 @@
+---
+description: Make local preview servers reachable from this remote workspace
+alwaysApply: true
+---
+
+# Remote preview access
+
+This workspace often runs in a remote container. A URL that works for the agent on `localhost` is not reachable from the user's machine.
+
+When starting a local preview, brainstorm companion, or any other HTTP server the user must open:
+
+- Bind `0.0.0.0`, not `127.0.0.1`.
+- If background processes get reaped, keep the server in the foreground and confirm the port is listening before sharing a URL.
+- Open the page in the Cursor IDE browser with `position: "side"` so the user can see it without leaving the IDE.
+- Also publish a canvas when the content is a mockup, diagram, or review artifact the user should inspect beside the chat.
+- Do not hand out a `localhost` URL as the only access path. If a companion URL is shared, say that the side browser or canvas is the reliable view.
+
+```bash
+# ❌ BAD
+start-server.sh --project-dir /workspaces/SupremeGaming --open
+# binds 127.0.0.1, backgrounds the process, then shares localhost
+
+# ✅ GOOD
+start-server.sh --project-dir /workspaces/SupremeGaming --host 0.0.0.0 --url-host localhost --foreground
+# then open the page in the IDE browser beside the chat
+```

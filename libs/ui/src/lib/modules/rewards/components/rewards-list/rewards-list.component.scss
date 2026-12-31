@@ -1,7 +1,7 @@
-@import 'libs/scss/mixins';
-@import 'libs/scss/colors';
-@import 'libs/scss/fonts';
-@import 'libs/scss/modules/search';
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/fonts' as *;
+@use 'libs/scss/modules/search' as *;
 
 .filters,
 .product-type-description,
@@ -15,7 +15,7 @@
   box-sizing: border-box;
 
   h2 {
-    border-bottom: 1pt solid $base_lightened;
+    border-bottom: 1pt solid $dark_15;
     padding-bottom: 0.5rem;
     padding-left: 1rem;
   }
@@ -29,12 +29,10 @@
 
   .product {
     margin: 0.5rem;
-    border: 1pt solid $base_lightened;
-    border-radius: 5pt;
+    padding: 0;
     @include flexbox();
     @include flex-direction(column);
     @include align-items(center);
-    @include transition(border-color 0.3s);
 
     .product-name,
     .product-description,
@@ -65,7 +63,7 @@
     }
 
     .product-description {
-      color: darken($color: $support, $amount: 15%);
+      color: $grey_70;
     }
 
     .product-price {
@@ -80,7 +78,7 @@
 
     .product-buy-info {
       width: 100%;
-      border-top: 1pt solid $base_lightened;
+      border-top: 1pt solid $dark_15;
       box-sizing: border-box;
       font-size: 0.9rem;
       @include flexbox();
@@ -102,14 +100,10 @@
         white-space: nowrap;
         padding-right: 0;
         font-size: 0.8rem;
-        color: $support_darkened;
+        color: $support;
         max-width: 80%;
         overflow: hidden;
       }
-    }
-
-    &:hover {
-      border-color: $base_focus;
     }
   }
 }

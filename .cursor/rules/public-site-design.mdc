@@ -1,0 +1,45 @@
+---
+description: Follow the redesigned public-site layout, surfaces, navigation, and 1140 grid.
+alwaysApply: true
+---
+
+# Public site design
+
+Match the redesigned public chrome in `libs/ui` skeleton components. Respect the 1140 grid in `libs/scss/_1140.scss`.
+
+## Surfaces
+
+- Page background is `$dark_06`.
+- Raised panels, the main nav, hero, sub-header, and public cards use `$dark_10`.
+- Public cards use `supremegaming-card` from `libs/ui`. The card surface is `$dark_10` with a `16px` radius. Hover and selected cards use `$dark_12`.
+- Cards, the main nav, hero, and sub-header use a halo outline: `1px solid $dark_15` with `outline-offset: 1px`.
+- Dropdown panels use `$dark_12` with a `$dark_15` border.
+- Public text fields use `supremegaming-input`. Donation recipient search uses `supremegaming-combobox`. Fields are filled `$dark_12` with a `1px solid $dark_15` border and `12px` radius. Focus uses `$primary`. Field type is `1rem`. Labeled fields use the legend as the placeholder. The label floats above the field only when the field has a value. The outline stays closed.
+
+## Radius
+
+- Main nav card: `16px`. Nav pills: `12px`.
+- Hero: `20px`. Hero card and `supremegaming-card`: `16px`. Sub-header: `12px`.
+- Status dots and icon buttons stay fully rounded.
+
+## Navigation
+
+- Main nav type is `0.875rem`, and `0.75rem` at `max-width: 1160px`.
+- Sub-header type matches that hierarchy and stays at or below the main nav size.
+- Inactive nav and sub-header labels use `$grey_50` or `$grey_40`. The selected route uses `$primary`.
+- Sub-header separator dots use `currentColor` so they match the adjacent label.
+- Public CTAs use `supremegaming-button`. Login is the default primary pill. Hero card actions use `variant="hero"`.
+- Utility icons such as copy and quantity steppers use `$grey_70`. Hover uses `$primary`. Play/join stays `$primary`.
+
+## Page stack
+
+- Header owns `$space_page_top` above the nav and `$space_stack` below it.
+- Hero and sub-header use `$space_stack` after themselves.
+- Page content below the sub-header starts after that stack. Do not add a second `$space_stack` on the first content block.
+- Clear the 1140 column `margin-bottom` on the header nav and on the column that wraps the sub-header so the grid does not add a second gap.
+
+## Do not
+
+- Restyle a public page with the admin `$base` / `0.45rem` language.
+- Make sub-header labels larger than the main nav.
+- Animate the sub-header as a marquee; it is static navigation.

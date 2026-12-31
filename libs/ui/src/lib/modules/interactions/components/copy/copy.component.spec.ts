@@ -21,4 +21,14 @@ describe('CopyComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('renders the copy control for the given text', () => {
+    component.text = 'play.supremegaming.gg';
+    fixture.detectChanges();
+
+    const copyButton: HTMLElement = fixture.nativeElement.querySelector('.copy-button');
+
+    expect(copyButton).not.toBeNull();
+    expect(copyButton.getAttribute('title')).toBe('Copy to clipboard');
+  });
 });

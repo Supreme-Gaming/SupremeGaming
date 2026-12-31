@@ -10,6 +10,25 @@ import { ConnectorsService } from '@supremegaming/data-access';
 
 import { AdminConnectorFormComponent } from './connector-form.component';
 
+function nativeField(root: HTMLElement, name: string): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement {
+  const host = root.querySelector(`[formcontrolname="${name}"]`);
+  const native = host?.querySelector('input, select, textarea') as
+    | HTMLInputElement
+    | HTMLSelectElement
+    | HTMLTextAreaElement
+    | null;
+
+  if (!native) {
+    throw new Error(`Missing native control for ${name}`);
+  }
+
+  return native;
+}
+
+function fieldValue(root: HTMLElement, name: string): string {
+  return nativeField(root, name).value;
+}
+
 describe('AdminConnectorFormComponent', () => {
   let fixture: ComponentFixture<AdminConnectorFormComponent>;
   let connectorsService: { get: jest.Mock; save: jest.Mock; test: jest.Mock };
@@ -58,12 +77,10 @@ describe('AdminConnectorFormComponent', () => {
   it('prefills ASE defaults when the connector is missing', async () => {
     await render();
 
-    expect((fixture.nativeElement.querySelector('[formcontrolname="host"]') as HTMLInputElement).value).toBe(
-      'host.docker.internal'
-    );
-    expect((fixture.nativeElement.querySelector('[formcontrolname="port"]') as HTMLInputElement).value).toBe('3307');
-    expect((fixture.nativeElement.querySelector('[formcontrolname="username"]') as HTMLInputElement).value).toBe('root');
-    expect((fixture.nativeElement.querySelector('[formcontrolname="database"]') as HTMLInputElement).value).toBe('shop');
+    expect(fieldValue(fixture.nativeElement, 'host')).toBe('host.docker.internal');
+    expect(fieldValue(fixture.nativeElement, 'port')).toBe('3307');
+    expect(fieldValue(fixture.nativeElement, 'username')).toBe('root');
+    expect(fieldValue(fixture.nativeElement, 'database')).toBe('shop');
   });
 
   it('prefills Atlas database shop', async () => {
@@ -73,7 +90,7 @@ describe('AdminConnectorFormComponent', () => {
     );
     await render();
 
-    expect((fixture.nativeElement.querySelector('[formcontrolname="database"]') as HTMLInputElement).value).toBe('shop');
+    expect(fieldValue(fixture.nativeElement, 'database')).toBe('shop');
   });
 
   it('prefills ASA database asa_shop', async () => {
@@ -83,9 +100,7 @@ describe('AdminConnectorFormComponent', () => {
     );
     await render();
 
-    expect((fixture.nativeElement.querySelector('[formcontrolname="database"]') as HTMLInputElement).value).toBe(
-      'asa_shop'
-    );
+    expect(fieldValue(fixture.nativeElement, 'database')).toBe('asa_shop');
   });
 
   it('keeps the password input write-only and empty', async () => {
@@ -93,14 +108,12 @@ describe('AdminConnectorFormComponent', () => {
     connectorsService.get.mockReturnValue(of(storedAsa));
     await render();
 
-    const password: HTMLInputElement = fixture.nativeElement.querySelector('[formcontrolname="password"]');
+    const password = nativeField(fixture.nativeElement, 'password') as HTMLInputElement;
 
     expect(password.type).toBe('password');
     expect(password.value).toBe('');
     expect(fixture.nativeElement.textContent).not.toContain('secret');
-    expect((fixture.nativeElement.querySelector('[formcontrolname="host"]') as HTMLInputElement).value).toBe(
-      'db.internal'
-    );
+    expect(fieldValue(fixture.nativeElement, 'host')).toBe('db.internal');
   });
 
   it('saves the connector', async () => {
@@ -217,9 +230,7 @@ describe('AdminConnectorFormComponent', () => {
     pending.complete();
     fixture.detectChanges();
 
-    expect((fixture.nativeElement.querySelector('[formcontrolname="host"]') as HTMLInputElement).value).toBe(
-      'db.internal'
-    );
+    expect(fieldValue(fixture.nativeElement, 'host')).toBe('db.internal');
     expect(save.disabled).toBe(false);
   });
 
@@ -233,5 +244,21 @@ describe('AdminConnectorFormComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Unable to decrypt stored connector');
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
     expect(connectorsService.save).not.toHaveBeenCalled();
+  });
+
+  it('renders the connector form in the card group and keeps actions in the form', async () => {
+    await render();
+
+    const actions: HTMLElement = fixture.nativeElement.querySelector('.form-actions');
+    const labels = Array.from(actions.querySelectorAll('supremegaming-button')).map((button: HTMLElement) =>
+      button.textContent?.replace(/\s+/g, ' ').trim()
+    );
+
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')?.textContent).toContain('ASE');
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header button')).toBeNull();
+    expect(labels[0]).toContain('Cancel');
+    expect(labels[1]).toContain('Test');
+    expect(labels[2]).toContain('Save');
   });
 });

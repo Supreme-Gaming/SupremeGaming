@@ -1,4 +1,7 @@
-@import 'libs/scss/colors';
+@use "sass:color";
+
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/mixins' as *;
 
 ::placeholder {
   /* Chrome, Firefox, Opera, Safari 10.1+ */
@@ -22,7 +25,7 @@ input {
   background-color: transparent;
   border: none;
   color: $support;
-  border-bottom: 2pt solid lighten($color: $base_lightened, $amount: 15%);
+  border-bottom: 2pt solid color.adjust($color: $base_lightened, $lightness: 15%, $space: hsl);
   font-size: inherit;
   @include transition(border-bottom 0.3s);
 
@@ -33,14 +36,9 @@ input {
   }
 }
 
-a.button,
-supremegaming-button .label {
-  padding: 0.85rem 1.25rem;
-}
-
-supremegaming-button,
 a.button {
   position: relative;
+  padding: 0.85rem 1.25rem;
   color: $primary;
   border: 2pt solid $primary;
   border-radius: 10pt;

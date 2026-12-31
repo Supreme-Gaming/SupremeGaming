@@ -1,5 +1,5 @@
-@import 'libs/scss/colors';
-@import 'libs/scss/mixins';
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/mixins' as *;
 
 :host {
   display: flex;
@@ -38,7 +38,7 @@
     }
 
     .with-border {
-      border: 1pt solid $base_lightened;
+      border: 1pt solid $dark_15;
     }
 
     .package-card__price {
@@ -68,14 +68,15 @@
       }
 
       .package-card-control {
-        color: $base_focus;
+        color: $grey_70;
         cursor: pointer;
         transition: color 0.3s, background 0.3s;
         height: 100%;
         @include no-select();
 
         &:hover {
-          background: $base_lightened;
+          color: $primary;
+          background: $dark_12;
         }
       }
 

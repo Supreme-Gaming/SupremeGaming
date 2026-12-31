@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "code-review-graph": {
+      "command": "/home/node/.venv/code-review-graph/bin/python3",
+      "args": [
+        "-P",
+        "-m",
+        "code_review_graph",
+        "serve"
+      ],
+      "cwd": "/workspaces/SupremeGaming",
+      "type": "stdio"
+    }
+  }
+}

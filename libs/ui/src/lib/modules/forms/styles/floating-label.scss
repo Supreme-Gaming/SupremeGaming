@@ -1,0 +1,64 @@
+@use 'libs/scss/colors' as *;
+
+@mixin floating-label-field {
+  :host {
+    display: block;
+    width: 100%;
+    padding-top: 0.85rem;
+  }
+
+  .field {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    min-inline-size: 0;
+    border: 1px solid $dark_15;
+    border-radius: 12px;
+    background: $dark_12;
+  }
+
+  .field.focused {
+    border-color: $primary;
+  }
+
+  .field:disabled {
+    opacity: 0.55;
+  }
+
+  legend {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: calc(100% - 2rem);
+    padding: 0;
+    color: $grey_50;
+    font-size: 1rem;
+    line-height: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: transparent;
+    pointer-events: none;
+    transition:
+      top 160ms ease,
+      transform 160ms ease,
+      font-size 160ms ease,
+      color 160ms ease;
+  }
+
+  .field.floated legend {
+    top: 0;
+    transform: translateY(calc(-100% - 0.4rem));
+    font-size: 0.7rem;
+  }
+
+  .field.floated.focused legend {
+    color: $primary;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    legend {
+      transition: none;
+    }
+  }
+}

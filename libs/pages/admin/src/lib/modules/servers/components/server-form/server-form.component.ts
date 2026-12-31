@@ -18,14 +18,14 @@ import { ArkServerFormComponent } from '../ark-server-form/ark-server-form.compo
 import { AtlasServerFormComponent } from '../atlas-server-form/atlas-server-form.component';
 import { AdminGame, AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
 import { CdkAccordion, CdkAccordionItem } from '@angular/cdk/accordion';
-import { ButtonComponent } from '@supremegaming/ui';
+import { ButtonComponent, CardGroupComponent, CardGroupHeaderComponent } from '@supremegaming/ui';
 
 @Component({
     selector: 'supremegaming-admin-server-form',
     templateUrl: './server-form.component.html',
     styleUrls: ['./server-form.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CdkAccordion, CdkAccordionItem, AtlasServerFormComponent, ButtonComponent, AdminGameTypeSelectComponent, ArkServerFormComponent]
+    imports: [CdkAccordion, CdkAccordionItem, AtlasServerFormComponent, ButtonComponent, CardGroupComponent, CardGroupHeaderComponent, AdminGameTypeSelectComponent, ArkServerFormComponent]
 })
 export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDestroy {
   @ViewChildren(AtlasServerFormComponent)

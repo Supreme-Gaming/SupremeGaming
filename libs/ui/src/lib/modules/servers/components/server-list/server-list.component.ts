@@ -20,8 +20,8 @@ export class ServerListComponent {
   @Input()
   public queryStatus = true;
 
-  @HostBinding('style.gridTemplateColumns')
-  public get gridColumns() {
-    return `repeat(${this.columnWidth || 3}, 1fr)`;
+  @HostBinding('style.--server-columns')
+  public get serverColumns() {
+    return `${this.columnWidth || 3}`;
   }
 }

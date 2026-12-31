@@ -1,11 +1,17 @@
 <form [formGroup]="form">
   <div class="search-container">
-    <input formControlName="search" type="text" [placeholder]="placeholder" autofocus />
+    <supremegaming-input
+      formControlName="search"
+      type="text"
+      [label]="label"
+      [placeholder]="placeholder"
+      [autofocus]="true"
+    ></supremegaming-input>
   </div>
 </form>
 
 @if (showResults) {
-  <div class="wire-container">
+  <supremegaming-card>
     @if (loading && rows.length === 0) {
       <p>Loading...</p>
     }
@@ -23,7 +29,7 @@
         (nearEnd)="loadMore()"
       ></supremegaming-tribe-table>
     }
-  </div>
+  </supremegaming-card>
 }
 
 <div class="search-feedback">

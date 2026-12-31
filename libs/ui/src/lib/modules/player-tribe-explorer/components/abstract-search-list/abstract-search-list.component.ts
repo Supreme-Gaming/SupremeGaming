@@ -24,6 +24,9 @@ export abstract class AbstractSearchListComponent<D> extends AbstractResourceTab
   @Input()
   public placeholder: string;
 
+  @Input()
+  public label = '';
+
   public form: UntypedFormGroup;
 
   public rows: Array<D> = [];

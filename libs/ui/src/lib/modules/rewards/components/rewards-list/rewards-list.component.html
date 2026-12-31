@@ -1,6 +1,12 @@
 <form [formGroup]="form">
   <div class="search-container">
-    <input formControlName="search" type="text" placeholder="Type to search for items or kits" autofocus />
+    <supremegaming-input
+      formControlName="search"
+      type="text"
+      label="Search for items or kits"
+      placeholder="Search for items or kits"
+      [autofocus]="true"
+    ></supremegaming-input>
   </div>
 </form>
 
@@ -12,7 +18,7 @@
     @if (rewards.length > 0 ) {
       <div class="products-list">
         @for (item of rewards; track item) {
-          <div class="product">
+          <supremegaming-card class="product" [hover]="true">
             <div class="product-section product-general-info">
               <p class="product-name">{{item.WebName}}</p>
               <div class="product-description">{{item.Description}}</div>
@@ -25,7 +31,7 @@
               <p class="product-buy-code">/buy {{item.SpawnCode}} 1</p>
               <supremegaming-copy class="copy-button" [text]="'/buy ' + item.SpawnCode + ' 1'"></supremegaming-copy>
             </div>
-          </div>
+          </supremegaming-card>
         }
       </div>
     } @else {
@@ -53,7 +59,7 @@
     @if (rewards.length > 0 ) {
       <div class="products-list">
         @for (item of rewards; track item) {
-          <div class="product">
+          <supremegaming-card class="product" [hover]="true">
             <div class="product-section product-general-info">
               <p class="product-name">{{item.WebName}}</p>
               <div class="product-description">{{item.Description}}</div>
@@ -66,7 +72,7 @@
               <p class="product-buy-code">/buykit {{item.SpawnCode}} 1</p>
               <supremegaming-copy class="copy-button" [text]="'/buykit ' + item.SpawnCode + ' 1'"></supremegaming-copy>
             </div>
-          </div>
+          </supremegaming-card>
         }
       </div>
     } @else {

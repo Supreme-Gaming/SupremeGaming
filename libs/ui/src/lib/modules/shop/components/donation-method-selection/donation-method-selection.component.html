@@ -1,6 +1,6 @@
 <div class="column12 content-section">
   <div class="donation-method-container">
-    <div class="donation-method wire-container">
+    <supremegaming-card class="donation-method">
       <h3>Patreon</h3>
       <img src="assets/images/patreon-fiery-coral.png" alt="Patreon Logo" />
       <p class="method-description">
@@ -10,11 +10,13 @@
       </p>
 
       <div class="cta">
-        <a href="https://www.patreon.com/supremegaming" target="_blank" class="button inline secondary">Go to Patreon</a>
+        <supremegaming-button href="https://www.patreon.com/supremegaming" target="_blank"
+          >Go to Patreon</supremegaming-button
+        >
       </div>
-    </div>
+    </supremegaming-card>
 
-    <div class="donation-method wire-container">
+    <supremegaming-card class="donation-method">
       <h3>PayPal</h3>
       <img src="assets/images/paypal-logo.svg" alt="PayPal Logo" />
       <p class="method-description">
@@ -24,10 +26,8 @@
       </p>
 
       <div class="cta">
-        <a [routerLink]="['one-time']" routerLinkActive="router-link-active" class="button inline secondary"
-          >Donate with PayPal</a
-        >
+        <supremegaming-button [routerLink]="['one-time']">Donate with PayPal</supremegaming-button>
       </div>
-    </div>
+    </supremegaming-card>
   </div>
 </div>

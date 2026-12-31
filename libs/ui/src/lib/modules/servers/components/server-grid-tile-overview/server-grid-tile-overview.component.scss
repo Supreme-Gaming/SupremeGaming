@@ -1,6 +1,6 @@
-@import 'libs/scss/mixins';
-@import 'libs/scss/colors';
-@import 'libs/scss/modules/servers/server-status';
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/modules/servers/server-status' as *;
 
 :host {
   position: relative;

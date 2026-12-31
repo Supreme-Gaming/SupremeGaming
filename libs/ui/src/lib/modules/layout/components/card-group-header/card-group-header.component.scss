@@ -1,0 +1,45 @@
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/space' as *;
+
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space_md;
+  position: sticky;
+  top: 1rem;
+  z-index: 1;
+  padding: $space_md $space_xl;
+  overflow: visible;
+  background: $dark_10;
+  border-radius: 16px;
+
+  // Cover the 1rem sticky offset so scrolled body content cannot paint above the header.
+  &::before {
+    content: '';
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 1rem;
+    background: $dark_06;
+    pointer-events: none;
+  }
+
+  &.stuck::before {
+    display: block;
+  }
+}
+
+h2 {
+  margin: 0;
+}
+
+.card-group-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space_xs;
+  margin-left: auto;
+}

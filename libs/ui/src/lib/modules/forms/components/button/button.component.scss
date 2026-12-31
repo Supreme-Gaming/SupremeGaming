@@ -1,38 +1,77 @@
-@import 'libs/scss/mixins';
-@import 'libs/scss/modules/forms';
-@import 'libs/scss/colors';
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/fonts' as *;
+@use 'libs/scss/space' as *;
 
 :host {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: $primary;
+  color: $dark_06;
+  font-family: $nav_font_family;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 1;
+  cursor: pointer;
+  @include transition(color 0.3s, background 0.3s);
+
   .label {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: $space_xs;
+    padding: 0.875rem 1.25rem;
   }
 
   .material-icons {
     font-size: 1.15rem;
+    line-height: 1;
   }
 
-  a {
+  a,
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    opacity: 0;
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 100%;
-    width: 100%;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-decoration: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  &:hover {
+    background: $primary_lightened;
   }
 }
 
+:host.flex {
+  display: flex;
+}
+
+:host.block {
+  display: flex;
+  width: 100%;
+}
+
 :host.compact {
-  margin: 0;
-  border-radius: 0.45rem;
-  border-width: 1pt;
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 0.75rem;
 
   .label {
-    padding: 0.4rem 0.7rem;
+    padding: $space_xs $space_sm;
   }
 
   .material-icons {
@@ -41,26 +80,49 @@
 }
 
 :host.medium {
-  margin: 0;
-  border-radius: 0.45rem;
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 0.875rem;
 
   .label {
-    padding: 0.55rem 0.9rem;
+    padding: $space_sm $space_md;
   }
 }
 
-:host.inline.secondary,
-:host.flex.secondary,
-:host.block.secondary {
-  color: $support;
-  border-color: $support;
-  background: transparent;
+:host.variant-secondary {
+  background: $dark_06;
+  color: $grey_50;
 
   &:hover {
-    background: $support;
-    color: $base;
+    background: $dark_06;
+    color: $primary_lightened;
+  }
+}
+
+:host.variant-hero {
+  background: transparent;
+  color: $white;
+  font-size: 1rem;
+  font-weight: 400;
+  border-radius: 0;
+
+  .label {
+    gap: $space_xs;
+    padding: 0;
+  }
+
+  .material-icons {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: $space_xs;
+    color: $dark_06;
+    font-size: 1.25rem;
+    background: $white;
+    border-radius: 100px;
+  }
+
+  &:hover {
+    background: transparent;
+    color: $white;
   }
 }
 

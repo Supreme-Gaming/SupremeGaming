@@ -1,4 +1,4 @@
-@import 'libs/scss/mixins';
+@use 'libs/scss/mixins' as *;
 
 :host {
   padding: 1.5rem 0.7rem;

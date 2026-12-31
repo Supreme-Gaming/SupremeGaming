@@ -52,6 +52,14 @@ describe('PlayerSearchListComponent', () => {
     expect(playersService.searchPlayersForGame).not.toHaveBeenCalled();
   });
 
+  it('uses the shared public card component for search results', () => {
+    playersService.searchPlayers.mockReturnValue(of([player('p1')]));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('supremegaming-card')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.wire-container')).toBeNull();
+  });
+
   it('pages atlas players when the search term is empty', () => {
     fixture.detectChanges();
 
@@ -71,5 +79,25 @@ describe('PlayerSearchListComponent', () => {
     expect(playersService.searchPlayers).toHaveBeenNthCalledWith(1, 'atlas', '', 0);
     expect(playersService.searchPlayers).toHaveBeenNthCalledWith(2, 'atlas', '', SEARCH_PAGE_LIMIT);
     expect(component.rows).toHaveLength(SEARCH_PAGE_LIMIT + 1);
+  });
+
+  it('renders the shared search input', () => {
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('supremegaming-input input') as HTMLInputElement;
+
+    expect(input).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('form > div.search-container > input')).toBeNull();
+  });
+
+  it('renders the search label', () => {
+    component.label = 'Search Ark players by character name, steam name, steam id, player id, etc.';
+    component.placeholder = 'Search Ark players by character name, steam name, steam id, player id, etc.';
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('legend').textContent).toContain(
+      'Search Ark players by character name, steam name, steam id, player id, etc.'
+    );
+    expect(fixture.nativeElement.querySelector('input').hasAttribute('placeholder')).toBe(false);
   });
 });

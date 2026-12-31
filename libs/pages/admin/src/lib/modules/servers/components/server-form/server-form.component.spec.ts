@@ -16,6 +16,25 @@ import { AtlasServerFormComponent } from '../atlas-server-form/atlas-server-form
 import { AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
 import { AdminServerFormComponent } from './server-form.component';
 
+function nativeField(root: HTMLElement, name: string): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement {
+  const host = root.querySelector(`[formcontrolname="${name}"]`);
+  const native = host?.querySelector('input, select, textarea') as
+    | HTMLInputElement
+    | HTMLSelectElement
+    | HTMLTextAreaElement
+    | null;
+
+  if (!native) {
+    throw new Error(`Missing native control for ${name}`);
+  }
+
+  return native;
+}
+
+function fieldValue(root: HTMLElement, name: string): string {
+  return nativeField(root, name).value;
+}
+
 describe('AdminServerFormComponent', () => {
   let fixture: ComponentFixture<AdminServerFormComponent>;
   let gameServers: { getAdminServer: jest.Mock; createServer: jest.Mock; createServers: jest.Mock; updateServer: jest.Mock };
@@ -136,7 +155,7 @@ describe('AdminServerFormComponent', () => {
     fixture.componentInstance.selectGame('ark-ascended');
     fixture.detectChanges();
 
-    const host: HTMLSelectElement = fixture.nativeElement.querySelector('[formcontrolname="host"]');
+    const host = nativeField(fixture.nativeElement, 'host') as HTMLSelectElement;
     const submit: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
 
     expect(host.disabled).toBe(true);
@@ -148,8 +167,8 @@ describe('AdminServerFormComponent', () => {
     routeId = 'server-1';
     await render();
 
-    const rconpass: HTMLInputElement = fixture.nativeElement.querySelector('[formcontrolname="rconpass"]');
-    const directory: HTMLInputElement = fixture.nativeElement.querySelector('[formcontrolname="serverDirectory"]');
+    const rconpass = nativeField(fixture.nativeElement, 'rconpass') as HTMLInputElement;
+    const directory = nativeField(fixture.nativeElement, 'serverDirectory') as HTMLInputElement;
 
     expect(gameServers.getAdminServer).toHaveBeenCalledWith('server-1');
     expect(fixture.nativeElement.textContent).toContain('Edit game server');
@@ -194,13 +213,17 @@ describe('AdminServerFormComponent', () => {
     fixture.componentInstance.selectGame('ark-ascended');
     fixture.detectChanges();
 
-    const headingCancel = fixture.nativeElement.querySelector('.page-heading .cancel, .page-heading button');
+    const headerCancel = fixture.nativeElement.querySelector(
+      'supremegaming-card-group-header .cancel, supremegaming-card-group-header button'
+    );
     const actions: HTMLElement = fixture.nativeElement.querySelector('.form-actions');
     const labels = Array.from(actions.querySelectorAll('supremegaming-button')).map((button: HTMLElement) =>
       button.textContent?.replace(/\s+/g, ' ').trim()
     );
 
-    expect(headingCancel).toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')?.textContent).toContain('Add game server');
+    expect(headerCancel).toBeNull();
     expect(labels[0]).toContain('Cancel');
     expect(labels[1]).toContain('Create server');
     expect(actions.querySelector('supremegaming-button.medium')).not.toBeNull();
@@ -214,6 +237,9 @@ describe('AdminServerFormComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Import Atlas servers');
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')?.textContent).toContain(
+      'Import Atlas servers'
+    );
     expect(fixture.nativeElement.querySelector('supremegaming-admin-game-type-select')).toBeNull();
     expect(fixture.nativeElement.querySelectorAll('supremegaming-atlas-server-form')).toHaveLength(2);
     expect(fixture.nativeElement.querySelector('supremegaming-atlas-server-form .form-actions')).toBeNull();
@@ -237,6 +263,25 @@ describe('AdminServerFormComponent', () => {
     expect(headers[1]).toContain('B3');
     expect(headers[1]).toContain('57518');
     expect(fixture.nativeElement.querySelector('[data-import-accordion-body]')?.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('expands and collapses an import draft accordion', async () => {
+    importQuery = 'atlas';
+    await render();
+    importSession.setDrafts(drafts);
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    const header: HTMLButtonElement = fixture.nativeElement.querySelector('[data-import-accordion-header]');
+    const body: HTMLElement = fixture.nativeElement.querySelector('[data-import-accordion-body]');
+
+    header.click();
+    fixture.detectChanges();
+    expect(body.hidden).toBe(false);
+
+    header.click();
+    fixture.detectChanges();
+    expect(body.hidden).toBe(true);
   });
 
   it('keeps import Save disabled until every form is valid', async () => {
@@ -300,8 +345,8 @@ describe('AdminServerFormComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Add game server');
-    expect((fixture.nativeElement.querySelector('[formcontrolname="mapName"]') as HTMLInputElement).value).toBe('A1');
-    expect((fixture.nativeElement.querySelector('[formcontrolname="port"]') as HTMLInputElement).value).toBe('57500');
+    expect(fieldValue(fixture.nativeElement, 'mapName')).toBe('A1');
+    expect(fieldValue(fixture.nativeElement, 'port')).toBe('57500');
   });
 
   it('persists import form edits across a later add-page load', async () => {
@@ -321,9 +366,28 @@ describe('AdminServerFormComponent', () => {
     fixture.componentInstance.ngOnInit();
     fixture.detectChanges();
 
-    expect((fixture.nativeElement.querySelector('[formcontrolname="rconpass"]') as HTMLInputElement).value).toBe(
-      'kept-secret'
-    );
+    expect(fieldValue(fixture.nativeElement, 'rconpass')).toBe('kept-secret');
+  });
+
+  it('restores a cleared optional Atlas Redis port as empty rather than 0', async () => {
+    importQuery = 'atlas';
+    await render();
+    importSession.setDrafts(drafts);
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    const atlasRedisPort = nativeField(fixture.nativeElement, 'atlasRedisPort') as HTMLInputElement;
+    atlasRedisPort.value = '';
+    atlasRedisPort.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(importSession.getDrafts()[0].atlasRedisPort).toBeNull();
+
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    expect(fieldValue(fixture.nativeElement, 'atlasRedisPort')).toBe('');
+    expect(fieldValue(fixture.nativeElement, 'atlasRedisPort')).not.toBe('0');
   });
 
   it('clears stored drafts only after cancel', async () => {

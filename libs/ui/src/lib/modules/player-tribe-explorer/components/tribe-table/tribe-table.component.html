@@ -1,68 +1,16 @@
-@if (virtualScroll) {
-  <div class="virtual-table" [style.--columns]="columnTemplate">
-    <div class="virtual-header">
-      @if (showCount) {
-        <span>#</span>
-      }
-      @for (title of columnLabels; track title) {
-        <span>{{ title }}</span>
-      }
-    </div>
-    <cdk-virtual-scroll-viewport [itemSize]="rowHeight" class="list-viewport" (scrolledIndexChange)="onScrolledIndex($event)">
-      <div *cdkVirtualFor="let tribe of data; let i = index" class="virtual-row">
-        @if (showCount) {
-          <span>{{ i + 1 }}.</span>
-        }
-        @if (columnsVisible | includes : 'name') {
-          <span>
-            @if (tribe.id) {
-              <a [routerLink]="[tribeDetailsRoute, tribe.id]">{{ tribe.name }}</a>
-            }
-          </span>
-        }
-        @if (columnsVisible | includes : 'memberCount') {
-          <span>{{ tribe.memberCount ?? tribe.members.length }}</span>
-        }
-        @if (columnsVisible | includes : 'mapName') {
-          <span>{{ tribe.mapName }}</span>
-        }
-      </div>
-    </cdk-virtual-scroll-viewport>
-  </div>
-} @else {
-  <table>
-    <thead>
-      <tr>
-        @if (showCount) {
-          <th>#</th>
-        }
-        @for (title of columnLabels; track title) {
-          <th>{{ title }}</th>
-        }
-      </tr>
-    </thead>
-    <tbody>
-      @for (tribe of data; track tribe; let i = $index) {
-        <tr>
-          @if (showCount) {
-            <td><span class="character-count">{{ i + 1 }}.</span></td>
-          }
-          @if (columnsVisible | includes : 'name') {
-            <td class="name-and-avatar">
-              @if (tribe.id) {
-                <a [routerLink]="[tribeDetailsRoute, tribe.id]" routerLinkActive="router-link-active">{{ tribe.name }}</a>
-              }
-            </td>
-          }
-          @if (columnsVisible | includes : 'memberCount') {
-            <td>{{ tribe.memberCount ?? tribe.members.length }}</td>
-          }
-          @if (columnsVisible | includes : 'mapName') {
-            <td>{{ tribe.mapName }}</td>
-          }
-        </tr>
-      }
-    </tbody>
-  </table>
-}
-
+<supremegaming-data-table
+  [data]="data"
+  [columns]="tableColumns"
+  [showCount]="showCount"
+  [virtualScroll]="virtualScroll"
+  (nearEnd)="nearEnd.emit()"
+>
+  <ng-template supremegamingDataTableCell="name" let-tribe>
+    @if (tribe.id) {
+      <a [routerLink]="[tribeDetailsRoute, tribe.id]">{{ tribe.name }}</a>
+    }
+  </ng-template>
+  <ng-template supremegamingDataTableCell="memberCount" let-tribe>
+    {{ tribe.memberCount ?? tribe.members.length }}
+  </ng-template>
+</supremegaming-data-table>

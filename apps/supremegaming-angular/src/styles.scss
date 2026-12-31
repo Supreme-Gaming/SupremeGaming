@@ -1,15 +1,17 @@
-// Imports
-@import '@angular/cdk/overlay-prebuilt.css';
-@import 'libs/scss/1140';
-@import 'libs/scss/mixins';
-@import 'libs/scss/dom_flexbox';
-@import 'libs/scss/spacing';
-@import 'libs/scss/colors';
-@import 'libs/scss/fonts';
+@use "sass:color";
 
-@import 'libs/scss/modules/tabs';
-@import 'libs/scss/modules/search';
-@import 'libs/scss/modules/tables';
+// Imports
+@use '@angular/cdk/overlay-prebuilt.css';
+@use 'libs/scss/1140' as *;
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/dom_flexbox' as *;
+@use 'libs/scss/spacing' as *;
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/fonts' as *;
+
+@use 'libs/scss/modules/tabs' as *;
+@use 'libs/scss/modules/search' as *;
+@use 'libs/scss/modules/tables' as *;
 
 // GLobal styles
 html {
@@ -19,7 +21,7 @@ html {
   line-height: 1.6;
   letter-spacing: 0.2px;
   color: $support;
-  background: $base;
+  background: $dark_06;
 }
 
 body {
@@ -105,7 +107,7 @@ ol {
 }
 
 code {
-  background: lighten($base_lightened, 20%);
+  background: color.adjust($base_lightened, $lightness: 20%, $space: hsl);
   padding: 0.2rem 0.6rem;
   margin-left: 0.25rem;
   margin-right: 0.25rem;
@@ -138,26 +140,53 @@ section.root {
 //
 .right-content,
 .left-content {
-  color: $support;
+  color: $grey_40;
 
   @include flexbox();
   @include flex-direction(row);
+  @include align-items(center);
+  @include flex-wrap(wrap);
+  gap: 0.75rem 1.25rem;
 
   a {
-    font-weight: 300;
-    color: inherit;
-    padding: 0.75rem 0.75rem;
-    font-size: 0.9rem;
+    @include flexbox();
+    @include flex-direction(row);
+    @include align-items(center);
+    gap: 1.25rem;
+    font-family: $nav_font_family;
+    font-weight: 500;
+    color: $grey_40;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: transparent;
     @include transition(color 0.3s);
 
+    @media only screen and (max-width: 1160px) {
+      font-size: 0.75rem;
+    }
+
+    &:not(:last-child)::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      background: currentColor;
+      border-radius: 50%;
+    }
+
     &.active-sub-menu {
-      color: $white;
-      border-bottom: 2pt solid $primary_lightened;
-      font-weight: 500;
+      color: $primary;
     }
 
     &:hover {
-      color: $white;
+      color: $primary_lightened;
+    }
+
+    &.active-sub-menu:hover {
+      color: $primary;
     }
   }
 }
@@ -225,23 +254,6 @@ section.root {
   100% {
     -webkit-transform: rotate(360deg);
     transform: rotate(360deg);
-  }
-}
-
-.wire-container {
-  padding: 1.25rem 1.5rem;
-  border: 1pt solid $base_lightened;
-  border-radius: 5pt;
-  transition: border-color 0.25s;
-
-  &.lit {
-    border-color: $base_focus;
-  }
-
-  &.hover-light {
-    &:hover {
-      border-color: $base_focus;
-    }
   }
 }
 

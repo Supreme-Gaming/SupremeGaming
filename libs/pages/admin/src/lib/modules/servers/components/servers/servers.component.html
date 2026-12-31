@@ -1,36 +1,23 @@
-<div class="page-heading">
-  <h2>Game Servers</h2>
-  <div class="page-actions">
+<supremegaming-card-group>
+  <supremegaming-card-group-header title="Game Servers">
     <supremegaming-button size="compact" variant="secondary" icon="upload" (click)="openImport()"
       >Import</supremegaming-button
-      >
-      <supremegaming-button size="compact" icon="add" [routerLink]="['/admin/servers/new']">Add</supremegaming-button>
-    </div>
-  </div>
+    >
+    <supremegaming-button size="compact" icon="add" [routerLink]="['/admin/servers/new']">Add</supremegaming-button>
+  </supremegaming-card-group-header>
 
   @if (servers.length === 0) {
     <p>No registered game servers.</p>
   }
 
   @if (servers.length > 0) {
-    <table class="server-table">
-      <thead>
-        <tr>
-          <th>Map</th>
-          <th>Game</th>
-          <th>Port</th>
-          <th>Host</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (server of servers; track server) {
-          <tr (click)="editServer(server.id)">
-            <td>{{ server.mapName || 'Unset' }}</td>
-            <td>{{ server.game }}</td>
-            <td>{{ server.port }}</td>
-            <td>{{ hostLabel(server.host) }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
+    <supremegaming-data-table [data]="servers" [columns]="columns" (rowClick)="editServerRow($event)">
+      <ng-template supremegamingDataTableCell="mapName" let-server>
+        {{ server.mapName || 'Unset' }}
+      </ng-template>
+      <ng-template supremegamingDataTableCell="host" let-server>
+        {{ hostLabel(server.host) }}
+      </ng-template>
+    </supremegaming-data-table>
   }
+</supremegaming-card-group>

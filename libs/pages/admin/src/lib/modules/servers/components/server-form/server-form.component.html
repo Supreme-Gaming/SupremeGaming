@@ -1,83 +1,84 @@
-<div class="page-heading">
-  <h2>{{ isImport ? 'Import Atlas servers' : isCreate ? 'Add game server' : 'Edit game server' }}</h2>
-</div>
+<supremegaming-card-group>
+  <supremegaming-card-group-header
+    [title]="isImport ? 'Import Atlas servers' : isCreate ? 'Add game server' : 'Edit game server'"
+  ></supremegaming-card-group-header>
 
-@if (isImport) {
-  <div class="import-accordion" cdkAccordion multi>
-    @for (draft of importDrafts; track draft; let index = $index) {
-      <div
-        class="import-accordion-item"
-        data-import-accordion-item
-        cdkAccordionItem
-        #accordionItem="cdkAccordionItem"
-        [class.alt]="index % 2 === 1"
-        >
-        <button type="button" class="import-accordion-header" data-import-accordion-header (click)="accordionItem.toggle()">
-          <span>{{ draft.mapName }} · {{ draft.port }}</span>
-          <span class="material-icons">{{ accordionItem.expanded ? 'expand_less' : 'expand_more' }}</span>
-        </button>
-        <div class="import-accordion-body" data-import-accordion-body [hidden]="!accordionItem.expanded">
-          <supremegaming-atlas-server-form
-            [hosts]="hosts"
-            [draft]="draft"
-            [hideActions]="true"
-            [disabled]="!canSave"
-          ></supremegaming-atlas-server-form>
+  @if (isImport) {
+    <div class="import-accordion" cdkAccordion multi>
+      @for (draft of importDrafts; track draft) {
+        <div
+          class="import-accordion-item"
+          data-import-accordion-item
+          cdkAccordionItem
+          #accordionItem="cdkAccordionItem"
+          >
+          <button type="button" class="import-accordion-header" data-import-accordion-header (click)="accordionItem.toggle()">
+            <span>{{ draft.mapName }} · {{ draft.port }}</span>
+            <span class="material-icons">{{ accordionItem.expanded ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+          <div class="import-accordion-body" data-import-accordion-body [hidden]="!accordionItem.expanded">
+            <supremegaming-atlas-server-form
+              [hosts]="hosts"
+              [draft]="draft"
+              [hideActions]="true"
+              [disabled]="!canSave"
+            ></supremegaming-atlas-server-form>
+          </div>
         </div>
-      </div>
+      }
+    </div>
+    <div class="form-actions">
+      <supremegaming-button size="medium" variant="secondary" icon="close" (click)="cancel()">Cancel</supremegaming-button>
+      <supremegaming-button
+        data-import-save
+        size="medium"
+        icon="save"
+        [disabled]="!canSaveImport"
+        (click)="saveImportedServers()"
+        >
+        Save servers
+      </supremegaming-button>
+    </div>
+  } @else {
+    @if (isCreate) {
+      <supremegaming-admin-game-type-select
+        [value]="selectedGame"
+        (valueChange)="selectGame($event)"
+      ></supremegaming-admin-game-type-select>
     }
-  </div>
-  <div class="form-actions">
-    <supremegaming-button size="medium" variant="secondary" icon="close" (click)="cancel()">Cancel</supremegaming-button>
-    <supremegaming-button
-      data-import-save
-      size="medium"
-      icon="save"
-      [disabled]="!canSaveImport"
-      (click)="saveImportedServers()"
-      >
-      Save servers
-    </supremegaming-button>
-  </div>
-} @else {
-  @if (isCreate) {
-    <supremegaming-admin-game-type-select
-      [value]="selectedGame"
-      (valueChange)="selectGame($event)"
-    ></supremegaming-admin-game-type-select>
+    @if (selectedGame === 'ark-ascended' || selectedGame === 'ark-evolved') {
+      <supremegaming-ark-server-form
+        [game]="arkGame"
+        [hosts]="hosts"
+        [server]="server"
+        [restoredValues]="createValues"
+        [disabled]="!canSave"
+        [submitLabel]="isCreate ? 'Create server' : 'Save server'"
+        (submitted)="saveServer($event)"
+        (cancelled)="cancel()"
+      ></supremegaming-ark-server-form>
+    }
+    @if (selectedGame === 'atlas') {
+      <supremegaming-atlas-server-form
+        [hosts]="hosts"
+        [server]="server"
+        [restoredValues]="createValues"
+        [disabled]="!canSave"
+        [submitLabel]="isCreate ? 'Create server' : 'Save server'"
+        (submitted)="saveServer($event)"
+        (cancelled)="cancel()"
+      ></supremegaming-atlas-server-form>
+    }
   }
-  @if (selectedGame === 'ark-ascended' || selectedGame === 'ark-evolved') {
-    <supremegaming-ark-server-form
-      [game]="arkGame"
-      [hosts]="hosts"
-      [server]="server"
-      [restoredValues]="createValues"
-      [disabled]="!canSave"
-      [submitLabel]="isCreate ? 'Create server' : 'Save server'"
-      (submitted)="saveServer($event)"
-      (cancelled)="cancel()"
-    ></supremegaming-ark-server-form>
-  }
-  @if (selectedGame === 'atlas') {
-    <supremegaming-atlas-server-form
-      [hosts]="hosts"
-      [server]="server"
-      [restoredValues]="createValues"
-      [disabled]="!canSave"
-      [submitLabel]="isCreate ? 'Create server' : 'Save server'"
-      (submitted)="saveServer($event)"
-      (cancelled)="cancel()"
-    ></supremegaming-atlas-server-form>
-  }
-}
 
 
-@if (sessionReady && !canSave) {
-  <p>
-    {{ isCreate ? 'Creating a server requires the server.create permission.' : 'Editing a server requires the server.update
-    permission.' }}
-  </p>
-}
-@if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
-}
+  @if (sessionReady && !canSave) {
+    <p>
+      {{ isCreate ? 'Creating a server requires the server.create permission.' : 'Editing a server requires the server.update
+      permission.' }}
+    </p>
+  }
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+</supremegaming-card-group>

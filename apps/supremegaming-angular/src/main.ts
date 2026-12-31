@@ -14,7 +14,14 @@ import { environment } from './environments/environment';
 
 WebFont.load({
   google: {
-    families: ['Material Icons', 'Material Icons Outlined', 'Poppins:300,400,500', 'Public Sans:300,400,500,600'],
+    families: [
+      'Material Icons',
+      'Material Icons Outlined',
+      'Poppins:300,400,500',
+      'Public Sans:300,400,500,600',
+      'Roboto Flex:400,500,600',
+      'Roboto Mono:400,500',
+    ],
   },
   custom: {
     families: ['Marvin Visions'],

@@ -1,29 +1,61 @@
-@import 'libs/scss/mixins';
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/fonts' as *;
+@use 'libs/scss/space' as *;
 
 :host {
+  display: block;
   text-align: center;
 }
 
 .donation-method-container {
   @include flexbox();
   @include flex-direction(row);
-  @include justify-content(space-around);
-  margin: 2rem 0;
+  @include align-items(stretch);
+  gap: $space_xl;
+}
 
-  .donation-method {
-    @include flex(1);
-    max-width: 42.5%;
+.donation-method {
+  @include flexbox();
+  @include flex-direction(column);
+  @include align-items(center);
+  @include flex(1);
+  min-width: 0;
 
-    h3 {
-      font-weight: 600;
-      text-decoration: underline;
-      margin-bottom: 0.75rem;
-    }
+  h3 {
+    margin: 0;
+    color: $support;
+    font-family: $display_font_family;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    text-transform: uppercase;
   }
+}
+
+.method-description {
+  @include flex(1);
+  margin: 0;
+  color: $grey_70;
+  font-family: $primary_font_family;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.cta {
+  margin-top: $space_lg;
 }
 
 img {
   max-height: 2.75rem;
   max-width: 12.5rem;
-  margin: 1.5rem;
+  margin: $space_xl 0;
+}
+
+@media only screen and (max-width: 767px) {
+  .donation-method-container {
+    @include flex-direction(column);
+  }
 }

@@ -49,7 +49,12 @@ describe('AdminServersComponent', () => {
   it('lists map name, game type, port, and host in a table', () => {
     const text = fixture.nativeElement.textContent;
 
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')?.textContent).toContain('Game Servers');
+    expect(fixture.nativeElement.querySelector('supremegaming-card')).toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-data-table')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('table')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('cdk-virtual-scroll-viewport')).toBeNull();
     expect(text).toContain('TheIsland_WP');
     expect(text).toContain('ark-ascended');
     expect(text).toContain('7777');
@@ -62,22 +67,24 @@ describe('AdminServersComponent', () => {
     const router = TestBed.inject(Router);
     jest.spyOn(router, 'navigate').mockResolvedValue(true);
 
-    fixture.nativeElement.querySelector('tbody tr').click();
+    fixture.nativeElement.querySelector('.data-table tbody tr').click();
 
     expect(router.navigate).toHaveBeenCalledWith(['/admin/servers', 'server-1']);
   });
 
   it('shows an enabled Import button and an Add button', () => {
-    const buttons: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('supremegaming-button'));
+    const header = fixture.nativeElement.querySelector('supremegaming-card-group-header');
+    const buttons: HTMLElement[] = Array.from(header?.querySelectorAll('supremegaming-button') ?? []);
     const importButton = buttons.find((button) => button.textContent?.includes('Import'));
     const addButton = buttons.find((button) => button.textContent?.includes('Add'));
 
+    expect(header).not.toBeNull();
     expect(importButton).toBeDefined();
-    expect(importButton?.classList).toContain('secondary');
+    expect(importButton?.classList).toContain('variant-secondary');
     expect(importButton?.classList).toContain('compact');
     expect(importButton?.querySelector('button')?.disabled).toBe(false);
     expect(addButton).toBeDefined();
-    expect(addButton?.classList).toContain('primary');
+    expect(addButton?.classList).toContain('variant-primary');
     expect(addButton?.querySelector('a')?.getAttribute('href')).toBe('/admin/servers/new');
   });
 

@@ -1,32 +1,35 @@
 ---
-description: Follow the existing SupremeGaming visual language for surfaces, radius, color, and type.
+description: Use SupremeGaming design tokens and shared brand rules for color, type, spacing, and icons.
 alwaysApply: true
 ---
 
-# Design language
+# Design tokens
 
-Match nearby admin and dashboard UI. Tokens live in `libs/scss/_colors.scss` and `libs/scss/_fonts.scss`.
+Tokens live in `libs/scss/_colors.scss`, `libs/scss/_fonts.scss`, and `libs/scss/_space.scss`. Import those partials in component SCSS. Do not invent a one-off palette, type stack, spacing scale, or icon set for one screen.
 
-## Surfaces
+## Color
 
-- Page background is `$base`. Raised panels use `$base_lightened` or `lighten($base_lightened, 4-9%)`.
-- Panel borders are `1pt solid lighten($base_lightened, 10-12%)`.
-- Alternate adjacent panels with those two raised backgrounds when several expanded surfaces sit in a list.
+- Brand accent is `$primary` (`#9effe9`). Hover uses `$primary_lightened`. Keep this teal; do not swap in Figma peach.
+- `$secondary` is the magenta accent and the logo gradient end.
+- Body text is `$support`. Copyable card text uses `$support`.
+- Muted public labels and inactive tabs use `$grey_70`. `$grey_40` stays on nav and hero chrome.
+- Utility icons such as copy and quantity steppers use `$grey_70`. Hover uses `$primary`.
+- Errors and offline states use `$secondary` or `$failure`.
 
-## Radius
+## Type
 
-- Buttons, TOC/section nav, cards, dialogs, drop zones, and accordions use `border-radius: 0.45rem`.
-- Status dots and pills stay fully rounded (`999px` / `10rem` / `50%`).
-- Clip overflow on rounded panels so inner content follows the corner.
+- Logo and `.visions` use `$secondary_font_family` (Marvin Visions) with `linear-gradient(60deg, $primary_darkened, $secondary)`.
+- Public nav and sub-header labels use `$nav_font_family` (Roboto Mono), uppercase.
+- Public display headings use `$display_font_family` (Roboto Flex).
+- Body copy uses `$primary_font_family` unless a redesigned public block already uses the display face.
 
-## Type and icons
+## Spacing
 
-- Body text is `$support`. Muted labels use `$support_darkened`.
-- Accent actions and active states use `$primary`. Errors use `$secondary`.
-- Status-dot offline uses `$failure`.
-- Icons use the existing `material-icons` font, including dialog close (`close`) and accordion chevrons (`expand_more` / `expand_less`).
+- Use `$space_*` for padding, margin, and gap on redesigned public chrome.
+- `$space_page_top` is the inset above the main nav.
+- `$space_stack` (`$space_xl`, `1.5rem`) is the gap between stacked public blocks: main nav to the next block, hero to sub-header, and sub-header to page content.
+- Keep `$space_stack` the same on desktop and mobile.
 
-## Do not
+## Icons
 
-- Invent a new radius, palette, or icon set for one screen.
-- Use square corners on new admin panels, cards, dialogs, or accordions.
+- Use the existing `material-icons` font, including `arrow_forward`, `north_east`, `keyboard_arrow_down`, `close`, `expand_more`, and `expand_less`.

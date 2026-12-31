@@ -43,7 +43,10 @@ describe('DonationRecipientSelectionComponent', () => {
 
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
 
-    expect(input.placeholder).toBe('Search by in-game name or EOS ID');
+    expect(input.hasAttribute('placeholder')).toBe(false);
+    expect(fixture.nativeElement.querySelector('legend').textContent).toContain(
+      'Search by in-game name or EOS ID'
+    );
     expect(fixture.nativeElement.textContent).toContain('EOS ID');
     expect(fixture.nativeElement.textContent).not.toContain('Steam ID');
   });
@@ -51,7 +54,20 @@ describe('DonationRecipientSelectionComponent', () => {
   it('keeps Steam ID copy for atlas recipients', () => {
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
 
-    expect(input.placeholder).toBe('Search by in-game name or Steam ID');
+    expect(input.hasAttribute('placeholder')).toBe(false);
+    expect(fixture.nativeElement.querySelector('legend').textContent).toContain(
+      'Search by in-game name or Steam ID'
+    );
     expect(fixture.nativeElement.textContent).toContain('Steam ID');
+  });
+
+  it('renders the shared combobox', () => {
+    expect(fixture.nativeElement.querySelector('supremegaming-combobox')).not.toBeNull();
+  });
+
+  it('labels the recipient combobox with the same search prompt', () => {
+    expect(fixture.nativeElement.querySelector('legend').textContent).toContain(
+      'Search by in-game name or Steam ID'
+    );
   });
 });
