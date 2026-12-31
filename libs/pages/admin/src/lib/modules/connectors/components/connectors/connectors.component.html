@@ -1,41 +1,41 @@
-<div class="page-heading">
-  <h2>Connectors</h2>
-</div>
+<supremegaming-card-group>
+  <supremegaming-card-group-header title="Connectors"></supremegaming-card-group-header>
 
-@if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
-}
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
 
-@for (slot of slots; track slot) {
-  <supremegaming-card>
-    <header class="slot-card-header">
-      <h3>{{ slot.label }}</h3>
-    </header>
-    @if (recordFor(slot.key); as record) {
-      <div class="slot-metrics">
-        <supremegaming-metric-stat label="Host" [uppercase]="false" [value]="record.host"></supremegaming-metric-stat>
-        <supremegaming-metric-stat label="Port" [uppercase]="false" [value]="'' + record.port"></supremegaming-metric-stat>
-        <supremegaming-metric-stat label="Database" [uppercase]="false" [value]="record.database"></supremegaming-metric-stat>
-        <supremegaming-metric-stat label="Username" [uppercase]="false" [value]="record.username"></supremegaming-metric-stat>
-      </div>
-    }
-    @if (!recordFor(slot.key)) {
-      <p class="slot-empty">No MariaDB shop connection is stored for this game.</p>
-    }
-    <div class="slot-actions">
-      <supremegaming-button size="compact" icon="tune" (click)="configure(slot.key)">
-        {{ recordFor(slot.key) ? 'Edit' : 'Configure' }}
-      </supremegaming-button>
-      @if (recordFor(slot.key)) {
-        <supremegaming-button
-          size="compact"
-          variant="secondary"
-          icon="delete"
-          (click)="remove(slot.key)"
-          >
-          Delete
-        </supremegaming-button>
+  @for (slot of slots; track slot) {
+    <supremegaming-card>
+      <header class="slot-card-header">
+        <h3>{{ slot.label }}</h3>
+      </header>
+      @if (recordFor(slot.key); as record) {
+        <div class="slot-metrics">
+          <supremegaming-metric-stat label="Host" [uppercase]="false" [value]="record.host"></supremegaming-metric-stat>
+          <supremegaming-metric-stat label="Port" [uppercase]="false" [value]="'' + record.port"></supremegaming-metric-stat>
+          <supremegaming-metric-stat label="Database" [uppercase]="false" [value]="record.database"></supremegaming-metric-stat>
+          <supremegaming-metric-stat label="Username" [uppercase]="false" [value]="record.username"></supremegaming-metric-stat>
+        </div>
       }
-    </div>
-  </supremegaming-card>
-}
+      @if (!recordFor(slot.key)) {
+        <p class="slot-empty">No MariaDB shop connection is stored for this game.</p>
+      }
+      <div class="slot-actions">
+        <supremegaming-button size="compact" icon="tune" (click)="configure(slot.key)">
+          {{ recordFor(slot.key) ? 'Edit' : 'Configure' }}
+        </supremegaming-button>
+        @if (recordFor(slot.key)) {
+          <supremegaming-button
+            size="compact"
+            variant="secondary"
+            icon="delete"
+            (click)="remove(slot.key)"
+            >
+            Delete
+          </supremegaming-button>
+        }
+      </div>
+    </supremegaming-card>
+  }
+</supremegaming-card-group>

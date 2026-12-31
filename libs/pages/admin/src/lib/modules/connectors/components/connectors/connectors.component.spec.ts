@@ -53,6 +53,12 @@ describe('AdminConnectorsComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('ASA');
   });
 
+  it('renders the connectors card group header', () => {
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')?.textContent).toContain('Connectors');
+    expect(fixture.nativeElement.querySelector('.page-heading')).toBeNull();
+  });
+
   it('renders each slot in the shared public card without a status dot', () => {
     const cards = fixture.nativeElement.querySelectorAll('supremegaming-card');
 
