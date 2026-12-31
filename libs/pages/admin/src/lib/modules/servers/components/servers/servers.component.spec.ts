@@ -49,7 +49,10 @@ describe('AdminServersComponent', () => {
   it('lists map name, game type, port, and host in a table', () => {
     const text = fixture.nativeElement.textContent;
 
+    expect(fixture.nativeElement.querySelector('supremegaming-card')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-data-table')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('table')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('cdk-virtual-scroll-viewport')).toBeNull();
     expect(text).toContain('TheIsland_WP');
     expect(text).toContain('ark-ascended');
     expect(text).toContain('7777');
@@ -62,7 +65,7 @@ describe('AdminServersComponent', () => {
     const router = TestBed.inject(Router);
     jest.spyOn(router, 'navigate').mockResolvedValue(true);
 
-    fixture.nativeElement.querySelector('tbody tr').click();
+    fixture.nativeElement.querySelector('.data-table tbody tr').click();
 
     expect(router.navigate).toHaveBeenCalledWith(['/admin/servers', 'server-1']);
   });

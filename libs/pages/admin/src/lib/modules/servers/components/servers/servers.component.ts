@@ -4,20 +4,32 @@ import { Router, RouterLink } from '@angular/router';
 
 import { HostServerRecord, RegisteredGameServer } from '@supremegaming/common/interfaces';
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
+import {
+  ButtonComponent,
+  CardComponent,
+  DataTableCellDirective,
+  DataTableColumn,
+  DataTableComponent,
+} from '@supremegaming/ui';
 
 import { ServerImportDialogComponent } from '../server-import-dialog/server-import-dialog.component';
-import { ButtonComponent } from '@supremegaming/ui';
 
 @Component({
-    selector: 'supremegaming-admin-servers',
-    templateUrl: './servers.component.html',
-    styleUrls: ['./servers.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ButtonComponent, RouterLink]
+  selector: 'supremegaming-admin-servers',
+  templateUrl: './servers.component.html',
+  styleUrls: ['./servers.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ButtonComponent, CardComponent, DataTableComponent, DataTableCellDirective, RouterLink],
 })
 export class AdminServersComponent implements OnInit {
   public servers: RegisteredGameServer[] = [];
   public hosts: HostServerRecord[] = [];
+  public readonly columns: DataTableColumn[] = [
+    { key: 'mapName', label: 'Map' },
+    { key: 'game', label: 'Game' },
+    { key: 'port', label: 'Port' },
+    { key: 'host', label: 'Host' },
+  ];
 
   constructor(
     private readonly gameServers: GameServersService,
@@ -43,6 +55,10 @@ export class AdminServersComponent implements OnInit {
 
   public editServer(serverId: string): void {
     this.router.navigate(['/admin/servers', serverId]);
+  }
+
+  public editServerRow(server: RegisteredGameServer): void {
+    this.editServer(server.id);
   }
 
   public openImport(): void {
