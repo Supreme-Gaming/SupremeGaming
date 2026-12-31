@@ -52,6 +52,14 @@ describe('PlayerSearchListComponent', () => {
     expect(playersService.searchPlayersForGame).not.toHaveBeenCalled();
   });
 
+  it('uses the shared public card component for search results', () => {
+    playersService.searchPlayers.mockReturnValue(of([player('p1')]));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('supremegaming-card')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.wire-container')).toBeNull();
+  });
+
   it('pages atlas players when the search term is empty', () => {
     fixture.detectChanges();
 

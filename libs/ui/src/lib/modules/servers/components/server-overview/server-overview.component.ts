@@ -6,6 +6,7 @@ import { GameServer } from '@supremegaming/common/interfaces';
 import { ServersService } from '@supremegaming/data-access';
 import { shareReplay } from 'rxjs/operators';
 import { CopyComponent } from '../../../interactions/components/copy/copy.component';
+import { CardComponent } from '../../../layout/components/card/card.component';
 import { AsyncPipe } from '@angular/common';
 
 @Component({
@@ -13,7 +14,7 @@ import { AsyncPipe } from '@angular/common';
     templateUrl: './server-overview.component.html',
     styleUrls: ['./server-overview.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CopyComponent, AsyncPipe]
+    imports: [CopyComponent, CardComponent, AsyncPipe]
 })
 export class ServerOverviewComponent implements OnInit {
   @Input()

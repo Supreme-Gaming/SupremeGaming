@@ -63,6 +63,17 @@ describe('GamePlatformSelectionComponent', () => {
     expect(text).not.toContain('Ark');
   });
 
+  it('uses the shared public card component for game choices', () => {
+    component.games = [{ name: 'ATLAS', iconPath: 'assets/images/games/atlas.png', game: 'atlas' }];
+    fixture.detectChanges();
+
+    const card: HTMLElement = fixture.nativeElement.querySelector('supremegaming-card.game-card');
+
+    expect(card).not.toBeNull();
+    expect(card.classList).toContain('hover');
+    expect(fixture.nativeElement.querySelector('.wire-container')).toBeNull();
+  });
+
   it('shows no cards when no donation games are enabled', () => {
     donationGames.mockReturnValue(of([]));
 

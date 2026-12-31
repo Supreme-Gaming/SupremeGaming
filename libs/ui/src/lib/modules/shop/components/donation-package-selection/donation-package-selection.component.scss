@@ -38,7 +38,7 @@
     }
 
     .with-border {
-      border: 1pt solid $base_lightened;
+      border: 1pt solid $dark_15;
     }
 
     .package-card__price {
@@ -75,7 +75,7 @@
         @include no-select();
 
         &:hover {
-          background: $base_lightened;
+          background: $dark_12;
         }
       }
 

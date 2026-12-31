@@ -7,6 +7,7 @@ import { PlayerLookup, SupremeGamingEnvironment } from '@supremegaming/common/in
 import { EnvironmentService } from '@supremegaming/common/ngx/core';
 
 import { ICartItem } from '../../interfaces/shop.interfaces';
+import { CardComponent } from '../../../layout/components/card/card.component';
 import { NgClass, DecimalPipe, CurrencyPipe } from '@angular/common';
 
 @Component({
@@ -14,7 +15,7 @@ import { NgClass, DecimalPipe, CurrencyPipe } from '@angular/common';
     templateUrl: './donation-selections-review.component.html',
     styleUrls: ['./donation-selections-review.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, NgClass, DecimalPipe, CurrencyPipe]
+    imports: [RouterLink, NgClass, DecimalPipe, CurrencyPipe, CardComponent]
 })
 export class DonationSelectionsReviewComponent implements OnInit, OnChanges {
   @Input()

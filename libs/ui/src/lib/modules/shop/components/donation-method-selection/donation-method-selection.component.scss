@@ -21,10 +21,6 @@
   @include align-items(center);
   @include flex(1);
   min-width: 0;
-  padding: $space_xl;
-  box-sizing: border-box;
-  background: $dark_10;
-  border-radius: 16px;
 
   h3 {
     margin: 0;

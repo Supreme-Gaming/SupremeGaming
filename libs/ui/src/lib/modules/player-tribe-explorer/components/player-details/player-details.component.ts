@@ -8,6 +8,7 @@ import { PlayersService } from '@supremegaming/data-access';
 import { AbstractResourceTableComponent } from '../abstract-resource-table/abstract-resource-table.component';
 import { RouterLink } from '@angular/router';
 import { PlayerTableComponent } from '../player-table/player-table.component';
+import { CardComponent } from '../../../layout/components/card/card.component';
 import { AsyncPipe, DatePipe } from '@angular/common';
 
 @Component({
@@ -15,7 +16,7 @@ import { AsyncPipe, DatePipe } from '@angular/common';
     templateUrl: './player-details.component.html',
     styleUrls: ['./player-details.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, PlayerTableComponent, AsyncPipe, DatePipe]
+    imports: [RouterLink, PlayerTableComponent, CardComponent, AsyncPipe, DatePipe]
 })
 export class PlayerDetailsComponent extends AbstractResourceTableComponent<PlayerLookup> implements OnInit {
   @Input()

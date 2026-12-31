@@ -15,10 +15,24 @@ describe('ArkLootCrateComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ArkLootCrateComponent);
     component = fixture.componentInstance;
+    component.crate = {
+      SupplyCrateClassString: 'Supply Crate',
+      ItemEntries: [],
+    };
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('uses the shared public card component for the loot table', () => {
+    component.crate = {
+      SupplyCrateClassString: 'Supply Crate',
+      ItemEntries: [],
+    };
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('supremegaming-card')).not.toBeNull();
   });
 });

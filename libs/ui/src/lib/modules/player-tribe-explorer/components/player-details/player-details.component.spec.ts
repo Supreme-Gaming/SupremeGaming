@@ -75,4 +75,18 @@ describe('PlayerDetailsComponent', () => {
     expect(playersService.searchPlayersForGame).not.toHaveBeenCalled();
     expect(relatedCharacters).toEqual([related]);
   });
+
+  it('uses the shared public card component for related characters', () => {
+    const fixture = TestBed.createComponent(PlayerDetailsComponent);
+
+    fixture.componentInstance.game = 'ark';
+    fixture.componentInstance.playerId = of(player.id);
+    fixture.detectChanges();
+
+    const card: HTMLElement = fixture.nativeElement.querySelector('supremegaming-card.alternate-entities');
+
+    expect(card).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.wire-container')).toBeNull();
+  });
 });
+

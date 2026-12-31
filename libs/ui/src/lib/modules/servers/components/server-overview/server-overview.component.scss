@@ -5,19 +5,15 @@
 @import 'libs/scss/modules/servers/server-status';
 
 :host {
+  display: block;
+  min-width: 0;
+}
+
+supremegaming-card {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-width: 0;
   padding: $space_md $space_lg;
-  box-sizing: border-box;
-  background: $dark_10;
-  border-radius: 16px;
-  @include transition(background 0.3s);
-
-  &:hover {
-    background: $dark_12;
-  }
 }
 
 .info {

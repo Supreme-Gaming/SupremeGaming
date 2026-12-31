@@ -10,14 +10,15 @@ Match the redesigned public chrome in `libs/ui` skeleton components. Respect the
 ## Surfaces
 
 - Page background is `$dark_06`.
-- Raised panels, the main nav, hero, sub-header, donate cards, and server status cards use `$dark_10`.
+- Raised panels, the main nav, hero, sub-header, and public cards use `$dark_10`.
+- Public cards use `supremegaming-card` from `libs/ui`. The card surface is `$dark_10` with a `16px` radius. Hover and selected cards use `$dark_12`.
 - Main nav border is `1px solid $navbar_border`.
 - Dropdown panels use `$dark_12` with a `$dark_15` border.
 
 ## Radius
 
 - Main nav card: `16px`. Nav pills: `12px`.
-- Hero: `20px`. Hero card, donate cards, and server status cards: `16px`. Sub-header: `12px`.
+- Hero: `20px`. Hero card and `supremegaming-card`: `16px`. Sub-header: `12px`.
 - Status dots and icon buttons stay fully rounded.
 
 ## Navigation

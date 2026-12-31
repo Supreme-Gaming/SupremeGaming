@@ -28,3 +28,5 @@ export * from './lib/modules/skeleton/components/header/header.component';
 export * from './lib/modules/skeleton/components/sub-header/sub-header.component';
 
 export * from './lib/modules/skeleton/components/hero/hero.component';
+
+export * from './lib/modules/layout/components/card/card.component';

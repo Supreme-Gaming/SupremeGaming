@@ -51,15 +51,13 @@ describe('DonationMethodSelectionComponent', () => {
     expect(paypal?.querySelector('a')?.getAttribute('href')).toBe('/one-time');
   });
 
-  it('uses the redesigned public card surface', () => {
-    const card: HTMLElement = fixture.nativeElement.querySelector('.donation-method');
-    const title: HTMLElement = card.querySelector('h3');
-    const styles = getComputedStyle(card);
+  it('uses the shared public card component', () => {
+    const cards: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('supremegaming-card.donation-method');
+    const title: HTMLElement = cards[0].querySelector('h3');
     const titleStyles = getComputedStyle(title);
 
-    expect(card.classList).not.toContain('wire-container');
-    expect(normalizeColor(styles.backgroundColor)).toBe('rgb(26, 26, 26)');
-    expect(styles.borderRadius).toBe('16px');
+    expect(cards.length).toBe(2);
+    expect(fixture.nativeElement.querySelector('.wire-container')).toBeNull();
     expect(['none', '']).toContain(titleStyles.textDecorationLine);
     expect(titleStyles.fontFamily).toContain('Roboto Flex');
   });
@@ -71,15 +69,3 @@ describe('DonationMethodSelectionComponent', () => {
   });
 });
 
-function normalizeColor(value: string): string {
-  if (value.startsWith('#')) {
-    const hex = value.slice(1);
-    const red = parseInt(hex.slice(0, 2), 16);
-    const green = parseInt(hex.slice(2, 4), 16);
-    const blue = parseInt(hex.slice(4, 6), 16);
-
-    return `rgb(${red}, ${green}, ${blue})`;
-  }
-
-  return value;
-}

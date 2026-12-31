@@ -5,7 +5,7 @@
 </form>
 
 @if (showResults) {
-  <div class="wire-container">
+  <supremegaming-card>
     @if (loading && rows.length === 0) {
       <p>Loading...</p>
     }
@@ -23,7 +23,7 @@
         (nearEnd)="loadMore()"
       ></supremegaming-tribe-table>
     }
-  </div>
+  </supremegaming-card>
 }
 
 <div class="search-feedback">

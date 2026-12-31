@@ -1,0 +1,25 @@
+@import 'libs/scss/mixins';
+@import 'libs/scss/colors';
+@import 'libs/scss/space';
+
+:host {
+  display: block;
+  box-sizing: border-box;
+  padding: $space_xl;
+  overflow: hidden;
+  background: $dark_10;
+  border: 0;
+  border-radius: 16px;
+}
+
+:host(.hover) {
+  @include transition(background 0.3s);
+
+  &:hover {
+    background: $dark_12;
+  }
+}
+
+:host(.selected) {
+  background: $dark_12;
+}

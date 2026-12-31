@@ -52,4 +52,18 @@ describe('TribeDetailsComponent', () => {
     expect(tribesService.searchTribesForGame).not.toHaveBeenCalled();
     expect(loaded).toEqual(tribe);
   });
+
+  it('uses the shared public card component for tribe members', () => {
+    const fixture = TestBed.createComponent(TribeDetailsComponent);
+
+    fixture.componentInstance.game = 'ark';
+    fixture.componentInstance.tribeId = of(tribe.id);
+    fixture.detectChanges();
+
+    const card: HTMLElement = fixture.nativeElement.querySelector('supremegaming-card.membership');
+
+    expect(card).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.wire-container')).toBeNull();
+  });
 });
+

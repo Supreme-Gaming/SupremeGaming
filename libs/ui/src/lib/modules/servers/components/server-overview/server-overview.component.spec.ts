@@ -39,12 +39,11 @@ describe('ServerOverviewComponent', () => {
       loadPaths: [join(__dirname, '../../../../../../../..')],
     });
     styleElement = document.createElement('style');
-    styleElement.textContent = compiled.css.replace(/:host/g, '[data-server-card]');
+    styleElement.textContent = compiled.css;
     document.head.appendChild(styleElement);
 
     fixture = TestBed.createComponent(ServerOverviewComponent);
     component = fixture.componentInstance;
-    fixture.nativeElement.setAttribute('data-server-card', '');
     component.server = server;
     fixture.detectChanges();
   });
@@ -63,12 +62,12 @@ describe('ServerOverviewComponent', () => {
     expect(fixture.nativeElement.querySelector('.join-button')).not.toBeNull();
   });
 
-  it('uses the redesigned public card surface', () => {
-    const styles = getComputedStyle(fixture.nativeElement);
+  it('uses the shared public card component', () => {
+    const card: HTMLElement = fixture.nativeElement.querySelector('supremegaming-card');
     const joinIcon: HTMLElement = fixture.nativeElement.querySelector('.join-button .material-icons');
 
-    expect(normalizeColor(styles.backgroundColor)).toBe('rgb(26, 26, 26)');
-    expect(styles.borderRadius).toBe('16px');
+    expect(card).not.toBeNull();
+    expect(card.classList).toContain('hover');
     expect(joinIcon).not.toBeNull();
     expect(joinIcon.textContent.trim()).toBe('play_circle');
   });
@@ -80,15 +79,3 @@ describe('ServerOverviewComponent', () => {
   });
 });
 
-function normalizeColor(value: string): string {
-  if (value.startsWith('#')) {
-    const hex = value.slice(1);
-    const red = parseInt(hex.slice(0, 2), 16);
-    const green = parseInt(hex.slice(2, 4), 16);
-    const blue = parseInt(hex.slice(4, 6), 16);
-
-    return `rgb(${red}, ${green}, ${blue})`;
-  }
-
-  return value;
-}

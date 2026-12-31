@@ -50,6 +50,14 @@ describe('TribeSearchListComponent', () => {
     expect(tribesService.searchTribesForGame).not.toHaveBeenCalled();
   });
 
+  it('uses the shared public card component for search results', () => {
+    tribesService.searchTribes.mockReturnValue(of([tribe('t1')]));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('supremegaming-card')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.wire-container')).toBeNull();
+  });
+
   it('pages atlas companies when the search term is empty', () => {
     fixture.detectChanges();
 

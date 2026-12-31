@@ -2,9 +2,10 @@
 
 <div class="package-cards">
   @for (package of packages; track package) {
-    <div
-      class="package-card wire-container hover-light"
-      [ngClass]="{lit: $safeNavigationMigration((cartItems | findByKeyValue : package : 'sku')?.count) > 0}"
+    <supremegaming-card
+      class="package-card"
+      [hover]="true"
+      [selected]="$safeNavigationMigration((cartItems | findByKeyValue : package : 'sku')?.count) > 0"
       >
       <div class="package-card__title">
         <h4>{{ package.name }} ({{package.points | number}} Points)</h4>
@@ -24,6 +25,6 @@
           <span class="material-icons">add</span>
         </div>
       </div>
-    </div>
+    </supremegaming-card>
   }
 </div>

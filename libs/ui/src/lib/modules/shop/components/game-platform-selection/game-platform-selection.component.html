@@ -2,9 +2,10 @@
 
 <div class="game-cards">
   @for (game of games; track game) {
-    <div
-      class="game-card wire-container hover-light"
-      [ngClass]="{'lit': savedGame?.name === game.name}"
+    <supremegaming-card
+      class="game-card"
+      [hover]="true"
+      [selected]="savedGame?.name === game.name"
       (click)="setActiveGame(game)"
       >
       <div class="game-card__image">
@@ -13,6 +14,6 @@
       <div class="game-card__title">
         <h4>{{ game.name }}</h4>
       </div>
-    </div>
+    </supremegaming-card>
   }
 </div>

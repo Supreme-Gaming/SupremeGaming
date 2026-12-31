@@ -12,7 +12,7 @@
     font-weight: 600;
     font-size: 1.1rem;
     min-height: 3rem;
-    border-bottom: 1pt solid $base_lightened;
+    border-bottom: 1pt solid $dark_15;
   }
 
   .virtual-header > span,
@@ -27,10 +27,10 @@
   .virtual-row {
     height: 72px;
     box-sizing: border-box;
-    border-bottom: 1pt solid $base_lightened;
+    border-bottom: 1pt solid $dark_15;
 
     &:hover {
-      background: $base_lightened;
+      background: $dark_12;
     }
   }
 }
