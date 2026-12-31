@@ -92,7 +92,9 @@ describe('AdminHostsComponent', () => {
     expect(cpuMetricStat).not.toBeNull();
     expect(osLabel?.textContent).toBe('OS');
     expect(osLabel?.classList).toContain('preserve-case');
-    expect(fixture.nativeElement.querySelector('.page-heading h2')?.textContent).toContain('Game Hosts');
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')?.textContent).toContain('Game Hosts');
+    expect(fixture.nativeElement.querySelector('.page-heading')).toBeNull();
 
     fixture.destroy();
   }));
