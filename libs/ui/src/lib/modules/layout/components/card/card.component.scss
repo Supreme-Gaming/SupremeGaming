@@ -10,6 +10,8 @@
   background: $dark_10;
   border: 0;
   border-radius: 16px;
+  outline: 1px solid $dark_15;
+  outline-offset: 1px;
 }
 
 :host(.hover) {

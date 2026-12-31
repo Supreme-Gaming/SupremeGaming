@@ -26,8 +26,10 @@ header {
     padding: 1.25rem 1.25rem 1.25rem 2.5rem;
     box-sizing: border-box;
     background: $dark_10;
-    border: 1px solid $navbar_border;
+    border: 0;
     border-radius: 16px;
+    outline: 1px solid $dark_15;
+    outline-offset: 1px;
   }
 
   .branding-block {

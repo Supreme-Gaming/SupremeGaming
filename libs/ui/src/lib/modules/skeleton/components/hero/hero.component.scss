@@ -20,6 +20,8 @@
   box-sizing: border-box;
   background: $dark_10;
   border-radius: 20px;
+  outline: 1px solid $dark_15;
+  outline-offset: 1px;
   overflow: hidden;
 }
 

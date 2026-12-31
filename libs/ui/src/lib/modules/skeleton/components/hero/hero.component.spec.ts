@@ -9,6 +9,7 @@ import { HeroComponent } from './hero.component';
 describe('HeroComponent', () => {
   let fixture: ComponentFixture<HeroComponent>;
   let styleElement: HTMLStyleElement;
+  let compiledCss: string;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -18,6 +19,7 @@ describe('HeroComponent', () => {
     const heroStyles = compile(join(__dirname, 'hero.component.scss'), {
       loadPaths: [join(__dirname, '../../../../../../../..')],
     });
+    compiledCss = heroStyles.css;
     const buttonStyles = compile(join(__dirname, '../../../forms/components/button/button.component.scss'), {
       loadPaths: [join(__dirname, '../../../../../../../..')],
     });
@@ -60,6 +62,15 @@ describe('HeroComponent', () => {
     const link: HTMLAnchorElement = fixture.nativeElement.querySelector('supremegaming-button a');
 
     expect(link.textContent).toContain('View Games');
+  });
+
+  it('draws a halo outline around the hero panel', () => {
+    const hero: HTMLElement = fixture.nativeElement.querySelector('.hero');
+    const styles = getComputedStyle(hero);
+
+    expect(['0px', 'none', '']).toContain(styles.borderTopWidth);
+    expect(compiledCss).toMatch(/\.hero\s*\{[^}]*outline:\s*1px solid #262626/);
+    expect(compiledCss).toMatch(/\.hero\s*\{[^}]*outline-offset:\s*1px/);
   });
 
   it('keeps the games call to action free of the hero panel padding', () => {

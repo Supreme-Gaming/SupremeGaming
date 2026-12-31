@@ -15,6 +15,7 @@ class CardHostComponent {}
 describe('CardComponent', () => {
   let fixture: ComponentFixture<CardComponent>;
   let styleElement: HTMLStyleElement;
+  let compiledCss: string;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -24,6 +25,7 @@ describe('CardComponent', () => {
     const compiled = compile(join(__dirname, 'card.component.scss'), {
       loadPaths: [join(__dirname, '../../../../../../../..')],
     });
+    compiledCss = compiled.css;
     styleElement = document.createElement('style');
     styleElement.textContent = compiled.css.replace(/:host/g, '[data-card-host]');
     document.head.appendChild(styleElement);
@@ -47,6 +49,8 @@ describe('CardComponent', () => {
     expect(normalizeColor(styles.backgroundColor)).toBe('rgb(26, 26, 26)');
     expect(styles.borderRadius).toBe('16px');
     expect(['0px', 'none', '']).toContain(styles.borderTopWidth);
+    expect(compiledCss).toMatch(/outline:\s*1px solid #262626/);
+    expect(compiledCss).toMatch(/outline-offset:\s*1px/);
   });
 
   it('marks hover and selected cards for the raised surface', () => {
