@@ -12,6 +12,18 @@
   padding: $space_md $space_xl;
   background: $dark_10;
   border-radius: 16px 16px 0 0;
+
+  // Cover the 1rem sticky offset so scrolled body content cannot paint above the header.
+  &::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 1rem;
+    background: $dark_06;
+    pointer-events: none;
+  }
 }
 
 h2 {
