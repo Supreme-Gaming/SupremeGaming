@@ -1,12 +1,13 @@
 @if (label) {
   <fieldset class="field" [class.floated]="floated" [class.focused]="focused" [disabled]="disabled">
-    <legend>{{ label }}</legend>
+    <legend [id]="labelId">{{ label }}</legend>
     @if (type === 'textarea') {
       <textarea
         [value]="value"
         [placeholder]="placeholder"
         [disabled]="disabled"
         [attr.autocomplete]="autocomplete || null"
+        [attr.aria-labelledby]="labelId"
         (input)="handleInput($event)"
         (focus)="handleFocus()"
         (blur)="handleBlur()"
@@ -19,6 +20,7 @@
         [disabled]="disabled"
         [autofocus]="autofocus"
         [attr.autocomplete]="autocomplete || null"
+        [attr.aria-labelledby]="labelId"
         (input)="handleInput($event)"
         (focus)="handleFocus()"
         (blur)="handleBlur()"

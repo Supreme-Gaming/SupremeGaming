@@ -15,6 +15,10 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   ],
 })
 export class InputComponent implements ControlValueAccessor {
+  private static nextLabelId = 0;
+
+  public readonly labelId = `supremegaming-input-${InputComponent.nextLabelId++}`;
+
   @Input()
   public type: 'text' | 'password' | 'number' | 'textarea' = 'text';
 

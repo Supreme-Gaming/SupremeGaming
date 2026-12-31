@@ -12,6 +12,20 @@ class InputHostComponent {
   public readonly control = new FormControl('Ada');
 }
 
+function accessibleName(control: HTMLElement): string {
+  const labelledBy = control.getAttribute('aria-labelledby');
+
+  if (labelledBy) {
+    return labelledBy
+      .split(/\s+/)
+      .map((id) => control.ownerDocument.getElementById(id)?.textContent?.trim() ?? '')
+      .join(' ')
+      .trim();
+  }
+
+  return control.getAttribute('aria-label') ?? '';
+}
+
 describe('InputComponent', () => {
   let fixture: ComponentFixture<InputHostComponent>;
 
@@ -39,6 +53,11 @@ describe('InputComponent', () => {
   it('shows the placeholder and label', () => {
     expect(fixture.nativeElement.querySelector('input').placeholder).toBe('Search players');
     expect(fixture.nativeElement.querySelector('legend').textContent).toContain('Name');
+  });
+
+  it('names a labeled input with its label', () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+    expect(accessibleName(input)).toBe('Name');
   });
 
   it('floats the label when the field has a value', () => {
@@ -81,6 +100,7 @@ describe('InputComponent', () => {
 
     expect(hostFixture.nativeElement.querySelector('textarea')).not.toBeNull();
     expect(hostFixture.nativeElement.querySelector('input')).toBeNull();
+    expect(accessibleName(hostFixture.nativeElement.querySelector('textarea'))).toBe('Notes');
   });
 
   it('does not expose an appearance input', () => {
