@@ -1,16 +1,16 @@
 ---
-description: Keep tests functional. Do not assert colors, styles, or layout.
+description: Keep tests functional and behavioral. Do not assert colors, styles, or layout.
 alwaysApply: true
 ---
 
-# Functional tests
+# Functional and behavioral tests
 
-Tests cover behavior: rendered content, user actions, inputs and outputs, routing, and state.
+Tests cover functional and behavioral outcomes: rendered content, user actions, inputs and outputs, routing, state, and interaction states such as focus, empty, filled, disabled, and open or closed panels.
 
 Do not write tests for colors, styles, or layout. Theme tokens change, and those assertions hardcode values that break when the theme changes.
 
 - Do not assert computed CSS, compiled SCSS, `getComputedStyle`, hardcoded `rgb()` or hex colors, spacing, radius, fonts, outlines, or grid layout.
-- Do assert what the component does: text, attributes, classes that reflect inputs or state, clicks, navigation, and service calls.
+- Do assert what the component does: text, attributes, classes that reflect inputs or state, clicks, focus, keyboard use, navigation, and service calls.
 
 ```typescript
 // ❌ BAD
