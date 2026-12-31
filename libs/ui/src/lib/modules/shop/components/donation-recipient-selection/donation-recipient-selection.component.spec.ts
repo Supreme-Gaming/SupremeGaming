@@ -58,4 +58,8 @@ describe('DonationRecipientSelectionComponent', () => {
   it('renders the shared combobox', () => {
     expect(fixture.nativeElement.querySelector('supremegaming-combobox')).not.toBeNull();
   });
+
+  it('labels the recipient combobox', () => {
+    expect(fixture.nativeElement.textContent).toContain('Search recipient');
+  });
 });

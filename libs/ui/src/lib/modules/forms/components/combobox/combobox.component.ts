@@ -40,6 +40,9 @@ export class ComboboxComponent implements ControlValueAccessor, OnChanges, OnIni
   public placeholder = '';
 
   @Input()
+  public label = '';
+
+  @Input()
   public disabled = false;
 
   @Input()
