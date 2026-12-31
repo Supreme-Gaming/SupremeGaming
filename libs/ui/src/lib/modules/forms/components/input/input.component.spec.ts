@@ -6,7 +6,7 @@ import { InputComponent } from './input.component';
 
 @Component({
   imports: [ReactiveFormsModule, InputComponent],
-  template: `<supremegaming-input [formControl]="control" placeholder="Search players" label="Name"></supremegaming-input>`,
+  template: `<supremegaming-input [formControl]="control" label="Name"></supremegaming-input>`,
 })
 class InputHostComponent {
   public readonly control = new FormControl('Ada');
@@ -50,8 +50,8 @@ describe('InputComponent', () => {
     expect(fixture.componentInstance.control.value).toBe('Grace');
   });
 
-  it('shows the placeholder and label', () => {
-    expect(fixture.nativeElement.querySelector('input').placeholder).toBe('Search players');
+  it('uses the legend as the prompt and omits the native placeholder', () => {
+    expect(fixture.nativeElement.querySelector('input').hasAttribute('placeholder')).toBe(false);
     expect(fixture.nativeElement.querySelector('legend').textContent).toContain('Name');
   });
 
@@ -65,7 +65,7 @@ describe('InputComponent', () => {
     expect(fieldset.classList.contains('floated')).toBe(true);
   });
 
-  it('keeps the placeholder attribute and floats the label on focus when empty', () => {
+  it('does not float the label on empty focus', () => {
     const hostFixture = TestBed.createComponent(InputHostComponent);
     hostFixture.componentInstance.control.setValue('');
     hostFixture.detectChanges();
@@ -73,14 +73,23 @@ describe('InputComponent', () => {
     const input: HTMLInputElement = hostFixture.nativeElement.querySelector('input');
     const fieldset: HTMLFieldSetElement = hostFixture.nativeElement.querySelector('fieldset');
 
-    expect(input.placeholder).toBe('Search players');
     expect(fieldset.classList.contains('floated')).toBe(false);
 
     input.dispatchEvent(new Event('focus'));
     hostFixture.detectChanges();
 
-    expect(fieldset.classList.contains('floated')).toBe(true);
-    expect(input.placeholder).toBe('Search players');
+    expect(fieldset.classList.contains('floated')).toBe(false);
+  });
+
+  it('returns the label when the value is cleared', () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+    const fieldset: HTMLFieldSetElement = fixture.nativeElement.querySelector('fieldset');
+
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fieldset.classList.contains('floated')).toBe(false);
   });
 
   it('leaves an unlabeled input without a legend', () => {
@@ -100,6 +109,7 @@ describe('InputComponent', () => {
 
     expect(hostFixture.nativeElement.querySelector('textarea')).not.toBeNull();
     expect(hostFixture.nativeElement.querySelector('input')).toBeNull();
+    expect(hostFixture.nativeElement.querySelector('textarea').hasAttribute('placeholder')).toBe(false);
     expect(accessibleName(hostFixture.nativeElement.querySelector('textarea'))).toBe('Notes');
   });
 

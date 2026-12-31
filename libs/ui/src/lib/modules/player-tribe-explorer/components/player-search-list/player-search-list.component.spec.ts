@@ -91,9 +91,13 @@ describe('PlayerSearchListComponent', () => {
   });
 
   it('renders the search label', () => {
-    component.label = 'Search survivors';
+    component.label = 'Search Ark players by character name, steam name, steam id, player id, etc.';
+    component.placeholder = 'Search Ark players by character name, steam name, steam id, player id, etc.';
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Search survivors');
+    expect(fixture.nativeElement.querySelector('legend').textContent).toContain(
+      'Search Ark players by character name, steam name, steam id, player id, etc.'
+    );
+    expect(fixture.nativeElement.querySelector('input').hasAttribute('placeholder')).toBe(false);
   });
 });

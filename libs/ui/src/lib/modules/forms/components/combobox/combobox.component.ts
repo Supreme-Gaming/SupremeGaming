@@ -51,6 +51,10 @@ export class ComboboxComponent implements ControlValueAccessor, OnChanges, OnIni
   @Output()
   public optionSelected = new EventEmitter<string>();
 
+  public get nativePlaceholder(): string {
+    return this.placeholder || this.label;
+  }
+
   public readonly innerControl = new FormControl('', { nonNullable: true });
 
   public panelOpen = false;

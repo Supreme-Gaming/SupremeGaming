@@ -4,7 +4,6 @@
     @if (type === 'textarea') {
       <textarea
         [value]="value"
-        [placeholder]="placeholder"
         [disabled]="disabled"
         [attr.autocomplete]="autocomplete || null"
         [attr.aria-labelledby]="labelId"
@@ -16,7 +15,6 @@
       <input
         [type]="type"
         [value]="value"
-        [placeholder]="placeholder"
         [disabled]="disabled"
         [autofocus]="autofocus"
         [attr.autocomplete]="autocomplete || null"

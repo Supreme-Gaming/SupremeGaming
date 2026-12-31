@@ -14,7 +14,7 @@ Match the redesigned public chrome in `libs/ui` skeleton components. Respect the
 - Public cards use `supremegaming-card` from `libs/ui`. The card surface is `$dark_10` with a `16px` radius. Hover and selected cards use `$dark_12`.
 - Cards, the main nav, hero, and sub-header use a halo outline: `1px solid $dark_15` with `outline-offset: 1px`.
 - Dropdown panels use `$dark_12` with a `$dark_15` border.
-- Public text fields use `supremegaming-input`. Donation recipient search uses `supremegaming-combobox`. Fields are filled `$dark_12` with a `1px solid $dark_15` border and `12px` radius. Focus uses `$primary`. Field type is `1rem`. Labeled fields use a transparent notch floating label.
+- Public text fields use `supremegaming-input`. Donation recipient search uses `supremegaming-combobox`. Fields are filled `$dark_12` with a `1px solid $dark_15` border and `12px` radius. Focus uses `$primary`. Field type is `1rem`. Labeled fields use the legend as the placeholder. The label floats above the field only when the field has a value. The outline stays closed.
 
 ## Radius
 

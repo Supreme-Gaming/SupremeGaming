@@ -53,7 +53,7 @@ export class SelectComponent implements ControlValueAccessor, AfterContentChecke
   private onTouched: () => void = () => undefined;
 
   public get floated(): boolean {
-    return this.focused || this.value.length > 0;
+    return this.value.length > 0;
   }
 
   public writeValue(value: string | null): void {

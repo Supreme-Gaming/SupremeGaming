@@ -1,6 +1,6 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
   <supremegaming-select formControlName="host" label="Host">
-    <option value="">Select a host</option>
+    <option value="">Host</option>
     @for (host of hosts; track host) {
       <option [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
     }

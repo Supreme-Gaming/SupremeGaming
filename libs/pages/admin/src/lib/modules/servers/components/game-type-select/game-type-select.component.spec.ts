@@ -20,7 +20,7 @@ describe('AdminGameTypeSelectComponent', () => {
       (option: HTMLOptionElement) => option.textContent
     );
 
-    expect(labels).toEqual(['Select a game', 'ARK: Survival Ascended', 'ARK: Survival Evolved', 'Atlas']);
+    expect(labels).toEqual(['Game', 'ARK: Survival Ascended', 'ARK: Survival Evolved', 'Atlas']);
   });
 
   it('emits the selected game', () => {

@@ -105,7 +105,7 @@ describe('SelectComponent', () => {
     expect(fieldset.classList.contains('floated')).toBe(true);
   });
 
-  it('floats the label on focus when the select is empty', () => {
+  it('does not float the label on empty focus', () => {
     fixture.componentInstance.control.setValue('');
     fixture.detectChanges();
 
@@ -117,7 +117,18 @@ describe('SelectComponent', () => {
     select.dispatchEvent(new Event('focus'));
     fixture.detectChanges();
 
-    expect(fieldset.classList.contains('floated')).toBe(true);
+    expect(fieldset.classList.contains('floated')).toBe(false);
+  });
+
+  it('returns the label when the selection is cleared', () => {
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    const fieldset: HTMLFieldSetElement = fixture.nativeElement.querySelector('fieldset');
+
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(fieldset.classList.contains('floated')).toBe(false);
   });
 
   it('names a labeled select with its label', () => {

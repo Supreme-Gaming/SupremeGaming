@@ -19,7 +19,7 @@
       <supremegaming-combobox
         [formControl]="searchTerm"
         [placeholder]="searchPlaceholder"
-        label="Search recipient"
+        [label]="searchPlaceholder"
         [options]="recipientOptions"
         (optionSelected)="selectRecipientById($event)"
       ></supremegaming-combobox>

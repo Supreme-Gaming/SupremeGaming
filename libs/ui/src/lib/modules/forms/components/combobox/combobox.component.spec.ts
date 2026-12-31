@@ -12,7 +12,7 @@ import { ComboboxComponent } from './combobox.component';
     <supremegaming-combobox
       [formControl]="control"
       placeholder="Search by in-game name or Steam ID"
-      label="Search recipient"
+      label="Search by in-game name or Steam ID"
       [options]="options"
       (optionSelected)="selected = $event"
     ></supremegaming-combobox>
@@ -36,16 +36,18 @@ describe('ComboboxComponent', () => {
     fixture.detectChanges();
   });
 
-  it('renders the composed input and placeholder', () => {
+  it('renders the composed input without a native placeholder', () => {
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
 
     expect(input.value).toBe('zigg');
-    expect(input.placeholder).toBe('Search by in-game name or Steam ID');
+    expect(input.hasAttribute('placeholder')).toBe(false);
   });
 
   it('passes the label through to the composed input', () => {
-    expect(fixture.nativeElement.querySelector('legend').textContent).toContain('Search recipient');
-    expect(fixture.nativeElement.querySelector('input').placeholder).toBe('Search by in-game name or Steam ID');
+    expect(fixture.nativeElement.querySelector('legend').textContent).toContain(
+      'Search by in-game name or Steam ID'
+    );
+    expect(fixture.nativeElement.querySelector('input').hasAttribute('placeholder')).toBe(false);
   });
 
   it('shows options and emits the selected option value', () => {

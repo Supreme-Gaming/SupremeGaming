@@ -89,9 +89,13 @@ describe('TribeSearchListComponent', () => {
   });
 
   it('renders the search label', () => {
-    component.label = 'Search tribes';
+    component.label = 'Search Ark tribes by name, tribe id, etc.';
+    component.placeholder = 'Search Ark tribes by name, tribe id, etc.';
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Search tribes');
+    expect(fixture.nativeElement.querySelector('legend').textContent).toContain(
+      'Search Ark tribes by name, tribe id, etc.'
+    );
+    expect(fixture.nativeElement.querySelector('input').hasAttribute('placeholder')).toBe(false);
   });
 });

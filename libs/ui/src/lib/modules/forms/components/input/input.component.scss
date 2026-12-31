@@ -1,56 +1,11 @@
 @use 'libs/scss/colors' as *;
 @use '../../styles/field' as *;
+@use '../../styles/floating-label' as *;
 
-:host {
-  display: block;
-  width: 100%;
-}
+@include floating-label-field;
 
-.field {
-  position: relative;
-  margin: 0;
-  padding: 0;
-  min-inline-size: 0;
-  border: 1px solid $dark_15;
-  border-radius: 12px;
-  background: $dark_12;
-}
-
-.field.focused {
-  border-color: $primary;
-}
-
-.field:disabled {
-  opacity: 0.55;
-}
-
-legend {
-  position: absolute;
-  left: 1rem;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 0;
-  color: $grey_50;
-  font-size: 1rem;
-  line-height: 1;
-  background: transparent;
-  pointer-events: none;
-}
-
-.field.floated legend {
-  position: static;
-  left: auto;
-  top: auto;
-  transform: none;
-  width: auto;
-  max-width: calc(100% - 2rem);
-  margin: 0 0 0 0.65rem;
-  padding: 0 0.35rem;
-  font-size: 0.7rem;
-}
-
-.field.focused legend {
-  color: $primary;
+:host:not(:has(.field)) {
+  padding-top: 0;
 }
 
 :host > input,
@@ -73,11 +28,6 @@ legend {
   font-size: 1rem;
   padding: 0.75rem 1rem;
 
-  &::placeholder {
-    color: $grey_50;
-    opacity: 1;
-  }
-
   &:focus,
   &:focus-visible {
     outline: none;
@@ -86,17 +36,6 @@ legend {
   &:disabled {
     opacity: 1;
   }
-}
-
-.field.floated input,
-.field.floated textarea {
-  padding-top: 1rem;
-  padding-bottom: 0.55rem;
-}
-
-.field:not(.floated) input::placeholder,
-.field:not(.floated) textarea::placeholder {
-  color: transparent;
 }
 
 textarea {
