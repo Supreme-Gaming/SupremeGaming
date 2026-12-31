@@ -63,7 +63,7 @@
     }
 
     .product-description {
-      color: darken($color: $support, $amount: 15%);
+      color: $grey_70;
     }
 
     .product-price {
@@ -100,7 +100,7 @@
         white-space: nowrap;
         padding-right: 0;
         font-size: 0.8rem;
-        color: $support_darkened;
+        color: $support;
         max-width: 80%;
         overflow: hidden;
       }

@@ -77,5 +77,24 @@ describe('ServerOverviewComponent', () => {
 
     expect(['1rem', '16px']).toContain(getComputedStyle(name).marginRight);
   });
+
+  it('uses brand body text for the copyable server address', () => {
+    const address: HTMLElement = fixture.nativeElement.querySelector('.server-ip');
+
+    expect(normalizeColor(getComputedStyle(address).color)).toBe('rgb(213, 215, 228)');
+  });
 });
+
+function normalizeColor(value: string): string {
+  if (value.startsWith('#')) {
+    const hex = value.slice(1);
+    const red = parseInt(hex.slice(0, 2), 16);
+    const green = parseInt(hex.slice(2, 4), 16);
+    const blue = parseInt(hex.slice(4, 6), 16);
+
+    return `rgb(${red}, ${green}, ${blue})`;
+  }
+
+  return value;
+}
 

@@ -67,5 +67,24 @@ describe('DonationMethodSelectionComponent', () => {
 
     expect(['0px', '']).toContain(getComputedStyle(container).marginTop);
   });
+
+  it('uses muted grey body text for the method description', () => {
+    const description: HTMLElement = fixture.nativeElement.querySelector('.method-description');
+
+    expect(normalizeColor(getComputedStyle(description).color)).toBe('rgb(179, 179, 178)');
+  });
 });
+
+function normalizeColor(value: string): string {
+  if (value.startsWith('#')) {
+    const hex = value.slice(1);
+    const red = parseInt(hex.slice(0, 2), 16);
+    const green = parseInt(hex.slice(2, 4), 16);
+    const blue = parseInt(hex.slice(4, 6), 16);
+
+    return `rgb(${red}, ${green}, ${blue})`;
+  }
+
+  return value;
+}
 

@@ -64,7 +64,7 @@ h2 {
 
 .player-attribute-metadata {
   font-size: 0.8rem;
-  color: $base_lightened;
+  color: $support;
   cursor: pointer;
   font-weight: 600;
   @include transition(color 0.4s, background 0.4s);
@@ -76,10 +76,10 @@ h2 {
   }
 
   &:hover {
-    color: $support;
+    color: $primary;
     code {
-      color: $support;
-      background-color: $base_lightened;
+      color: $primary;
+      background-color: $dark_15;
     }
   }
 }
