@@ -89,4 +89,11 @@ describe('PlayerSearchListComponent', () => {
     expect(input).not.toBeNull();
     expect(fixture.nativeElement.querySelector('form > div.search-container > input')).toBeNull();
   });
+
+  it('renders the search label', () => {
+    component.label = 'Search survivors';
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Search survivors');
+  });
 });
