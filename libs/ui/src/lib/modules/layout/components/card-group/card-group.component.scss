@@ -1,0 +1,28 @@
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/space' as *;
+
+:host {
+  display: block;
+  background: $dark_10;
+  border-radius: 16px;
+  outline: 1px solid $dark_15;
+  outline-offset: 1px;
+}
+
+.card-group-body {
+  padding: $space_xl;
+  border-radius: 0 0 16px 16px;
+}
+
+:host ::ng-deep supremegaming-card {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  outline: none;
+}
+
+:host ::ng-deep supremegaming-card + supremegaming-card {
+  margin-top: $space_md;
+  padding-top: $space_md;
+  border-top: 1px solid $dark_15;
+}
