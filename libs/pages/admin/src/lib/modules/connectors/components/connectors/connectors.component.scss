@@ -31,7 +31,7 @@ supremegaming-card {
 .slot-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 0.45rem 0.75rem;
+  gap: $space_xs $space_sm;
 }
 
 .slot-actions {
