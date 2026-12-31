@@ -6,7 +6,7 @@
 
 .data-table-header,
 .data-table-row,
-.data-table table tr {
+table.data-table tr {
   min-height: 50px;
   height: 50px;
 }
@@ -20,7 +20,7 @@
 }
 
 .data-table-header,
-.data-table table thead {
+table.data-table thead {
   font-weight: 600;
   font-size: 1.1rem;
   border-bottom: 1pt solid $dark_15;
@@ -28,8 +28,8 @@
 
 .data-table-header > span,
 .data-table-row > span,
-.data-table table th,
-.data-table table td {
+table.data-table th,
+table.data-table td {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -39,12 +39,12 @@
 }
 
 .data-table-header > span,
-.data-table table th {
+table.data-table th {
   font-size: 1.1rem;
 }
 
 .data-table-row,
-.data-table table tbody tr {
+table.data-table tbody tr {
   box-sizing: border-box;
   border-bottom: 1pt solid $dark_15;
   cursor: pointer;
@@ -54,7 +54,7 @@
   }
 }
 
-.data-table table {
+table.data-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
