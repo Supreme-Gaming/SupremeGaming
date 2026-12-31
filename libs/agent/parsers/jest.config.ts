@@ -1,5 +1,5 @@
 /* eslint-disable */
-export default {
+module.exports = {
   displayName: 'agent-parsers',
   preset: '../../../jest.preset.js',
   testEnvironment: 'node',

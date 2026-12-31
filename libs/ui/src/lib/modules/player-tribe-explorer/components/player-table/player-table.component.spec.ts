@@ -8,7 +8,7 @@ describe('PlayerTableComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PlayerTableComponent],
+      imports: [PlayerTableComponent],
     }).compileComponents();
   });
 

@@ -1,6 +1,7 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 
 import { PlayersService } from '@supremegaming/data-access';
@@ -18,8 +19,7 @@ describe('DonationRecipientSelectionComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ReactiveFormsModule],
-      declarations: [DonationRecipientSelectionComponent],
+      imports: [ReactiveFormsModule, RouterTestingModule, DonationRecipientSelectionComponent],
       providers: [{ provide: PlayersService, useValue: playersService }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

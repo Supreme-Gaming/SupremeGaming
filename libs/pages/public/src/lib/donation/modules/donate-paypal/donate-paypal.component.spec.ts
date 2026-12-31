@@ -19,8 +19,7 @@ describe('DonatePaypalComponent', () => {
     );
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [DonatePaypalComponent],
+      imports: [RouterTestingModule, DonatePaypalComponent],
       providers: [
         {
           provide: ShopService,

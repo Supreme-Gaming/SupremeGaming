@@ -1,6 +1,6 @@
 import { join } from 'path';
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { compile } from 'sass';
 
@@ -14,6 +14,8 @@ import { ResourceCardComponent } from './resource-card.component';
       <span class="metrics">8 GB free</span>
     </supremegaming-resource-card>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class ResourceCardHostComponent {}
 
@@ -23,13 +25,13 @@ describe('ResourceCardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ResourceCardComponent, StatusDotComponent, ResourceCardHostComponent],
+      imports: [ResourceCardComponent, StatusDotComponent],
+      declarations: [ResourceCardHostComponent],
     }).compileComponents();
 
-    const compiled = compile(
-      join(process.cwd(), 'libs/ui/src/lib/modules/dashboard/components/resource-card/resource-card.component.scss'),
-      { loadPaths: [process.cwd()] }
-    );
+    const compiled = compile(join(__dirname, 'resource-card.component.scss'), {
+      loadPaths: [join(__dirname, '../../../../../../../..')],
+    });
     styleElement = document.createElement('style');
     styleElement.textContent = compiled.css.replace(/:host/g, 'supremegaming-resource-card');
     document.head.appendChild(styleElement);

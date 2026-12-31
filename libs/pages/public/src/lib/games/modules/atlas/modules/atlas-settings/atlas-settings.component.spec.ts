@@ -8,7 +8,7 @@ describe('AtlasSettingsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AtlasSettingsComponent],
+      imports: [AtlasSettingsComponent],
     }).compileComponents();
   });
 

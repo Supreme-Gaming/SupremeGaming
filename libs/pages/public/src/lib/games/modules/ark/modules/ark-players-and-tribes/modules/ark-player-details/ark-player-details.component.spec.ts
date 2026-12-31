@@ -11,7 +11,7 @@ describe('ArkPlayerDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ArkPlayerDetailsComponent],
+      imports: [ArkPlayerDetailsComponent],
       providers: [{ provide: ActivatedRoute, useValue: { snapshot: { data: {} }, parent: null, params: of({ id: '1' }) } }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

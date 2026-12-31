@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { AfterViewChecked, Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { AfterViewChecked, Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
@@ -16,12 +16,16 @@ import { AtlasImportDraft } from '../../atlas-grid-import';
 import { AtlasImportSession } from '../../atlas-import.session';
 import { ArkServerFormComponent } from '../ark-server-form/ark-server-form.component';
 import { AtlasServerFormComponent } from '../atlas-server-form/atlas-server-form.component';
-import { AdminGame } from '../game-type-select/game-type-select.component';
+import { AdminGame, AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
+import { CdkAccordion, CdkAccordionItem } from '@angular/cdk/accordion';
+import { ButtonComponent } from '@supremegaming/ui';
 
 @Component({
-  selector: 'supremegaming-admin-server-form',
-  templateUrl: './server-form.component.html',
-  styleUrls: ['./server-form.component.scss'],
+    selector: 'supremegaming-admin-server-form',
+    templateUrl: './server-form.component.html',
+    styleUrls: ['./server-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [CdkAccordion, CdkAccordionItem, AtlasServerFormComponent, ButtonComponent, AdminGameTypeSelectComponent, ArkServerFormComponent]
 })
 export class AdminServerFormComponent implements OnInit, AfterViewChecked, OnDestroy {
   @ViewChildren(AtlasServerFormComponent)

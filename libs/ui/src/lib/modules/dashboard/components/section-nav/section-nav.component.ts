@@ -1,4 +1,5 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { RouterLinkActive, RouterLink } from '@angular/router';
 
 export interface SectionNavItem {
   label: string;
@@ -12,9 +13,11 @@ export interface SectionNavSection {
 }
 
 @Component({
-  selector: 'supremegaming-section-nav',
-  templateUrl: './section-nav.component.html',
-  styleUrls: ['./section-nav.component.scss'],
+    selector: 'supremegaming-section-nav',
+    templateUrl: './section-nav.component.html',
+    styleUrls: ['./section-nav.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [RouterLinkActive, RouterLink]
 })
 export class SectionNavComponent {
   @Input()

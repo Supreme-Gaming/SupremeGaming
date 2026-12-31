@@ -8,8 +8,7 @@ describe('AdminGameTypeSelectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule],
-      declarations: [AdminGameTypeSelectComponent],
+      imports: [FormsModule, AdminGameTypeSelectComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AdminGameTypeSelectComponent);

@@ -1,7 +1,8 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  template: '',
+    template: '',
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class AbstractRoutableResourceComponent {
   /**

@@ -10,254 +10,260 @@
         <li class="dropdown">
           <a [routerLink]="['/community']" routerLinkActive="router-link-active"
             >Community <span class="material-icons">keyboard_arrow_down</span></a
-          >
-          <div class="sub-menu">
-            <ul>
-              <li class="descriptive-menu-item">
-                <a [routerLink]="['/community/rules']" routerLinkActive="router-link-active">
-                  <span>Guidelines</span>
-                  <span>Global rules and community code of conduct</span>
-                </a>
+            >
+            <div class="sub-menu">
+              <ul>
+                <li class="descriptive-menu-item">
+                  <a [routerLink]="['/community/rules']" routerLinkActive="router-link-active">
+                    <span>Guidelines</span>
+                    <span>Global rules and community code of conduct</span>
+                  </a>
+                </li>
+                <li class="descriptive-menu-item">
+                  <a [routerLink]="['/community/support']" routerLinkActive="router-link-active">
+                    <span>Getting Support</span>
+                    <span>Have an issue? Learn to to request support</span>
+                  </a>
+                </li>
+                <li class="descriptive-menu-item">
+                  <a href="https://discord.gg/supremegaming" target="_blank" rel="noopener noreferrer">
+                    <span>Discord</span>
+                    <span>Connect with the community, make friends, and get support</span>
+                  </a>
+                </li>
+                <li class="descriptive-menu-item">
+                  <a href="https://supremegaming.gg/forums/">
+                    <span>Forums</span>
+                    <span>Archive, long-term discussions, lore, and more!</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="dropdown">
+            <a [routerLink]="['/games']" routerLinkActive="router-link-active"
+              >Games <span class="material-icons">keyboard_arrow_down</span></a
+              >
+              <div class="sub-menu">
+                <ul>
+                  <li class="descriptive-menu-item">
+                    <a [routerLink]="['/games/atlas']" routerLinkActive="router-link-active">
+                      <span>Atlas</span>
+                      <span>Build your ship and sail across the seven seas</span>
+                    </a>
+                    <div class="sub-sub-menu">
+                      <ul>
+                        <li>
+                          <a [routerLink]="['/games/atlas/rules']">
+                            <span>Rules</span>
+                            <span>The pirate code, or the plank</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a [routerLink]="['/games/atlas/players-and-companies']">
+                            <span>Players &amp; Companies</span>
+                            <span>Learn about company membership</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a [routerLink]="['/games/atlas/mods']">
+                            <span>Mods</span>
+                            <span>Mod collection featured in-game</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a [routerLink]="['/games/atlas/plugins']">
+                            <span>Plugins</span>
+                            <span>Shop, kits, cross-grid chat, and more!</span>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+                  </li>
+
+                  <li class="descriptive-menu-item">
+                    <a [routerLink]="['/games/ark']" routerLinkActive="router-link-active">
+                      <span>Ark: Survival Evolved</span>
+                      <span>Survive in in future filled with dinosaurs</span>
+                    </a>
+                    <div class="sub-sub-menu">
+                      <ul>
+                        <li>
+                          <a [routerLink]="['/games/ark/rules']">
+                            <span>Rules</span>
+                            <span>In-game PVE you must follow as a player</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a [routerLink]="['/games/ark/players-and-tribes']">
+                            <span>Players &amp; Tribes</span>
+                            <span>Learn about tribe membership</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a [routerLink]="['/games/ark/mods']">
+                            <span>Mods</span>
+                            <span>Mod collection featured in-game</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a [routerLink]="['/games/ark/plugins']">
+                            <span>Plugins</span>
+                            <span>Shop, kits, cross-ark chat, and more!</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a [routerLink]="['/games/ark/supply-drops']">
+                            <span>Supply Drops Table</span>
+                            <span>Maximize your next supply drop run</span>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+                  </li>
+
+                  <li class="descriptive-menu-item">
+                    <a [routerLink]="['/games/ark-ascended/players-and-tribes']" routerLinkActive="router-link-active">
+                      <span>Ark: Survival Ascended</span>
+                      <span>Search survivors and their tribes</span>
+                    </a>
+                    <div class="sub-sub-menu">
+                      <ul>
+                        <li>
+                          <a [routerLink]="['/games/ark-ascended/players-and-tribes']">
+                            <span>Players &amp; Tribes</span>
+                            <span>Learn about tribe membership</span>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+                  </li>
+
+                  <li class="descriptive-menu-item">
+                    <a [routerLink]="['/games/conan']" routerLinkActive="router-link-active">
+                      <span>Conan Exiles </span>
+                      <span>Get lost in a barbaric world of fantasy</span>
+                    </a>
+                    <div class="sub-sub-menu">
+                      <ul>
+                        <li>
+                          <a [routerLink]="['/games/conan/rules']">
+                            <span>Rules</span>
+                            <span>The law of the sands</span>
+                          </a>
+                        </li>
+
+                        <li>
+                          <a [routerLink]="['/games/conan/settings']">
+                            <span>Settings</span>
+                            <span>Server configuration</span>
+                          </a>
+                        </li>
+
+                        <li>
+                          <a [routerLink]="['/games/conan/mods']">
+                            <span>Mods</span>
+                            <span>Mod collection featured in-game</span>
+                          </a>
+                        </li>
+
+                        <!-- <li>
+                        <a [routerLink]="['/games/conan/players-and-tribes']">
+                          <span>Players &amp; Clans</span>
+                          <span>Learn about clan membership</span>
+                        </a>
+                      </li> -->
+                    </ul>
+                  </div>
+                </li>
+
+                <li class="descriptive-menu-item">
+                  <a [routerLink]="['/games/space-engineers']" routerLinkActive="router-link-active">
+                    <span>Space Engineers</span>
+                    <span>Legos...in space</span>
+                  </a>
+                  <div class="sub-sub-menu">
+                    <ul>
+                      <li>
+                        <a [routerLink]="['/games/space-engineers/rules']">
+                          <span>Rules</span>
+                          <span>Avoid getting ejected into space</span>
+                        </a>
+                      </li>
+                      <li>
+                        <a [routerLink]="['/games/space-engineers/settings']">
+                          <span>Settings</span>
+                          <span>Our special sauce</span>
+                        </a>
+                      </li>
+                      <li>
+                        <a [routerLink]="['/games/space-engineers/mods']">
+                          <span>Mods</span>
+                          <span>Mod collection featured in-game</span>
+                        </a>
+                      </li>
+                      <li>
+                        <a [routerLink]="['/games/space-engineers/faqs']">
+                          <span>FAQ's</span>
+                          <span>Most common questions about our server</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="dropdown">
+            <a [routerLink]="['/donate']" routerLinkActive="router-link-active"
+              >Donate <span class="material-icons">keyboard_arrow_down</span></a
+              >
+              <div class="sub-menu">
+                <ul>
+                  <li class="descriptive-menu-item">
+                    <a [routerLink]="['/donate']" routerLinkActive="router-link-active">
+                      <span>How to Donate</span>
+                      <span>Explore all of the donation options for Supreme Gaming.</span>
+                    </a>
+                  </li>
+                  <li class="descriptive-menu-item">
+                    <a [routerLink]="['/donate/info']" routerLinkActive="router-link-active">
+                      <span>Donation System</span>
+                      <span
+                        >Donation perks go beyond just points. Learn about all the perks you can unlock with your
+                        contribution.</span
+                        >
+                      </a>
+                    </li>
+                  </ul>
+                </div>
               </li>
-              <li class="descriptive-menu-item">
-                <a [routerLink]="['/community/support']" routerLinkActive="router-link-active">
-                  <span>Getting Support</span>
-                  <span>Have an issue? Learn to to request support</span>
-                </a>
-              </li>
-              <li class="descriptive-menu-item">
-                <a href="https://discord.gg/supremegaming" target="_blank" rel="noopener noreferrer">
-                  <span>Discord</span>
-                  <span>Connect with the community, make friends, and get support</span>
-                </a>
-              </li>
-              <li class="descriptive-menu-item">
-                <a href="https://supremegaming.gg/forums/">
-                  <span>Forums</span>
-                  <span>Archive, long-term discussions, lore, and more!</span>
-                </a>
-              </li>
+
+              @if (!session) {
+                <li>
+                  <a [href]="steamLoginHref">Login</a>
+                </li>
+              }
+              @if (session) {
+                <li class="dropdown">
+                  <a>{{ session.displayName }} <span class="material-icons">keyboard_arrow_down</span></a>
+                  <div class="sub-menu">
+                    <ul>
+                      @if (canViewAdmin) {
+                        <li>
+                          <a [routerLink]="['/admin']">Admin</a>
+                        </li>
+                      }
+                      <li>
+                        <a href="" (click)="logout($event)">Logout</a>
+                      </li>
+                    </ul>
+                  </div>
+                </li>
+              }
             </ul>
-          </div>
-        </li>
-
-        <li class="dropdown">
-          <a [routerLink]="['/games']" routerLinkActive="router-link-active"
-            >Games <span class="material-icons">keyboard_arrow_down</span></a
-          >
-          <div class="sub-menu">
-            <ul>
-              <li class="descriptive-menu-item">
-                <a [routerLink]="['/games/atlas']" routerLinkActive="router-link-active">
-                  <span>Atlas</span>
-                  <span>Build your ship and sail across the seven seas</span>
-                </a>
-                <div class="sub-sub-menu">
-                  <ul>
-                    <li>
-                      <a [routerLink]="['/games/atlas/rules']">
-                        <span>Rules</span>
-                        <span>The pirate code, or the plank</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a [routerLink]="['/games/atlas/players-and-companies']">
-                        <span>Players &amp; Companies</span>
-                        <span>Learn about company membership</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a [routerLink]="['/games/atlas/mods']">
-                        <span>Mods</span>
-                        <span>Mod collection featured in-game</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a [routerLink]="['/games/atlas/plugins']">
-                        <span>Plugins</span>
-                        <span>Shop, kits, cross-grid chat, and more!</span>
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-              </li>
-
-              <li class="descriptive-menu-item">
-                <a [routerLink]="['/games/ark']" routerLinkActive="router-link-active">
-                  <span>Ark: Survival Evolved</span>
-                  <span>Survive in in future filled with dinosaurs</span>
-                </a>
-                <div class="sub-sub-menu">
-                  <ul>
-                    <li>
-                      <a [routerLink]="['/games/ark/rules']">
-                        <span>Rules</span>
-                        <span>In-game PVE you must follow as a player</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a [routerLink]="['/games/ark/players-and-tribes']">
-                        <span>Players &amp; Tribes</span>
-                        <span>Learn about tribe membership</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a [routerLink]="['/games/ark/mods']">
-                        <span>Mods</span>
-                        <span>Mod collection featured in-game</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a [routerLink]="['/games/ark/plugins']">
-                        <span>Plugins</span>
-                        <span>Shop, kits, cross-ark chat, and more!</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a [routerLink]="['/games/ark/supply-drops']">
-                        <span>Supply Drops Table</span>
-                        <span>Maximize your next supply drop run</span>
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-              </li>
-
-              <li class="descriptive-menu-item">
-                <a [routerLink]="['/games/ark-ascended/players-and-tribes']" routerLinkActive="router-link-active">
-                  <span>Ark: Survival Ascended</span>
-                  <span>Search survivors and their tribes</span>
-                </a>
-                <div class="sub-sub-menu">
-                  <ul>
-                    <li>
-                      <a [routerLink]="['/games/ark-ascended/players-and-tribes']">
-                        <span>Players &amp; Tribes</span>
-                        <span>Learn about tribe membership</span>
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-              </li>
-
-              <li class="descriptive-menu-item">
-                <a [routerLink]="['/games/conan']" routerLinkActive="router-link-active">
-                  <span>Conan Exiles </span>
-                  <span>Get lost in a barbaric world of fantasy</span>
-                </a>
-                <div class="sub-sub-menu">
-                  <ul>
-                    <li>
-                      <a [routerLink]="['/games/conan/rules']">
-                        <span>Rules</span>
-                        <span>The law of the sands</span>
-                      </a>
-                    </li>
-
-                    <li>
-                      <a [routerLink]="['/games/conan/settings']">
-                        <span>Settings</span>
-                        <span>Server configuration</span>
-                      </a>
-                    </li>
-
-                    <li>
-                      <a [routerLink]="['/games/conan/mods']">
-                        <span>Mods</span>
-                        <span>Mod collection featured in-game</span>
-                      </a>
-                    </li>
-
-                    <!-- <li>
-                      <a [routerLink]="['/games/conan/players-and-tribes']">
-                        <span>Players &amp; Clans</span>
-                        <span>Learn about clan membership</span>
-                      </a>
-                    </li> -->
-                  </ul>
-                </div>
-              </li>
-
-              <li class="descriptive-menu-item">
-                <a [routerLink]="['/games/space-engineers']" routerLinkActive="router-link-active">
-                  <span>Space Engineers</span>
-                  <span>Legos...in space</span>
-                </a>
-                <div class="sub-sub-menu">
-                  <ul>
-                    <li>
-                      <a [routerLink]="['/games/space-engineers/rules']">
-                        <span>Rules</span>
-                        <span>Avoid getting ejected into space</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a [routerLink]="['/games/space-engineers/settings']">
-                        <span>Settings</span>
-                        <span>Our special sauce</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a [routerLink]="['/games/space-engineers/mods']">
-                        <span>Mods</span>
-                        <span>Mod collection featured in-game</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a [routerLink]="['/games/space-engineers/faqs']">
-                        <span>FAQ's</span>
-                        <span>Most common questions about our server</span>
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </li>
-
-        <li class="dropdown">
-          <a [routerLink]="['/donate']" routerLinkActive="router-link-active"
-            >Donate <span class="material-icons">keyboard_arrow_down</span></a
-          >
-          <div class="sub-menu">
-            <ul>
-              <li class="descriptive-menu-item">
-                <a [routerLink]="['/donate']" routerLinkActive="router-link-active">
-                  <span>How to Donate</span>
-                  <span>Explore all of the donation options for Supreme Gaming.</span>
-                </a>
-              </li>
-              <li class="descriptive-menu-item">
-                <a [routerLink]="['/donate/info']" routerLinkActive="router-link-active">
-                  <span>Donation System</span>
-                  <span
-                    >Donation perks go beyond just points. Learn about all the perks you can unlock with your
-                    contribution.</span
-                  >
-                </a>
-              </li>
-            </ul>
-          </div>
-        </li>
-
-        <li *ngIf="!session">
-          <a [href]="steamLoginHref">Login</a>
-        </li>
-        <li *ngIf="session" class="dropdown">
-          <a>{{ session.displayName }} <span class="material-icons">keyboard_arrow_down</span></a>
-          <div class="sub-menu">
-            <ul>
-              <li *ngIf="canViewAdmin">
-                <a [routerLink]="['/admin']">Admin</a>
-              </li>
-              <li>
-                <a href="" (click)="logout($event)">Logout</a>
-              </li>
-            </ul>
-          </div>
-        </li>
-      </ul>
-    </nav>
-  </div>
-</header>
+          </nav>
+        </div>
+      </header>

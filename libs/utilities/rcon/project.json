@@ -3,22 +3,7 @@
   "$schema": "..\\..\\..\\node_modules\\nx\\schemas\\project-schema.json",
   "sourceRoot": "libs/utilities/rcon/src",
   "projectType": "library",
-  "targets": {
-    "lint": {
-      "executor": "@nx/linter:eslint",
-      "options": {
-        "lintFilePatterns": ["libs/utilities/rcon/**/*.ts"]
-      },
-      "outputs": ["{options.outputFile}"]
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/utilities/rcon"],
-      "options": {
-        "jestConfig": "libs/utilities/rcon/jest.config.ts",
-        "passWithNoTests": true
-      }
-    }
-  },
-  "tags": []
+  "tags": [],
+  "// targets": "to see all targets run: nx show project utilities-rcon --web",
+  "targets": {}
 }

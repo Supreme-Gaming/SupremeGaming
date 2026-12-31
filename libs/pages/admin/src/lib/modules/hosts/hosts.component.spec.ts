@@ -6,9 +6,7 @@ import { compile } from 'sass';
 import { of } from 'rxjs';
 
 import { HostServerRecord } from '@supremegaming/common/interfaces';
-import { PipesModule } from '@supremegaming/common/ngx/core';
 import { HostServersService } from '@supremegaming/data-access';
-import { UiDashboardModule } from '@supremegaming/ui';
 
 import { AdminHostsComponent } from './hosts.component';
 
@@ -39,13 +37,12 @@ describe('AdminHostsComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule, UiDashboardModule, PipesModule],
-      declarations: [AdminHostsComponent],
+      imports: [CommonModule, AdminHostsComponent],
       providers: [{ provide: HostServersService, useValue: hosts }],
     }).compileComponents();
 
-    const compiled = compile(join(process.cwd(), 'libs/pages/admin/src/lib/modules/hosts/hosts.component.scss'), {
-      loadPaths: [process.cwd()],
+    const compiled = compile(join(__dirname, 'hosts.component.scss'), {
+      loadPaths: [join(__dirname, '../../../../../../..')],
     });
     styleElement = document.createElement('style');
     styleElement.textContent = compiled.css;

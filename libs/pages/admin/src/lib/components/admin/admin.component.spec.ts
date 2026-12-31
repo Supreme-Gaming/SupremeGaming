@@ -4,7 +4,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 
 import { SessionService } from '@supremegaming/common/ngx/auth';
-import { UiDashboardModule } from '@supremegaming/ui';
 
 import { AdminComponent } from './admin.component';
 
@@ -14,8 +13,7 @@ describe('AdminComponent', () => {
 
   async function render(): Promise<void> {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, RouterTestingModule, UiDashboardModule],
-      declarations: [AdminComponent],
+      imports: [CommonModule, RouterTestingModule, AdminComponent],
       providers: [{ provide: SessionService, useValue: sessions }],
     }).compileComponents();
 

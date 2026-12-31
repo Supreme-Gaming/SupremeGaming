@@ -1,11 +1,14 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 export type AdminGame = 'ark-ascended' | 'ark-evolved' | 'atlas';
 
 @Component({
-  selector: 'supremegaming-admin-game-type-select',
-  templateUrl: './game-type-select.component.html',
-  styleUrls: ['./game-type-select.component.scss'],
+    selector: 'supremegaming-admin-game-type-select',
+    templateUrl: './game-type-select.component.html',
+    styleUrls: ['./game-type-select.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ReactiveFormsModule, FormsModule]
 })
 export class AdminGameTypeSelectComponent {
   @Input()

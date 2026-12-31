@@ -1,5 +1,5 @@
 /* eslint-disable */
-export default {
+module.exports = {
   displayName: 'data-api-nest',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',

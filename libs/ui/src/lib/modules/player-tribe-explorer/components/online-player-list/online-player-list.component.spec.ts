@@ -8,7 +8,7 @@ describe('OnlinePlayerListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [OnlinePlayerListComponent],
+      imports: [OnlinePlayerListComponent],
     }).compileComponents();
   });
 

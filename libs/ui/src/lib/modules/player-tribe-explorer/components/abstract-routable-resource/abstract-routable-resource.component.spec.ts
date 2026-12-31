@@ -8,7 +8,7 @@ describe('AbstractRoutableResourceComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AbstractRoutableResourceComponent],
+      imports: [AbstractRoutableResourceComponent],
     }).compileComponents();
   });
 

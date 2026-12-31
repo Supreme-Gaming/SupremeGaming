@@ -8,7 +8,7 @@ describe('GamesComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [GamesComponent],
+      imports: [GamesComponent],
     }).compileComponents();
   });
 

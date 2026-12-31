@@ -1,5 +1,5 @@
 /* eslint-disable */
-export default {
+module.exports = {
   displayName: 'supreme-host-agent-node',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',

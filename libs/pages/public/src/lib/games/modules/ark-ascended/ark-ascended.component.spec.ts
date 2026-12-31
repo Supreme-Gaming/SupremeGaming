@@ -9,7 +9,7 @@ describe('ArkAscendedComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ArkAscendedComponent],
+      imports: [ArkAscendedComponent],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });

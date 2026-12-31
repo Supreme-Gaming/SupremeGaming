@@ -2,30 +2,37 @@
   <h2>Connectors</h2>
 </div>
 
-<p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+@if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+}
 
-<supremegaming-resource-card *ngFor="let slot of slots" [title]="slot.label">
-  <div class="slot-metrics" *ngIf="recordFor(slot.key) as record">
-    <supremegaming-metric-stat label="Host" [uppercase]="false" [value]="record.host"></supremegaming-metric-stat>
-    <supremegaming-metric-stat label="Port" [uppercase]="false" [value]="'' + record.port"></supremegaming-metric-stat>
-    <supremegaming-metric-stat label="Database" [uppercase]="false" [value]="record.database"></supremegaming-metric-stat>
-    <supremegaming-metric-stat label="Username" [uppercase]="false" [value]="record.username"></supremegaming-metric-stat>
-  </div>
-
-  <p class="slot-empty" *ngIf="!recordFor(slot.key)">No MariaDB shop connection is stored for this game.</p>
-
-  <div class="slot-actions">
-    <supremegaming-button size="compact" icon="tune" (click)="configure(slot.key)">
-      {{ recordFor(slot.key) ? 'Edit' : 'Configure' }}
-    </supremegaming-button>
-    <supremegaming-button
-      *ngIf="recordFor(slot.key)"
-      size="compact"
-      variant="secondary"
-      icon="delete"
-      (click)="remove(slot.key)"
-    >
-      Delete
-    </supremegaming-button>
-  </div>
-</supremegaming-resource-card>
+@for (slot of slots; track slot) {
+  <supremegaming-resource-card [title]="slot.label">
+    @if (recordFor(slot.key); as record) {
+      <div class="slot-metrics">
+        <supremegaming-metric-stat label="Host" [uppercase]="false" [value]="record.host"></supremegaming-metric-stat>
+        <supremegaming-metric-stat label="Port" [uppercase]="false" [value]="'' + record.port"></supremegaming-metric-stat>
+        <supremegaming-metric-stat label="Database" [uppercase]="false" [value]="record.database"></supremegaming-metric-stat>
+        <supremegaming-metric-stat label="Username" [uppercase]="false" [value]="record.username"></supremegaming-metric-stat>
+      </div>
+    }
+    @if (!recordFor(slot.key)) {
+      <p class="slot-empty">No MariaDB shop connection is stored for this game.</p>
+    }
+    <div class="slot-actions">
+      <supremegaming-button size="compact" icon="tune" (click)="configure(slot.key)">
+        {{ recordFor(slot.key) ? 'Edit' : 'Configure' }}
+      </supremegaming-button>
+      @if (recordFor(slot.key)) {
+        <supremegaming-button
+          size="compact"
+          variant="secondary"
+          icon="delete"
+          (click)="remove(slot.key)"
+          >
+          Delete
+        </supremegaming-button>
+      }
+    </div>
+  </supremegaming-resource-card>
+}

@@ -1,15 +1,18 @@
 import { DialogRef } from '@angular/cdk/dialog';
-import { Component, Optional } from '@angular/core';
+import { Component, Optional, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AtlasImportSession } from '../../atlas-import.session';
 import { parseAtlasGridImport } from '../../atlas-grid-import';
-import { AdminGame } from '../game-type-select/game-type-select.component';
+import { AdminGame, AdminGameTypeSelectComponent } from '../game-type-select/game-type-select.component';
+import { DialogComponent, ButtonComponent } from '@supremegaming/ui';
 
 @Component({
-  selector: 'supremegaming-server-import-dialog',
-  templateUrl: './server-import-dialog.component.html',
-  styleUrls: ['./server-import-dialog.component.scss'],
+    selector: 'supremegaming-server-import-dialog',
+    templateUrl: './server-import-dialog.component.html',
+    styleUrls: ['./server-import-dialog.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [DialogComponent, AdminGameTypeSelectComponent, ButtonComponent]
 })
 export class ServerImportDialogComponent {
   public selectedGame: AdminGame | '' = '';

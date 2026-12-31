@@ -13,7 +13,7 @@ describe('ArkOnlineListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ArkOnlineListComponent],
+      imports: [ArkOnlineListComponent],
       providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { data: { game: 'ark-evolved' } }, parent: null } },
         { provide: ServersService, useValue: { getServers: () => of([]) } },

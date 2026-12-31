@@ -8,7 +8,7 @@ describe('ArkOverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ArkOverviewComponent],
+      imports: [ArkOverviewComponent],
     }).compileComponents();
   });
 

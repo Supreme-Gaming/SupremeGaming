@@ -8,7 +8,7 @@ describe('SubHeaderComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [SubHeaderComponent],
+      imports: [SubHeaderComponent],
     }).compileComponents();
   });
 

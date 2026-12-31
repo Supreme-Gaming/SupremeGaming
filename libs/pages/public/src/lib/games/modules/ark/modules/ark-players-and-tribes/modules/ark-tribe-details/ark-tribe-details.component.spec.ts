@@ -11,7 +11,7 @@ describe('ArkTribeDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ArkTribeDetailsComponent],
+      imports: [ArkTribeDetailsComponent],
       providers: [{ provide: ActivatedRoute, useValue: { snapshot: { data: {} }, parent: null, params: of({ id: '1' }) } }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

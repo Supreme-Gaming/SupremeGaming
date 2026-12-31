@@ -8,7 +8,7 @@ describe('ServerGridTileOverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ServerGridTileOverviewComponent],
+      imports: [ServerGridTileOverviewComponent],
     }).compileComponents();
   });
 

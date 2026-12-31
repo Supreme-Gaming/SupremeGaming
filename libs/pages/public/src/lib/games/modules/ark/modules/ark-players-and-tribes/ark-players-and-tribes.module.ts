@@ -62,7 +62,6 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(routes)],
-  declarations: [ArkPlayersAndTribesComponent],
+    imports: [CommonModule, RouterModule.forChild(routes), ArkPlayersAndTribesComponent],
 })
 export class ArkPlayersAndTribesModule {}

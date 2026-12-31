@@ -11,13 +11,12 @@ describe('StatusDotComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [StatusDotComponent],
+      imports: [StatusDotComponent],
     }).compileComponents();
 
-    const compiled = compile(
-      join(process.cwd(), 'libs/ui/src/lib/modules/dashboard/components/status-dot/status-dot.component.scss'),
-      { loadPaths: [process.cwd()] }
-    );
+    const compiled = compile(join(__dirname, 'status-dot.component.scss'), {
+      loadPaths: [join(__dirname, '../../../../../../../..')],
+    });
     styleElement = document.createElement('style');
     styleElement.textContent = compiled.css.replace(/:host/g, '[data-status-dot-host]');
     document.head.appendChild(styleElement);

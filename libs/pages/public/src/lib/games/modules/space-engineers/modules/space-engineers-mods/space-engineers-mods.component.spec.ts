@@ -8,7 +8,7 @@ describe('SpaceEngineersModsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SpaceEngineersModsComponent],
+      imports: [SpaceEngineersModsComponent],
     }).compileComponents();
   });
 

@@ -6,7 +6,6 @@ import { of, throwError } from 'rxjs';
 
 import { ConnectorRecord } from '@supremegaming/common/interfaces';
 import { ConnectorsService } from '@supremegaming/data-access';
-import { UiDashboardModule, UIFormsModule } from '@supremegaming/ui';
 
 import { AdminConnectorsComponent } from './connectors.component';
 
@@ -35,8 +34,7 @@ describe('AdminConnectorsComponent', () => {
     jest.spyOn(window, 'confirm').mockReturnValue(true);
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule, RouterTestingModule, UiDashboardModule, UIFormsModule],
-      declarations: [AdminConnectorsComponent],
+      imports: [CommonModule, RouterTestingModule, AdminConnectorsComponent],
       providers: [{ provide: ConnectorsService, useValue: connectorsService }],
     }).compileComponents();
 

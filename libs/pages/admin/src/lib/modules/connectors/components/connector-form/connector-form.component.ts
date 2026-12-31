@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { ConnectorRecord, UpsertConnectorPayload } from '@supremegaming/common/interfaces';
@@ -12,11 +12,14 @@ import {
   DonationConnectorSlot,
   donationConnectorSlot,
 } from '../../helpers/donation-connector-slots';
+import { ButtonComponent } from '@supremegaming/ui';
 
 @Component({
-  selector: 'supremegaming-admin-connector-form',
-  templateUrl: './connector-form.component.html',
-  styleUrls: ['./connector-form.component.scss'],
+    selector: 'supremegaming-admin-connector-form',
+    templateUrl: './connector-form.component.html',
+    styleUrls: ['./connector-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ReactiveFormsModule, ButtonComponent]
 })
 export class AdminConnectorFormComponent implements OnInit {
   public slot!: DonationConnectorSlot;

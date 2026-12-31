@@ -8,7 +8,7 @@ describe('DonationComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      declarations: [DonationComponent],
+      imports: [DonationComponent],
     }).compileComponents();
   });
 

@@ -1,5 +1,5 @@
 /* eslint-disable */
-export default {
+module.exports = {
   displayName: 'supreme-discord-community-bot-node',
 
   globals: {

@@ -8,7 +8,7 @@ describe('ArkSupplyDropsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ArkSupplyDropsComponent],
+      imports: [ArkSupplyDropsComponent],
     }).compileComponents();
   });
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { DonationMethodSelectionComponent } from './donation-method-selection.component';
 
@@ -8,7 +9,7 @@ describe('DonationMethodSelectionComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DonationMethodSelectionComponent],
+      imports: [RouterTestingModule, DonationMethodSelectionComponent],
     }).compileComponents();
   });
 

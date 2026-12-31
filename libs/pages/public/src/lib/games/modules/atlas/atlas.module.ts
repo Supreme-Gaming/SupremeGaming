@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 
-import { UiSkeletonModule } from '@supremegaming/ui';
+
 
 import { AtlasComponent } from './atlas.component';
 
@@ -78,7 +78,6 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(routes), UiSkeletonModule],
-  declarations: [AtlasComponent],
+    imports: [CommonModule, RouterModule.forChild(routes), AtlasComponent],
 })
 export class AtlasModule {}

@@ -1,5 +1,5 @@
 /* eslint-disable */
-export default {
+module.exports = {
   displayName: 'pages-public',
 
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],

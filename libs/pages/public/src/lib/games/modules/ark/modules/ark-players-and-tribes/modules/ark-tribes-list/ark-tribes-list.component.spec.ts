@@ -10,7 +10,7 @@ describe('ArkTribesListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ArkTribesListComponent],
+      imports: [ArkTribesListComponent],
       providers: [{ provide: ActivatedRoute, useValue: { snapshot: { data: { game: 'ark-evolved' } }, parent: null } }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

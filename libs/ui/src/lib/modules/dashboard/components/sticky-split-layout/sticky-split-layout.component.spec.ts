@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { StickySplitLayoutComponent } from './sticky-split-layout.component';
@@ -10,6 +10,8 @@ import { StickySplitLayoutComponent } from './sticky-split-layout.component';
       <section class="split-view">Host cards</section>
     </supremegaming-sticky-split-layout>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class StickySplitLayoutHostComponent {}
 
@@ -18,7 +20,8 @@ describe('StickySplitLayoutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [StickySplitLayoutComponent, StickySplitLayoutHostComponent],
+      imports: [StickySplitLayoutComponent],
+      declarations: [StickySplitLayoutHostComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(StickySplitLayoutHostComponent);

@@ -1,5 +1,6 @@
-<supremegaming-server-overview
-  *ngFor="let server of servers"
-  [server]="server"
-  [queryStatus]="queryStatus"
-></supremegaming-server-overview>
+@for (server of servers; track server) {
+  <supremegaming-server-overview
+    [server]="server"
+    [queryStatus]="queryStatus"
+  ></supremegaming-server-overview>
+}

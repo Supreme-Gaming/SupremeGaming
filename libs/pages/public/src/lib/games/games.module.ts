@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 
-import { UiSkeletonModule } from '@supremegaming/ui';
+
 
 import { GamesComponent } from './games.component';
 
@@ -68,8 +68,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(routes), UiSkeletonModule],
-  declarations: [GamesComponent],
-  exports: [RouterModule],
+    imports: [CommonModule, RouterModule.forChild(routes), GamesComponent],
+    exports: [RouterModule],
 })
 export class GamesModule {}

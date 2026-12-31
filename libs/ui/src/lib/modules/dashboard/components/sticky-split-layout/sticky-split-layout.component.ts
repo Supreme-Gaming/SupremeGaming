@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  selector: 'supremegaming-sticky-split-layout',
-  templateUrl: './sticky-split-layout.component.html',
-  styleUrls: ['./sticky-split-layout.component.scss'],
+    selector: 'supremegaming-sticky-split-layout',
+    templateUrl: './sticky-split-layout.component.html',
+    styleUrls: ['./sticky-split-layout.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class StickySplitLayoutComponent {}

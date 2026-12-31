@@ -11,13 +11,12 @@ describe('MetricStatComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MetricStatComponent],
+      imports: [MetricStatComponent],
     }).compileComponents();
 
-    const compiled = compile(
-      join(process.cwd(), 'libs/ui/src/lib/modules/dashboard/components/metric-stat/metric-stat.component.scss'),
-      { loadPaths: [process.cwd()] }
-    );
+    const compiled = compile(join(__dirname, 'metric-stat.component.scss'), {
+      loadPaths: [join(__dirname, '../../../../../../../..')],
+    });
     styleElement = document.createElement('style');
     styleElement.textContent = compiled.css;
     document.head.appendChild(styleElement);

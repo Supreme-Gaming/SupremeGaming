@@ -1,16 +1,19 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 
 import { HostServerRecord, RegisteredGameServer } from '@supremegaming/common/interfaces';
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
 
 import { ServerImportDialogComponent } from '../server-import-dialog/server-import-dialog.component';
+import { ButtonComponent } from '@supremegaming/ui';
 
 @Component({
-  selector: 'supremegaming-admin-servers',
-  templateUrl: './servers.component.html',
-  styleUrls: ['./servers.component.scss'],
+    selector: 'supremegaming-admin-servers',
+    templateUrl: './servers.component.html',
+    styleUrls: ['./servers.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ButtonComponent, RouterLink]
 })
 export class AdminServersComponent implements OnInit {
   public servers: RegisteredGameServer[] = [];

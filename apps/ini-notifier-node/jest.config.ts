@@ -1,5 +1,5 @@
 /* eslint-disable */
-export default {
+module.exports = {
   displayName: 'ini-notifier-node',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',

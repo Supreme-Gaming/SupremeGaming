@@ -8,7 +8,6 @@ import { of, throwError } from 'rxjs';
 
 import { SessionService } from '@supremegaming/common/ngx/auth';
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
-import { UIFormsModule } from '@supremegaming/ui';
 
 import { AtlasImportDraft } from '../../atlas-grid-import';
 import { AtlasImportSession } from '../../atlas-import.session';
@@ -49,13 +48,7 @@ describe('AdminServerFormComponent', () => {
 
   async function render(): Promise<void> {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, UIFormsModule, CdkAccordionModule],
-      declarations: [
-        AdminServerFormComponent,
-        ArkServerFormComponent,
-        AtlasServerFormComponent,
-        AdminGameTypeSelectComponent,
-      ],
+      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, CdkAccordionModule, AdminServerFormComponent, ArkServerFormComponent, AtlasServerFormComponent, AdminGameTypeSelectComponent],
       providers: [
         { provide: GameServersService, useValue: gameServers },
         { provide: HostServersService, useValue: hosts },
@@ -170,13 +163,7 @@ describe('AdminServerFormComponent', () => {
     gameServers.getAdminServer.mockReturnValue(throwError(() => ({ status: 404 })));
 
     await TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, UIFormsModule, CdkAccordionModule],
-      declarations: [
-        AdminServerFormComponent,
-        ArkServerFormComponent,
-        AtlasServerFormComponent,
-        AdminGameTypeSelectComponent,
-      ],
+      imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterTestingModule, CdkAccordionModule, AdminServerFormComponent, ArkServerFormComponent, AtlasServerFormComponent, AdminGameTypeSelectComponent],
       providers: [
         { provide: GameServersService, useValue: gameServers },
         { provide: HostServersService, useValue: hosts },

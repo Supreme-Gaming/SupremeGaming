@@ -8,7 +8,7 @@ describe('CommunityRulesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CommunityRulesComponent],
+      imports: [CommunityRulesComponent],
     }).compileComponents();
   });
 

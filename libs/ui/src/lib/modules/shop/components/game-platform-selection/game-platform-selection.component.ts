@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { catchError, of } from 'rxjs';
 
 import { DonationService } from '@supremegaming/data-access';
 
 import { IDonationGame } from '../../interfaces/shop.interfaces';
+import { NgClass } from '@angular/common';
 
 const DONATION_GAME_CARDS: Record<string, IDonationGame> = {
   atlas: { name: 'ATLAS', iconPath: 'assets/images/games/atlas.png', game: 'atlas' },
@@ -12,9 +13,11 @@ const DONATION_GAME_CARDS: Record<string, IDonationGame> = {
 };
 
 @Component({
-  selector: 'supremegaming-game-platform-selection',
-  templateUrl: './game-platform-selection.component.html',
-  styleUrls: ['./game-platform-selection.component.scss'],
+    selector: 'supremegaming-game-platform-selection',
+    templateUrl: './game-platform-selection.component.html',
+    styleUrls: ['./game-platform-selection.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [NgClass]
 })
 export class GamePlatformSelectionComponent implements OnInit {
   @Output() public gameSelected = new EventEmitter<IDonationGame>();

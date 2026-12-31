@@ -2,8 +2,6 @@ import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 
-import { UIFormsModule } from '@supremegaming/ui';
-
 import { AtlasImportDraft } from '../../atlas-grid-import';
 import { AtlasServerFormComponent } from './atlas-server-form.component';
 
@@ -23,8 +21,7 @@ describe('AtlasServerFormComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, ReactiveFormsModule, UIFormsModule],
-      declarations: [AtlasServerFormComponent],
+      imports: [CommonModule, ReactiveFormsModule, AtlasServerFormComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AtlasServerFormComponent);

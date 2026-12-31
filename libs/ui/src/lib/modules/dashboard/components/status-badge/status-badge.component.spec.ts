@@ -7,7 +7,7 @@ describe('StatusBadgeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [StatusBadgeComponent],
+      imports: [StatusBadgeComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(StatusBadgeComponent);

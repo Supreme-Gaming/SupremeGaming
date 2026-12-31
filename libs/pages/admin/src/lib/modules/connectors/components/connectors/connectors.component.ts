@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { ConnectorRecord, DonationConnectorKey } from '@supremegaming/common/interfaces';
@@ -7,11 +7,14 @@ import { ConnectorsService } from '@supremegaming/data-access';
 
 import { apiErrorMessage } from '../../helpers/api-error-message';
 import { DONATION_CONNECTOR_SLOTS } from '../../helpers/donation-connector-slots';
+import { ResourceCardComponent, MetricStatComponent, ButtonComponent } from '@supremegaming/ui';
 
 @Component({
-  selector: 'supremegaming-admin-connectors',
-  templateUrl: './connectors.component.html',
-  styleUrls: ['./connectors.component.scss'],
+    selector: 'supremegaming-admin-connectors',
+    templateUrl: './connectors.component.html',
+    styleUrls: ['./connectors.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [ResourceCardComponent, MetricStatComponent, ButtonComponent]
 })
 export class AdminConnectorsComponent implements OnInit {
   public readonly slots = DONATION_CONNECTOR_SLOTS;

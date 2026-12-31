@@ -33,8 +33,7 @@ describe('TribeSearchListComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ReactiveFormsModule, RouterTestingModule],
-      declarations: [TribeSearchListComponent],
+      imports: [ReactiveFormsModule, RouterTestingModule, TribeSearchListComponent],
       providers: [{ provide: TribesService, useValue: tribesService }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
