@@ -5,7 +5,6 @@ export * from './lib/modules/ark-loot-table/components/ark-loot-table/ark-loot-t
 export * from './lib/modules/data-table/components/data-table/data-table.component';
 export * from './lib/modules/data-table/components/data-table-cell/data-table-cell.directive';
 export * from './lib/modules/dashboard/components/metric-stat/metric-stat.component';
-export * from './lib/modules/dashboard/components/resource-card/resource-card.component';
 export * from './lib/modules/dashboard/components/section-nav/section-nav.component';
 export * from './lib/modules/dashboard/components/status-dot/status-dot.component';
 export * from './lib/modules/dashboard/components/sticky-split-layout/sticky-split-layout.component';

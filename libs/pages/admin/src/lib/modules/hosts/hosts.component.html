@@ -7,8 +7,11 @@
 }
 
 @for (host of hosts; track host) {
-  <supremegaming-resource-card [title]="hostTitle(host)">
-    <supremegaming-status-dot [status]="statusDot(host.status)" [label]="statusLabel(host.status)"></supremegaming-status-dot>
+  <supremegaming-card>
+    <header class="host-card-header">
+      <h3>{{ hostTitle(host) }}</h3>
+      <supremegaming-status-dot [status]="statusDot(host.status)" [label]="statusLabel(host.status)"></supremegaming-status-dot>
+    </header>
     <div class="host-layout">
       <div class="host-metrics">
         <supremegaming-metric-stat
@@ -46,5 +49,5 @@
         ></supremegaming-metric-stat>
       </div>
     </div>
-  </supremegaming-resource-card>
+  </supremegaming-card>
 }

@@ -47,7 +47,7 @@ describe('AdminHostsComponent', () => {
 
     const text = fixture.nativeElement.textContent;
     const heading: HTMLElement = fixture.nativeElement.querySelector('h3');
-    const header: HTMLElement = fixture.nativeElement.querySelector('.resource-card-header');
+    const header: HTMLElement = fixture.nativeElement.querySelector('.host-card-header');
     const cpuMetric = Array.from(fixture.nativeElement.querySelectorAll('.metric-stat') as NodeListOf<HTMLElement>).find(
       (metric) => metric.textContent?.includes('CPU')
     );
@@ -93,6 +93,18 @@ describe('AdminHostsComponent', () => {
     expect(osLabel?.textContent).toBe('OS');
     expect(osLabel?.classList).toContain('preserve-case');
     expect(fixture.nativeElement.querySelector('.page-heading h2')?.textContent).toContain('Game Hosts');
+
+    fixture.destroy();
+  }));
+
+  it('renders each host in the shared public card', fakeAsync(() => {
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('supremegaming-card')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-resource-card')).toBeNull();
+    expect(fixture.nativeElement.querySelector('h3')?.textContent).toContain('box-1');
 
     fixture.destroy();
   }));

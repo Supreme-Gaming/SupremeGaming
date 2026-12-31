@@ -7,7 +7,10 @@
 }
 
 @for (slot of slots; track slot) {
-  <supremegaming-resource-card [title]="slot.label">
+  <supremegaming-card>
+    <header class="slot-card-header">
+      <h3>{{ slot.label }}</h3>
+    </header>
     @if (recordFor(slot.key); as record) {
       <div class="slot-metrics">
         <supremegaming-metric-stat label="Host" [uppercase]="false" [value]="record.host"></supremegaming-metric-stat>
@@ -34,5 +37,5 @@
         </supremegaming-button>
       }
     </div>
-  </supremegaming-resource-card>
+  </supremegaming-card>
 }

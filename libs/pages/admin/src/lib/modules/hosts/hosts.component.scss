@@ -1,4 +1,5 @@
 @use 'libs/scss/colors' as *;
+@use 'libs/scss/space' as *;
 
 :host {
   display: block;
@@ -18,6 +19,23 @@
 
 .empty-hosts {
   color: $support_darkened;
+}
+
+supremegaming-card {
+  margin-bottom: $space_md;
+}
+
+.host-card-header {
+  display: flex;
+  align-items: center;
+  gap: $space_xs;
+  margin-bottom: $space_sm;
+
+  h3 {
+    margin: 0;
+    color: $primary;
+    font-size: 0.95rem;
+  }
 }
 
 .host-layout {
