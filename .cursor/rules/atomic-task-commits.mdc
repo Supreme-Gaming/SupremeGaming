@@ -1,0 +1,21 @@
+---
+description: Commit each implementation task after it is complete and validated.
+alwaysApply: true
+---
+
+# Atomic task commits
+
+When implementing a planned task, commit that task after it is complete and validated.
+
+- One task, one commit. Do not batch unrelated tasks into a single commit.
+- Validate first: run the tests or checks that prove the task works.
+- Do not commit incomplete work, failing tests, or unrelated local changes.
+- Follow the repository git safety protocol: no force push, no skipped hooks, no git config changes.
+
+```text
+# ❌ BAD
+# Finish three plan tasks, then one commit for all of them.
+
+# ✅ GOOD
+# Finish the input floating-label task, run its tests, then commit that task.
+```
