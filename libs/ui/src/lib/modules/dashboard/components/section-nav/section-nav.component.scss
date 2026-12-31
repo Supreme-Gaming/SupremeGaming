@@ -1,21 +1,26 @@
-@use "sass:color";
-
 @use 'libs/scss/colors' as *;
+@use 'libs/scss/space' as *;
 
 :host {
   display: block;
+  box-sizing: border-box;
+  padding: $space_md;
+  background: $dark_10;
+  border-radius: 16px;
+  outline: 1px solid $dark_15;
+  outline-offset: 1px;
 }
 
 .section-nav-group {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: $space_2xs;
 }
 
 h3 {
-  margin: 0.15rem 0 0.4rem;
-  padding: 0 0.7rem;
-  color: $support_darkened;
+  margin: $space_2xs 0 $space_xs;
+  padding: 0 $space_sm;
+  color: $grey_70;
   font-size: 0.72rem;
   font-weight: 500;
 }
@@ -23,11 +28,11 @@ h3 {
 a {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: $space_xs;
   color: $support;
   font-size: 0.85rem;
-  padding: 0.4rem 0.7rem;
-  border-radius: 0.45rem;
+  padding: $space_xs $space_sm;
+  border-radius: 12px;
   text-decoration: none;
 
   .material-icons {
@@ -35,7 +40,7 @@ a {
   }
 
   &.active {
-    background: color.adjust($base_lightened, $lightness: 8%, $space: hsl);
-    color: $white;
+    background: $dark_12;
+    color: $primary;
   }
 }
