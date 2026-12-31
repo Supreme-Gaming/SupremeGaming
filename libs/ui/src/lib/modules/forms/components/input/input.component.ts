@@ -35,9 +35,15 @@ export class InputComponent implements ControlValueAccessor {
 
   public value = '';
 
+  public focused = false;
+
   private onChange: (value: string) => void = () => undefined;
 
   private onTouched: () => void = () => undefined;
+
+  public get floated(): boolean {
+    return this.focused || this.value.length > 0;
+  }
 
   public writeValue(value: string | number | null): void {
     this.value = value == null ? '' : String(value);
@@ -61,7 +67,12 @@ export class InputComponent implements ControlValueAccessor {
     this.onChange(this.value);
   }
 
+  public handleFocus(): void {
+    this.focused = true;
+  }
+
   public handleBlur(): void {
+    this.focused = false;
     this.onTouched();
   }
 }

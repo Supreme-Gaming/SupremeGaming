@@ -6,13 +6,37 @@
   width: 100%;
 }
 
-label {
-  display: grid;
-  gap: 0.35rem;
+.field {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
 }
 
-.label {
+legend {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0;
   color: $grey_50;
+  font-size: 1rem;
+  line-height: 1;
+  background: transparent;
+  pointer-events: none;
+}
+
+.field.floated legend {
+  top: 0;
+  transform: translateY(-50%);
+  padding: 0 0.35rem;
+  margin-left: -0.35rem;
+  font-size: 0.7rem;
+}
+
+.field.focused legend {
+  color: $primary;
 }
 
 input,
@@ -21,7 +45,23 @@ textarea {
   padding: 0.75rem 1rem;
 }
 
+.field.floated input,
+.field.floated textarea {
+  padding-top: 1rem;
+  padding-bottom: 0.55rem;
+}
+
+.field:not(.floated) input::placeholder,
+.field:not(.floated) textarea::placeholder {
+  color: transparent;
+}
+
 textarea {
   min-height: 8rem;
   resize: vertical;
+}
+
+.field.focused input,
+.field.focused textarea {
+  border-color: $primary;
 }

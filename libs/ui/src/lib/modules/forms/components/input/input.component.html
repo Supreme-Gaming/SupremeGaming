@@ -1,31 +1,48 @@
-@if (type === 'textarea') {
-  <label>
-    @if (label) {
-      <span class="label">{{ label }}</span>
+@if (label) {
+  <fieldset class="field" [class.floated]="floated" [class.focused]="focused" [disabled]="disabled">
+    <legend>{{ label }}</legend>
+    @if (type === 'textarea') {
+      <textarea
+        [value]="value"
+        [placeholder]="placeholder"
+        [disabled]="disabled"
+        [attr.autocomplete]="autocomplete || null"
+        (input)="handleInput($event)"
+        (focus)="handleFocus()"
+        (blur)="handleBlur()"
+      ></textarea>
+    } @else {
+      <input
+        [type]="type"
+        [value]="value"
+        [placeholder]="placeholder"
+        [disabled]="disabled"
+        [autofocus]="autofocus"
+        [attr.autocomplete]="autocomplete || null"
+        (input)="handleInput($event)"
+        (focus)="handleFocus()"
+        (blur)="handleBlur()"
+      />
     }
-    <textarea
-      [value]="value"
-      [placeholder]="placeholder"
-      [disabled]="disabled"
-      [attr.autocomplete]="autocomplete || null"
-      (input)="handleInput($event)"
-      (blur)="handleBlur()"
-    ></textarea>
-  </label>
+  </fieldset>
+} @else if (type === 'textarea') {
+  <textarea
+    [value]="value"
+    [placeholder]="placeholder"
+    [disabled]="disabled"
+    [attr.autocomplete]="autocomplete || null"
+    (input)="handleInput($event)"
+    (blur)="handleBlur()"
+  ></textarea>
 } @else {
-  <label>
-    @if (label) {
-      <span class="label">{{ label }}</span>
-    }
-    <input
-      [type]="type"
-      [value]="value"
-      [placeholder]="placeholder"
-      [disabled]="disabled"
-      [autofocus]="autofocus"
-      [attr.autocomplete]="autocomplete || null"
-      (input)="handleInput($event)"
-      (blur)="handleBlur()"
-    />
-  </label>
+  <input
+    [type]="type"
+    [value]="value"
+    [placeholder]="placeholder"
+    [disabled]="disabled"
+    [autofocus]="autofocus"
+    [attr.autocomplete]="autocomplete || null"
+    (input)="handleInput($event)"
+    (blur)="handleBlur()"
+  />
 }
