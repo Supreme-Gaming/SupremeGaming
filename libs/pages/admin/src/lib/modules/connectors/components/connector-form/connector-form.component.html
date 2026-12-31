@@ -4,17 +4,16 @@
 
 @if (!loadFailed) {
   <form [formGroup]="form" (ngSubmit)="save()">
-    <supremegaming-input formControlName="host" type="text" appearance="admin" label="Host"></supremegaming-input>
-    <supremegaming-input formControlName="port" type="number" appearance="admin" label="Port"></supremegaming-input>
-    <supremegaming-input formControlName="username" type="text" appearance="admin" label="Username"></supremegaming-input>
+    <supremegaming-input formControlName="host" type="text" label="Host"></supremegaming-input>
+    <supremegaming-input formControlName="port" type="number" label="Port"></supremegaming-input>
+    <supremegaming-input formControlName="username" type="text" label="Username"></supremegaming-input>
     <supremegaming-input
       formControlName="password"
       type="password"
-      appearance="admin"
       label="Password"
       autocomplete="new-password"
     ></supremegaming-input>
-    <supremegaming-input formControlName="database" type="text" appearance="admin" label="Database"></supremegaming-input>
+    <supremegaming-input formControlName="database" type="text" label="Database"></supremegaming-input>
     <div class="form-actions">
       <supremegaming-button size="medium" variant="secondary" icon="close" (click)="cancel()">Cancel</supremegaming-button>
       <supremegaming-button size="medium" variant="secondary" icon="cable" [disabled]="!canSubmit" (click)="test()">

@@ -1,5 +1,3 @@
-@use "sass:color";
-
 @use 'libs/scss/colors' as *;
 
 :host {
@@ -36,19 +34,4 @@ input:focus,
 input:focus-visible {
   outline: none;
   border-color: $primary;
-}
-
-:host(.admin) {
-  input {
-    border: 1pt solid color.adjust($base_lightened, $lightness: 10%, $space: hsl);
-    border-radius: 0.45rem;
-    background: color.adjust($base_lightened, $lightness: 4%, $space: hsl);
-    background-color: color.adjust($base_lightened, $lightness: 4%, $space: hsl);
-  }
-
-  input:checked {
-    background: $primary;
-    background-color: $primary;
-    border-color: $primary;
-  }
 }

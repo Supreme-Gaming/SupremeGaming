@@ -13,9 +13,6 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       multi: true,
     },
   ],
-  host: {
-    '[class.admin]': 'appearance === "admin"',
-  },
 })
 export class InputComponent implements ControlValueAccessor {
   @Input()
@@ -35,9 +32,6 @@ export class InputComponent implements ControlValueAccessor {
 
   @Input()
   public autocomplete = '';
-
-  @Input()
-  public appearance: 'public' | 'admin' = 'public';
 
   public value = '';
 

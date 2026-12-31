@@ -21,9 +21,6 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       multi: true,
     },
   ],
-  host: {
-    '[class.admin]': 'appearance === "admin"',
-  },
 })
 export class SelectComponent implements ControlValueAccessor, AfterContentChecked {
   @Input()
@@ -31,9 +28,6 @@ export class SelectComponent implements ControlValueAccessor, AfterContentChecke
 
   @Input()
   public disabled = false;
-
-  @Input()
-  public appearance: 'public' | 'admin' = 'public';
 
   @ViewChild('nativeSelect', { static: true })
   private nativeSelect?: ElementRef<HTMLSelectElement>;

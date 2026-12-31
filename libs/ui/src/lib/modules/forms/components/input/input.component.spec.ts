@@ -49,4 +49,8 @@ describe('InputComponent', () => {
     expect(hostFixture.nativeElement.querySelector('textarea')).not.toBeNull();
     expect(hostFixture.nativeElement.querySelector('input')).toBeNull();
   });
+
+  it('does not expose an appearance input', () => {
+    expect('appearance' in fixture.debugElement.children[0].componentInstance).toBe(false);
+  });
 });

@@ -34,9 +34,6 @@ export interface ComboboxOption {
       multi: true,
     },
   ],
-  host: {
-    '[class.admin]': 'appearance === "admin"',
-  },
 })
 export class ComboboxComponent implements ControlValueAccessor, OnChanges, OnInit, OnDestroy {
   @Input()
@@ -44,9 +41,6 @@ export class ComboboxComponent implements ControlValueAccessor, OnChanges, OnIni
 
   @Input()
   public disabled = false;
-
-  @Input()
-  public appearance: 'public' | 'admin' = 'public';
 
   @Input()
   public options: ComboboxOption[] = [];

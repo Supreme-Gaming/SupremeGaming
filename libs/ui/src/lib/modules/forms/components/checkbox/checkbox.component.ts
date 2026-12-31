@@ -13,9 +13,6 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
       multi: true,
     },
   ],
-  host: {
-    '[class.admin]': 'appearance === "admin"',
-  },
 })
 export class CheckboxComponent implements ControlValueAccessor {
   @Input()
@@ -23,9 +20,6 @@ export class CheckboxComponent implements ControlValueAccessor {
 
   @Input()
   public disabled = false;
-
-  @Input()
-  public appearance: 'public' | 'admin' = 'public';
 
   public value = false;
 

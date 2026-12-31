@@ -1,19 +1,19 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
-  <supremegaming-select formControlName="host" appearance="admin" label="Host">
+  <supremegaming-select formControlName="host" label="Host">
     <option value="">Select a host</option>
     @for (host of hosts; track host) {
       <option [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
     }
   </supremegaming-select>
-  <supremegaming-input formControlName="port" type="number" appearance="admin" label="Redis Host port"></supremegaming-input>
-  <supremegaming-input formControlName="rconport" type="number" appearance="admin" label="RCON port"></supremegaming-input>
-  <supremegaming-input formControlName="rconpass" type="password" appearance="admin" label="RCON password"></supremegaming-input>
-  <supremegaming-input formControlName="mapName" type="text" appearance="admin" label="Grid cell"></supremegaming-input>
-  <supremegaming-input formControlName="clusterKey" type="text" appearance="admin" label="Cluster key"></supremegaming-input>
-  <supremegaming-checkbox formControlName="shouldProcess" appearance="admin" label="Process game data"></supremegaming-checkbox>
-  <supremegaming-input formControlName="atlasRedisHost" type="text" appearance="admin" label="Atlas Redis host"></supremegaming-input>
-  <supremegaming-input formControlName="atlasRedisPort" type="number" appearance="admin" label="Atlas Redis port"></supremegaming-input>
-  <supremegaming-input formControlName="atlasRedisPassword" type="password" appearance="admin" label="Atlas Redis password"></supremegaming-input>
+  <supremegaming-input formControlName="port" type="number" label="Redis Host port"></supremegaming-input>
+  <supremegaming-input formControlName="rconport" type="number" label="RCON port"></supremegaming-input>
+  <supremegaming-input formControlName="rconpass" type="password" label="RCON password"></supremegaming-input>
+  <supremegaming-input formControlName="mapName" type="text" label="Grid cell"></supremegaming-input>
+  <supremegaming-input formControlName="clusterKey" type="text" label="Cluster key"></supremegaming-input>
+  <supremegaming-checkbox formControlName="shouldProcess" label="Process game data"></supremegaming-checkbox>
+  <supremegaming-input formControlName="atlasRedisHost" type="text" label="Atlas Redis host"></supremegaming-input>
+  <supremegaming-input formControlName="atlasRedisPort" type="number" label="Atlas Redis port"></supremegaming-input>
+  <supremegaming-input formControlName="atlasRedisPassword" type="password" label="Atlas Redis password"></supremegaming-input>
   @if (!hideActions) {
     <div class="form-actions">
       <supremegaming-button size="medium" variant="secondary" icon="close" (click)="cancel()">Cancel</supremegaming-button>

@@ -1,5 +1,3 @@
-@use "sass:color";
-
 @use 'libs/scss/colors' as *;
 
 :host {
@@ -38,17 +36,4 @@
 .option.highlighted {
   background: $dark_15;
   color: $support;
-}
-
-:host(.admin) {
-  .panel {
-    background: color.adjust($base_lightened, $lightness: 4%, $space: hsl);
-    border: 1pt solid color.adjust($base_lightened, $lightness: 10%, $space: hsl);
-    border-radius: 0.45rem;
-  }
-
-  .option:hover,
-  .option.highlighted {
-    background: color.adjust($base_lightened, $lightness: 9%, $space: hsl);
-  }
 }

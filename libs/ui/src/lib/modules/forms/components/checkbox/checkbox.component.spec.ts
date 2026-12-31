@@ -35,4 +35,9 @@ describe('CheckboxComponent', () => {
 
     expect(fixture.componentInstance.control.value).toBe(true);
   });
+
+  it('does not expose an appearance input', () => {
+    const checkbox = fixture.debugElement.children[0].componentInstance as CheckboxComponent;
+    expect('appearance' in checkbox).toBe(false);
+  });
 });
