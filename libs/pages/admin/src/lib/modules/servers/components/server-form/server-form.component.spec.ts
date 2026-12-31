@@ -213,13 +213,17 @@ describe('AdminServerFormComponent', () => {
     fixture.componentInstance.selectGame('ark-ascended');
     fixture.detectChanges();
 
-    const headingCancel = fixture.nativeElement.querySelector('.page-heading .cancel, .page-heading button');
+    const headerCancel = fixture.nativeElement.querySelector(
+      'supremegaming-card-group-header .cancel, supremegaming-card-group-header button'
+    );
     const actions: HTMLElement = fixture.nativeElement.querySelector('.form-actions');
     const labels = Array.from(actions.querySelectorAll('supremegaming-button')).map((button: HTMLElement) =>
       button.textContent?.replace(/\s+/g, ' ').trim()
     );
 
-    expect(headingCancel).toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')?.textContent).toContain('Add game server');
+    expect(headerCancel).toBeNull();
     expect(labels[0]).toContain('Cancel');
     expect(labels[1]).toContain('Create server');
     expect(actions.querySelector('supremegaming-button.medium')).not.toBeNull();
@@ -233,6 +237,9 @@ describe('AdminServerFormComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Import Atlas servers');
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')?.textContent).toContain(
+      'Import Atlas servers'
+    );
     expect(fixture.nativeElement.querySelector('supremegaming-admin-game-type-select')).toBeNull();
     expect(fixture.nativeElement.querySelectorAll('supremegaming-atlas-server-form')).toHaveLength(2);
     expect(fixture.nativeElement.querySelector('supremegaming-atlas-server-form .form-actions')).toBeNull();
