@@ -2,6 +2,8 @@ export * from './lib/modules/shop/services/shop/shop.service';
 export * from './lib/modules/shop/interfaces/shop.interfaces';
 
 export * from './lib/modules/ark-loot-table/components/ark-loot-table/ark-loot-table.component';
+export * from './lib/modules/data-table/components/data-table/data-table.component';
+export * from './lib/modules/data-table/components/data-table-cell/data-table-cell.directive';
 export * from './lib/modules/dashboard/components/metric-stat/metric-stat.component';
 export * from './lib/modules/dashboard/components/resource-card/resource-card.component';
 export * from './lib/modules/dashboard/components/section-nav/section-nav.component';
