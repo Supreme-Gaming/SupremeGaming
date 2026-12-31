@@ -245,4 +245,20 @@ describe('AdminConnectorFormComponent', () => {
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
     expect(connectorsService.save).not.toHaveBeenCalled();
   });
+
+  it('renders the connector form in the card group and keeps actions in the form', async () => {
+    await render();
+
+    const actions: HTMLElement = fixture.nativeElement.querySelector('.form-actions');
+    const labels = Array.from(actions.querySelectorAll('supremegaming-button')).map((button: HTMLElement) =>
+      button.textContent?.replace(/\s+/g, ' ').trim()
+    );
+
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')?.textContent).toContain('ASE');
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header button')).toBeNull();
+    expect(labels[0]).toContain('Cancel');
+    expect(labels[1]).toContain('Test');
+    expect(labels[2]).toContain('Save');
+  });
 });
