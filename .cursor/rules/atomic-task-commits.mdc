@@ -1,12 +1,14 @@
 ---
-description: Commit each validated task with a conventional commit title, plus a brief explainer on large work.
+description: Self-commit only after a planned task is complete and validated. Do not self-commit singular prompts.
 alwaysApply: true
 ---
 
 # Atomic task commits
 
-When implementing a planned task, commit that task after it is complete and validated.
+Self-commit only when implementing a planned task. After that task is complete and validated, commit it.
 
+- A planned task is a step from an approved implementation plan or an equivalent multi-step task list.
+- A singular prompt is a one-off request, such as a rule edit, a question, or a small unplanned change. Do not self-commit those unless the user asks.
 - One task, one commit. Do not batch unrelated tasks into a single commit.
 - Validate first: run the tests or checks that prove the task works.
 - Do not commit incomplete work, failing tests, or unrelated local changes.
@@ -18,12 +20,17 @@ When implementing a planned task, commit that task after it is complete and vali
 
 ```text
 # ❌ BAD
+# User asked to update a rule. Commit it without being asked.
+
+# ❌ BAD
 Style input components
 
 # ❌ BAD
 Finish three plan tasks, then one commit for all of them.
 
 # ✅ GOOD
+# Plan task: add floating notch labels. Tests pass. Commit.
+
 feat(ui): add floating notch labels to form fields
 
 # ✅ GOOD

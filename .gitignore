@@ -63,3 +63,5 @@ docs/superpowers/
 .nx/migrate-runs
 # Added by code-review-graph
 .code-review-graph/
+
+.superpowers/  
