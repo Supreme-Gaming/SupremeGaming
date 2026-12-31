@@ -34,6 +34,20 @@ class AsyncSelectHostComponent {
   public hosts: string[] = [];
 }
 
+function accessibleName(control: HTMLElement): string {
+  const labelledBy = control.getAttribute('aria-labelledby');
+
+  if (labelledBy) {
+    return labelledBy
+      .split(/\s+/)
+      .map((id) => control.ownerDocument.getElementById(id)?.textContent?.trim() ?? '')
+      .join(' ')
+      .trim();
+  }
+
+  return control.getAttribute('aria-label') ?? '';
+}
+
 describe('SelectComponent', () => {
   let fixture: ComponentFixture<SelectHostComponent>;
 
@@ -81,5 +95,41 @@ describe('SelectComponent', () => {
     expect(select.options.length).toBe(2);
     expect(select.value).toBe('box-1');
     expect(asyncFixture.componentInstance.control.value).toBe('box-1');
+  });
+
+  it('renders the label in a legend and floats it when a value is selected', () => {
+    const legend: HTMLLegendElement = fixture.nativeElement.querySelector('legend');
+    const fieldset: HTMLFieldSetElement = fixture.nativeElement.querySelector('fieldset');
+
+    expect(legend.textContent).toContain('Host');
+    expect(fieldset.classList.contains('floated')).toBe(true);
+  });
+
+  it('floats the label on focus when the select is empty', () => {
+    fixture.componentInstance.control.setValue('');
+    fixture.detectChanges();
+
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    const fieldset: HTMLFieldSetElement = fixture.nativeElement.querySelector('fieldset');
+
+    expect(fieldset.classList.contains('floated')).toBe(false);
+
+    select.dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+
+    expect(fieldset.classList.contains('floated')).toBe(true);
+  });
+
+  it('names a labeled select with its label', () => {
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(accessibleName(select)).toBe('Host');
+  });
+
+  it('leaves an unlabeled select without a legend', () => {
+    const hostFixture = TestBed.createComponent(SelectComponent);
+    hostFixture.detectChanges();
+
+    expect(hostFixture.nativeElement.querySelector('legend')).toBeNull();
+    expect(hostFixture.nativeElement.querySelector('select')).not.toBeNull();
   });
 });

@@ -6,16 +6,90 @@
   width: 100%;
 }
 
-label {
-  display: grid;
-  gap: 0.35rem;
+.field {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  border: 1px solid $dark_15;
+  border-radius: 12px;
+  background: $dark_12;
 }
 
-.label {
+.field.focused {
+  border-color: $primary;
+}
+
+.field:disabled {
+  opacity: 0.55;
+}
+
+legend {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0;
   color: $grey_50;
+  font-size: 1rem;
+  line-height: 1;
+  background: transparent;
+  pointer-events: none;
 }
 
-select {
+.field.floated legend {
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: auto;
+  max-width: calc(100% - 2rem);
+  margin: 0 0 0 0.65rem;
+  padding: 0 0.35rem;
+  font-size: 0.7rem;
+}
+
+.field.focused legend {
+  color: $primary;
+}
+
+:host > select {
   @include field-chrome($dark_12, 1px solid $dark_15, 12px, $grey_50);
   padding: 0.75rem 1rem;
+}
+
+.field select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: $dark_12;
+  background-color: $dark_12;
+  border: 0;
+  border-radius: 12px;
+  color: $support;
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.75rem 1rem;
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:disabled {
+    opacity: 1;
+  }
+}
+
+.field.floated select {
+  padding-top: 1rem;
+  padding-bottom: 0.55rem;
+}
+
+.field:not(.floated) select {
+  color: transparent;
+}
+
+.field:not(.floated) option {
+  color: $support;
 }
