@@ -1,34 +1,38 @@
 ---
-description: Follow the existing admin and dashboard visual language for surfaces, radius, and type.
+description: Align admin and dashboard surfaces with the public design language.
 alwaysApply: true
 ---
 
 # Admin design language
 
-Match nearby admin and dashboard UI. Public-site pages follow `public-site-design.mdc` instead.
+Admin pages follow the public tokens in `public-site-design.mdc` and `design-language.mdc`. Keep the admin split layout. Do not keep a separate `$base` / `0.45rem` admin language.
 
 ## Surfaces
 
-- Page background is `$base`. Raised panels use `$base_lightened` or `lighten($base_lightened, 4-9%)`.
-- Panel borders are `1pt solid lighten($base_lightened, 10-12%)`.
-- Alternate adjacent panels with those two raised backgrounds when several expanded surfaces sit in a list.
-- Admin text fields use `supremegaming-input`, selects use `supremegaming-select`, and checkboxes use `supremegaming-checkbox`. These controls use the public field chrome. Do not pass `appearance`.
-
-## Radius
-
-- TOC/section nav, cards, dialogs, drop zones, and accordions use `border-radius: 0.45rem`.
-- Shared actions use `supremegaming-button`, which defaults to the public 12px pill.
-- Status dots and pills stay fully rounded (`999px` / `10rem` / `50%`).
+- Page background is `$dark_06`.
+- Raised panels, the sidebar card, host cards, connector cards, the servers table card, dialogs, and accordions use `$dark_10`, `16px` radius, and the halo outline `1px solid $dark_15` with `outline-offset: 1px`.
+- Public cards use `supremegaming-card`. Hover and selected fills use `$dark_12`.
+- Nested fills such as fields and drop zones use `$dark_12` with a `1px solid $dark_15` border and `12px` radius.
 - Clip overflow on rounded panels so inner content follows the corner.
+
+## Forms and overlays
+
+- Admin text fields use `supremegaming-input`, selects use `supremegaming-select`, and checkboxes use `supremegaming-checkbox`. These controls use the public field chrome. Do not pass `appearance`.
+- Fields are filled `$dark_12` with a `1px solid $dark_15` border and `12px` radius. Focus uses `$primary`. Field type is `1rem`. Labeled fields use the legend as the placeholder. The label floats above the field only when the field has a value. The outline stays closed.
+- Select dropdown panels use `$dark_12` with a `$dark_15` border.
+- Shared actions use `supremegaming-button`, which defaults to the public 12px pill.
+- Import drop zones use the nested field fill and border. A chosen file uses `$primary`.
 
 ## Type and icons
 
-- Body text is `$support`. Muted labels use `$support_darkened`.
+- Body text is `$support`. Muted labels use `$grey_70` or `$support_darkened`.
 - Accent actions and active states use `$primary`. Errors use `$secondary`.
 - Status-dot offline uses `$failure`.
 - Icons use the existing `material-icons` font, including dialog close (`close`) and accordion chevrons (`expand_more` / `expand_less`).
+- Utility icons use `$grey_70`. Hover uses `$primary`.
 
 ## Do not
 
 - Invent a new radius, palette, or icon set for one screen.
-- Use square corners on new admin panels, cards, dialogs, or accordions.
+- Restyle admin with `$base`, `$base_lightened`, or `0.45rem` panels.
+- Use square corners on admin panels, cards, dialogs, or accordions.
