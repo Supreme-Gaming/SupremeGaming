@@ -49,7 +49,9 @@ describe('AdminServersComponent', () => {
   it('lists map name, game type, port, and host in a table', () => {
     const text = fixture.nativeElement.textContent;
 
-    expect(fixture.nativeElement.querySelector('supremegaming-card')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')?.textContent).toContain('Game Servers');
+    expect(fixture.nativeElement.querySelector('supremegaming-card')).toBeNull();
     expect(fixture.nativeElement.querySelector('supremegaming-data-table')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('table')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('cdk-virtual-scroll-viewport')).toBeNull();
@@ -71,10 +73,12 @@ describe('AdminServersComponent', () => {
   });
 
   it('shows an enabled Import button and an Add button', () => {
-    const buttons: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('supremegaming-button'));
+    const header = fixture.nativeElement.querySelector('supremegaming-card-group-header');
+    const buttons: HTMLElement[] = Array.from(header?.querySelectorAll('supremegaming-button') ?? []);
     const importButton = buttons.find((button) => button.textContent?.includes('Import'));
     const addButton = buttons.find((button) => button.textContent?.includes('Add'));
 
+    expect(header).not.toBeNull();
     expect(importButton).toBeDefined();
     expect(importButton?.classList).toContain('variant-secondary');
     expect(importButton?.classList).toContain('compact');

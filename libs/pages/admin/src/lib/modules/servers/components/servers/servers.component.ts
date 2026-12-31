@@ -6,7 +6,8 @@ import { HostServerRecord, RegisteredGameServer } from '@supremegaming/common/in
 import { GameServersService, HostServersService } from '@supremegaming/data-access';
 import {
   ButtonComponent,
-  CardComponent,
+  CardGroupComponent,
+  CardGroupHeaderComponent,
   DataTableCellDirective,
   DataTableColumn,
   DataTableComponent,
@@ -19,7 +20,14 @@ import { ServerImportDialogComponent } from '../server-import-dialog/server-impo
   templateUrl: './servers.component.html',
   styleUrls: ['./servers.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ButtonComponent, CardComponent, DataTableComponent, DataTableCellDirective, RouterLink],
+  imports: [
+    ButtonComponent,
+    CardGroupComponent,
+    CardGroupHeaderComponent,
+    DataTableComponent,
+    DataTableCellDirective,
+    RouterLink,
+  ],
 })
 export class AdminServersComponent implements OnInit {
   public servers: RegisteredGameServer[] = [];
