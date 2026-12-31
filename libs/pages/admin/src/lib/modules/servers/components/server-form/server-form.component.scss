@@ -41,6 +41,10 @@ label {
   border-top: 1px solid $dark_15;
 }
 
+:host ::ng-deep supremegaming-card-group .import-accordion {
+  gap: 0;
+}
+
 .import-accordion-header {
   display: flex;
   align-items: center;
