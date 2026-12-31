@@ -1,5 +1,5 @@
 ---
-description: Commit each implementation task after it is complete and validated.
+description: Commit each validated task with a conventional commit title, plus a brief explainer on large work.
 alwaysApply: true
 ---
 
@@ -11,11 +11,23 @@ When implementing a planned task, commit that task after it is complete and vali
 - Validate first: run the tests or checks that prove the task works.
 - Do not commit incomplete work, failing tests, or unrelated local changes.
 - Follow the repository git safety protocol: no force push, no skipped hooks, no git config changes.
+- The commit title uses Conventional Commits: `type: subject` or `type(scope): subject`.
+- Use `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, or `style` as the type.
+- Keep the subject imperative and focused on why the change exists.
+- On large work, add a brief body that explains the change in one or two sentences.
 
 ```text
 # ❌ BAD
-# Finish three plan tasks, then one commit for all of them.
+Style input components
+
+# ❌ BAD
+Finish three plan tasks, then one commit for all of them.
 
 # ✅ GOOD
-# Finish the input floating-label task, run its tests, then commit that task.
+feat(ui): add floating notch labels to form fields
+
+# ✅ GOOD
+feat(ui): unify public and admin field chrome
+
+Admin forms now use the same public input, select, combobox, and checkbox styles.
 ```
