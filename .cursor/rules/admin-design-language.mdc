@@ -10,10 +10,12 @@ Admin pages follow the public tokens in `public-site-design.mdc` and `design-lan
 ## Surfaces
 
 - Page background is `$dark_06`.
-- Raised panels, the sidebar card, host cards, connector cards, the servers table card, dialogs, and accordions use `$dark_10`, `16px` radius, and the halo outline `1px solid $dark_15` with `outline-offset: 1px`.
+- Raised panels, the sidebar card, the admin card group, dialogs, and accordions use `$dark_10`, `16px` radius, and the halo outline `1px solid $dark_15` with `outline-offset: 1px`.
+- Admin list and form pages wrap in `supremegaming-card-group`. The sticky `supremegaming-card-group-header` holds the page title and any list actions on the far right.
+- Nested `supremegaming-card` and import accordion items inside the group do not draw their own card border.
 - Public cards use `supremegaming-card`. Hover and selected fills use `$dark_12`.
 - Nested fills such as fields and drop zones use `$dark_12` with a `1px solid $dark_15` border and `12px` radius.
-- Clip overflow on rounded panels so inner content follows the corner.
+- Clip overflow on rounded panels so inner content follows the corner. The card group leaves overflow visible so the header can stick.
 
 ## Forms and overlays
 
@@ -22,6 +24,7 @@ Admin pages follow the public tokens in `public-site-design.mdc` and `design-lan
 - Select dropdown panels use `$dark_12` with a `$dark_15` border.
 - Shared actions use `supremegaming-button`, which defaults to the public 12px pill.
 - Import drop zones use the nested field fill and border. A chosen file uses `$primary`.
+- Form Cancel, Test, and Save stay in the form and align right.
 
 ## Type and icons
 
