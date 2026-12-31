@@ -5,6 +5,25 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { AtlasImportDraft } from '../../atlas-grid-import';
 import { AtlasServerFormComponent } from './atlas-server-form.component';
 
+function nativeField(root: HTMLElement, name: string): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement {
+  const host = root.querySelector(`[formcontrolname="${name}"]`);
+  const native = host?.querySelector('input, select, textarea') as
+    | HTMLInputElement
+    | HTMLSelectElement
+    | HTMLTextAreaElement
+    | null;
+
+  if (!native) {
+    throw new Error(`Missing native control for ${name}`);
+  }
+
+  return native;
+}
+
+function fieldValue(root: HTMLElement, name: string): string {
+  return nativeField(root, name).value;
+}
+
 const draft: AtlasImportDraft = {
   game: 'atlas',
   port: 57500,
@@ -32,17 +51,13 @@ describe('AtlasServerFormComponent', () => {
     fixture.componentRef.setInput('draft', draft);
     fixture.detectChanges();
 
-    expect((fixture.nativeElement.querySelector('[formcontrolname="port"]') as HTMLInputElement).value).toBe('57500');
-    expect((fixture.nativeElement.querySelector('[formcontrolname="mapName"]') as HTMLInputElement).value).toBe('A1');
-    expect((fixture.nativeElement.querySelector('[formcontrolname="clusterKey"]') as HTMLInputElement).value).toBe(
-      '258456753159469'
-    );
-    expect((fixture.nativeElement.querySelector('[formcontrolname="atlasRedisHost"]') as HTMLInputElement).value).toBe(
-      '10.0.0.111'
-    );
-    expect((fixture.nativeElement.querySelector('[formcontrolname="host"]') as HTMLSelectElement).value).toBe('');
-    expect((fixture.nativeElement.querySelector('[formcontrolname="rconport"]') as HTMLInputElement).value).toBe('');
-    expect((fixture.nativeElement.querySelector('[formcontrolname="rconpass"]') as HTMLInputElement).value).toBe('');
+    expect(fieldValue(fixture.nativeElement, 'port')).toBe('57500');
+    expect(fieldValue(fixture.nativeElement, 'mapName')).toBe('A1');
+    expect(fieldValue(fixture.nativeElement, 'clusterKey')).toBe('258456753159469');
+    expect(fieldValue(fixture.nativeElement, 'atlasRedisHost')).toBe('10.0.0.111');
+    expect(fieldValue(fixture.nativeElement, 'host')).toBe('');
+    expect(fieldValue(fixture.nativeElement, 'rconport')).toBe('');
+    expect(fieldValue(fixture.nativeElement, 'rconpass')).toBe('');
   });
 
   it('hides Create and Cancel when hideActions is set', () => {
@@ -56,7 +71,7 @@ describe('AtlasServerFormComponent', () => {
     fixture.componentRef.setInput('draft', draft);
     fixture.detectChanges();
 
-    const mapName = fixture.nativeElement.querySelector('[formcontrolname="mapName"]') as HTMLInputElement;
+    const mapName = nativeField(fixture.nativeElement, 'mapName') as HTMLInputElement;
     mapName.value = 'Z9';
     mapName.dispatchEvent(new Event('input'));
     fixture.componentInstance.form.patchValue({ mapName: 'Z9' });
@@ -70,7 +85,7 @@ describe('AtlasServerFormComponent', () => {
     fixture.componentRef.setInput('disabled', false);
     fixture.detectChanges();
 
-    expect((fixture.nativeElement.querySelector('[formcontrolname="mapName"]') as HTMLInputElement).value).toBe('Z9');
+    expect(fieldValue(fixture.nativeElement, 'mapName')).toBe('Z9');
     expect(fixture.componentInstance.form.get('mapName')?.value).toBe('Z9');
   });
 });

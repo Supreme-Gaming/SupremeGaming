@@ -78,4 +78,13 @@ describe('TribeSearchListComponent', () => {
     expect(tribesService.searchTribes).toHaveBeenNthCalledWith(2, 'atlas', '', SEARCH_PAGE_LIMIT);
     expect(component.rows).toHaveLength(SEARCH_PAGE_LIMIT + 1);
   });
+
+  it('renders the shared search input', () => {
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('supremegaming-input input') as HTMLInputElement;
+
+    expect(input).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('form > div.search-container > input')).toBeNull();
+  });
 });

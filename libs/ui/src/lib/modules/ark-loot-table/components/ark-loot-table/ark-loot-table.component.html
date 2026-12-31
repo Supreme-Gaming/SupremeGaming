@@ -1,6 +1,11 @@
 <form [formGroup]="form">
   <div class="search-container">
-    <input formControlName="search" type="text" placeholder="Begin typing to search for item" autofocus />
+    <supremegaming-input
+      formControlName="search"
+      type="text"
+      placeholder="Begin typing to search for item"
+      [autofocus]="true"
+    ></supremegaming-input>
   </div>
 </form>
 

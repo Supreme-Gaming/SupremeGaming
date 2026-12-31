@@ -25,6 +25,7 @@ import { RewardsService } from '@supremegaming/data-access';
 import { UntypedFormBuilder, UntypedFormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CopyComponent } from '../../../interactions/components/copy/copy.component';
 import { CardComponent } from '../../../layout/components/card/card.component';
+import { InputComponent } from '../../../forms/components/input/input.component';
 import { AsyncPipe } from '@angular/common';
 
 @Component({
@@ -32,7 +33,7 @@ import { AsyncPipe } from '@angular/common';
     templateUrl: './rewards-list.component.html',
     styleUrls: ['./rewards-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, CopyComponent, CardComponent, AsyncPipe]
+    imports: [ReactiveFormsModule, CopyComponent, CardComponent, AsyncPipe, InputComponent]
 })
 export class RewardsListComponent implements OnInit {
   @Input()

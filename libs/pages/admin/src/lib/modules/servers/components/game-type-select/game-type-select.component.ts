@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { SelectComponent } from '@supremegaming/ui';
+
 export type AdminGame = 'ark-ascended' | 'ark-evolved' | 'atlas';
 
 @Component({
@@ -8,7 +10,7 @@ export type AdminGame = 'ark-ascended' | 'ark-evolved' | 'atlas';
     templateUrl: './game-type-select.component.html',
     styleUrls: ['./game-type-select.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, FormsModule]
+    imports: [ReactiveFormsModule, FormsModule, SelectComponent]
 })
 export class AdminGameTypeSelectComponent {
   @Input()

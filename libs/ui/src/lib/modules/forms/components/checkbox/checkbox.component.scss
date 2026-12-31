@@ -1,0 +1,54 @@
+@use "sass:color";
+
+@use 'libs/scss/colors' as *;
+
+:host {
+  display: block;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: $support;
+}
+
+input {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid $dark_15;
+  border-radius: 0.25rem;
+  background: $dark_12;
+  background-color: $dark_12;
+  border-bottom: 1px solid $dark_15;
+}
+
+input:checked {
+  background: $primary;
+  background-color: $primary;
+  border-color: $primary;
+}
+
+input:focus,
+input:focus-visible {
+  outline: none;
+  border-color: $primary;
+}
+
+:host(.admin) {
+  input {
+    border: 1pt solid color.adjust($base_lightened, $lightness: 10%, $space: hsl);
+    border-radius: 0.45rem;
+    background: color.adjust($base_lightened, $lightness: 4%, $space: hsl);
+    background-color: color.adjust($base_lightened, $lightness: 4%, $space: hsl);
+  }
+
+  input:checked {
+    background: $primary;
+    background-color: $primary;
+    border-color: $primary;
+  }
+}

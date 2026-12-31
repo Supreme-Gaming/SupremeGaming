@@ -1,41 +1,17 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
-  <label>
-    Host
-    <select formControlName="host">
-      <option value="">Select a host</option>
-      @for (host of hosts; track host) {
-        <option [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
-      }
-    </select>
-  </label>
-  <label>
-    Port
-    <input formControlName="port" type="number" />
-  </label>
-  <label>
-    RCON port
-    <input formControlName="rconport" type="number" />
-  </label>
-  <label>
-    RCON password
-    <input formControlName="rconpass" type="password" />
-  </label>
-  <label>
-    Map name
-    <input formControlName="mapName" type="text" />
-  </label>
-  <label class="checkbox">
-    <input formControlName="shouldProcess" type="checkbox" />
-    Process game data
-  </label>
-  <label>
-    Server directory
-    <input formControlName="serverDirectory" type="text" />
-  </label>
-  <label>
-    Alternate directory
-    <input formControlName="serverAltDir" type="text" />
-  </label>
+  <supremegaming-select formControlName="host" appearance="admin" label="Host">
+    <option value="">Select a host</option>
+    @for (host of hosts; track host) {
+      <option [value]="host.id">{{ host.hostname || host.agentId || host.id }}</option>
+    }
+  </supremegaming-select>
+  <supremegaming-input formControlName="port" type="number" appearance="admin" label="Port"></supremegaming-input>
+  <supremegaming-input formControlName="rconport" type="number" appearance="admin" label="RCON port"></supremegaming-input>
+  <supremegaming-input formControlName="rconpass" type="password" appearance="admin" label="RCON password"></supremegaming-input>
+  <supremegaming-input formControlName="mapName" type="text" appearance="admin" label="Map name"></supremegaming-input>
+  <supremegaming-checkbox formControlName="shouldProcess" appearance="admin" label="Process game data"></supremegaming-checkbox>
+  <supremegaming-input formControlName="serverDirectory" type="text" appearance="admin" label="Server directory"></supremegaming-input>
+  <supremegaming-input formControlName="serverAltDir" type="text" appearance="admin" label="Alternate directory"></supremegaming-input>
   <div class="form-actions">
     <supremegaming-button size="medium" variant="secondary" icon="close" (click)="cancel()">Cancel</supremegaming-button>
     <supremegaming-button type="submit" size="medium" [icon]="submitIcon" [disabled]="!canSubmit"

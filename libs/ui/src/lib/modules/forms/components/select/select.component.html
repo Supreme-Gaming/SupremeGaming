@@ -1,0 +1,8 @@
+<label>
+  @if (label) {
+    <span class="label">{{ label }}</span>
+  }
+  <select #nativeSelect [value]="value" [disabled]="disabled" (change)="handleChange($event)" (blur)="handleBlur()">
+    <ng-content></ng-content>
+  </select>
+</label>

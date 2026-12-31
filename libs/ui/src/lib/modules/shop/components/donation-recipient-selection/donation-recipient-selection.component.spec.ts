@@ -54,4 +54,8 @@ describe('DonationRecipientSelectionComponent', () => {
     expect(input.placeholder).toBe('Search by in-game name or Steam ID');
     expect(fixture.nativeElement.textContent).toContain('Steam ID');
   });
+
+  it('renders the shared combobox', () => {
+    expect(fixture.nativeElement.querySelector('supremegaming-combobox')).not.toBeNull();
+  });
 });

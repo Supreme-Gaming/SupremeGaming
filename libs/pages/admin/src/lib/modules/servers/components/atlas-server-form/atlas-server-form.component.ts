@@ -11,14 +11,14 @@ import {
   optionalPortValidator,
   requiredPortValidators,
 } from '../../validators/server-form.validators';
-import { ButtonComponent } from '@supremegaming/ui';
+import { ButtonComponent, CheckboxComponent, InputComponent, SelectComponent } from '@supremegaming/ui';
 
 @Component({
     selector: 'supremegaming-atlas-server-form',
     templateUrl: './atlas-server-form.component.html',
     styleUrls: ['../../styles/server-form.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, ButtonComponent]
+    imports: [ReactiveFormsModule, ButtonComponent, InputComponent, SelectComponent, CheckboxComponent]
 })
 export class AtlasServerFormComponent implements OnChanges {
   @Input()
@@ -125,14 +125,14 @@ export class AtlasServerFormComponent implements OnChanges {
     return {
       game: 'atlas',
       host: value.host || undefined,
-      port: value.port == null ? null : Number(value.port),
-      rconport: value.rconport == null ? null : Number(value.rconport),
+      port: readDraftPort(value.port),
+      rconport: readDraftPort(value.rconport),
       rconpass: value.rconpass || undefined,
       mapName: value.mapName || '',
       clusterKey: value.clusterKey || '',
       shouldProcess: value.shouldProcess === true,
       atlasRedisHost: value.atlasRedisHost || '',
-      atlasRedisPort: value.atlasRedisPort == null ? null : Number(value.atlasRedisPort),
+      atlasRedisPort: readDraftPort(value.atlasRedisPort),
       atlasRedisPassword: value.atlasRedisPassword || undefined,
     };
   }
@@ -158,4 +158,13 @@ export class AtlasServerFormComponent implements OnChanges {
       atlasRedisPassword: value.atlasRedisPassword || undefined,
     };
   }
+}
+
+/** Shared number inputs write cleared fields as `''`; treat that like `null`. */
+function readDraftPort(value: number | string | null | undefined): number | null {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+
+  return Number(value);
 }

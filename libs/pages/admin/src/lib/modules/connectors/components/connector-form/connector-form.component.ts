@@ -12,14 +12,14 @@ import {
   DonationConnectorSlot,
   donationConnectorSlot,
 } from '../../helpers/donation-connector-slots';
-import { ButtonComponent } from '@supremegaming/ui';
+import { ButtonComponent, InputComponent } from '@supremegaming/ui';
 
 @Component({
     selector: 'supremegaming-admin-connector-form',
     templateUrl: './connector-form.component.html',
     styleUrls: ['./connector-form.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, ButtonComponent]
+    imports: [ReactiveFormsModule, ButtonComponent, InputComponent]
 })
 export class AdminConnectorFormComponent implements OnInit {
   public slot!: DonationConnectorSlot;

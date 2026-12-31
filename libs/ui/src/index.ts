@@ -30,3 +30,7 @@ export * from './lib/modules/skeleton/components/sub-header/sub-header.component
 export * from './lib/modules/skeleton/components/hero/hero.component';
 
 export * from './lib/modules/layout/components/card/card.component';
+export * from './lib/modules/forms/components/input/input.component';
+export * from './lib/modules/forms/components/select/select.component';
+export * from './lib/modules/forms/components/checkbox/checkbox.component';
+export * from './lib/modules/forms/components/combobox/combobox.component';

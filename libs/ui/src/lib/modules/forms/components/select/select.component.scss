@@ -1,0 +1,39 @@
+@use "sass:color";
+
+@use 'libs/scss/colors' as *;
+@use '../../styles/field' as *;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.label {
+  color: $grey_50;
+}
+
+select {
+  @include field-chrome($dark_12, 1px solid $dark_15, 12px, $grey_50);
+  padding: 0.85rem 1rem;
+}
+
+:host(.admin) {
+  .label {
+    color: $support;
+  }
+
+  select {
+    @include field-chrome(
+      color.adjust($base_lightened, $lightness: 4%, $space: hsl),
+      1pt solid color.adjust($base_lightened, $lightness: 10%, $space: hsl),
+      0.45rem,
+      $support_darkened
+    );
+    padding: 0.75rem 0.85rem;
+  }
+}

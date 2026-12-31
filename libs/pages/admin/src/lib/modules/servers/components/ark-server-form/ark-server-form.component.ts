@@ -4,14 +4,14 @@ import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { AdminGameServerRecord, CreateGameServerPayload, HostServerRecord } from '@supremegaming/common/interfaces';
 
 import { mongoIdValidator, requiredPortValidators } from '../../validators/server-form.validators';
-import { ButtonComponent } from '@supremegaming/ui';
+import { ButtonComponent, CheckboxComponent, InputComponent, SelectComponent } from '@supremegaming/ui';
 
 @Component({
     selector: 'supremegaming-ark-server-form',
     templateUrl: './ark-server-form.component.html',
     styleUrls: ['../../styles/server-form.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, ButtonComponent]
+    imports: [ReactiveFormsModule, ButtonComponent, InputComponent, SelectComponent, CheckboxComponent]
 })
 export class ArkServerFormComponent implements OnChanges {
   @Input()

@@ -1,0 +1,31 @@
+@if (type === 'textarea') {
+  <label>
+    @if (label) {
+      <span class="label">{{ label }}</span>
+    }
+    <textarea
+      [value]="value"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [attr.autocomplete]="autocomplete || null"
+      (input)="handleInput($event)"
+      (blur)="handleBlur()"
+    ></textarea>
+  </label>
+} @else {
+  <label>
+    @if (label) {
+      <span class="label">{{ label }}</span>
+    }
+    <input
+      [type]="type"
+      [value]="value"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [autofocus]="autofocus"
+      [attr.autocomplete]="autocomplete || null"
+      (input)="handleInput($event)"
+      (blur)="handleBlur()"
+    />
+  </label>
+}

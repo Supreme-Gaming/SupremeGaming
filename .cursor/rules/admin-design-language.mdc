@@ -12,6 +12,7 @@ Match nearby admin and dashboard UI. Public-site pages follow `public-site-desig
 - Page background is `$base`. Raised panels use `$base_lightened` or `lighten($base_lightened, 4-9%)`.
 - Panel borders are `1pt solid lighten($base_lightened, 10-12%)`.
 - Alternate adjacent panels with those two raised backgrounds when several expanded surfaces sit in a list.
+- Admin text fields use `supremegaming-input`, selects use `supremegaming-select`, and checkboxes use `supremegaming-checkbox`, all with `appearance="admin"`. Admin fields keep `0.45rem` radius and admin surfaces.
 
 ## Radius
 

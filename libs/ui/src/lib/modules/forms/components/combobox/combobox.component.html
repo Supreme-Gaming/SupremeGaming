@@ -1,0 +1,24 @@
+<div class="combobox" (focusin)="handleFocusIn($event)" (focusout)="handleFocusOut($event)" (keydown)="handleKeydown($event)">
+  <supremegaming-input
+    [formControl]="innerControl"
+    [placeholder]="placeholder"
+    [disabled]="disabled"
+    [appearance]="appearance"
+  ></supremegaming-input>
+  @if (panelOpen && options.length > 0) {
+    <div class="panel" role="listbox" (mousedown)="handlePanelMouseDown($event)">
+      @for (option of options; track option.value; let index = $index) {
+        <button
+          type="button"
+          class="option"
+          data-combobox-option
+          tabindex="-1"
+          [class.highlighted]="index === highlightedIndex"
+          (mousedown)="handleOptionMouseDown($event, option)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  }
+</div>
