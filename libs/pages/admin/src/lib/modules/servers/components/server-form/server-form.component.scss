@@ -1,5 +1,3 @@
-@use "sass:color";
-
 @use 'libs/scss/colors' as *;
 
 .page-heading {
@@ -20,15 +18,6 @@ label {
   max-width: 24rem;
 }
 
-select {
-  width: 100%;
-  padding: 0.45rem 0.25rem;
-  background-color: transparent;
-  border: none;
-  color: $support;
-  border-bottom: 2pt solid color.adjust($color: $base_lightened, $lightness: 15%, $space: hsl);
-}
-
 .error {
   color: $secondary;
 }
@@ -47,13 +36,11 @@ select {
 
 .import-accordion-item {
   overflow: hidden;
-  background: color.adjust($base_lightened, $lightness: 4%, $space: hsl);
-  border: 1pt solid color.adjust($base_lightened, $lightness: 12%, $space: hsl);
-  border-radius: 0.45rem;
-
-  &.alt {
-    background: color.adjust($base_lightened, $lightness: 9%, $space: hsl);
-  }
+  background: $dark_10;
+  border: 0;
+  border-radius: 16px;
+  outline: 1px solid $dark_15;
+  outline-offset: 1px;
 }
 
 .import-accordion-header {

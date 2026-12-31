@@ -1,21 +1,20 @@
-@use "sass:color";
-
 @use 'libs/scss/colors' as *;
+@use 'libs/scss/space' as *;
 
 .file-fields {
   display: grid;
-  gap: 0.85rem;
+  gap: $space_md;
   margin-top: 1rem;
 }
 
 .drop-zone {
   display: grid;
   justify-items: center;
-  gap: 0.3rem;
-  padding: 1.15rem 1rem;
-  border: 1pt dashed color.adjust($base_lightened, $lightness: 18%, $space: hsl);
-  border-radius: 0.45rem;
-  background: color.adjust($base_lightened, $lightness: 3%, $space: hsl);
+  gap: $space_2xs;
+  padding: $space_lg $space_md;
+  border: 1px dashed $dark_15;
+  border-radius: 12px;
+  background: $dark_12;
   cursor: pointer;
   text-align: center;
 
@@ -28,9 +27,13 @@
   }
 }
 
-.drop-icon {
+.drop-icon,
+.drop-copy span {
   color: $primary;
-  font-size: 1.6rem;
+}
+
+.drop-hint {
+  color: $grey_70;
 }
 
 .drop-title,
@@ -40,18 +43,9 @@
   margin: 0;
 }
 
-.drop-copy span {
-  color: $primary;
-}
-
-.drop-hint,
-.drop-file {
-  color: $support_darkened;
-  font-size: 0.85rem;
-}
-
 .drop-file {
   color: $support;
+  font-size: 0.85rem;
 }
 
 .error {

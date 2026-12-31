@@ -258,6 +258,25 @@ describe('AdminServerFormComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-import-accordion-body]')?.hasAttribute('hidden')).toBe(true);
   });
 
+  it('expands and collapses an import draft accordion', async () => {
+    importQuery = 'atlas';
+    await render();
+    importSession.setDrafts(drafts);
+    fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+
+    const header: HTMLButtonElement = fixture.nativeElement.querySelector('[data-import-accordion-header]');
+    const body: HTMLElement = fixture.nativeElement.querySelector('[data-import-accordion-body]');
+
+    header.click();
+    fixture.detectChanges();
+    expect(body.hidden).toBe(false);
+
+    header.click();
+    fixture.detectChanges();
+    expect(body.hidden).toBe(true);
+  });
+
   it('keeps import Save disabled until every form is valid', async () => {
     importQuery = 'atlas';
     await render();

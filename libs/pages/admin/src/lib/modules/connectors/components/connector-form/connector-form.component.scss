@@ -1,10 +1,11 @@
 @use 'libs/scss/colors' as *;
 @use 'libs/scss/mixins' as *;
+@use 'libs/scss/space' as *;
 @use '../../styles/connectors.scss' as *;
 
 form {
   display: grid;
-  gap: 0.85rem;
+  gap: $space_md;
   margin-top: 1rem;
 }
 

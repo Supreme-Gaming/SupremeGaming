@@ -4,13 +4,12 @@
 
 @if (isImport) {
   <div class="import-accordion" cdkAccordion multi>
-    @for (draft of importDrafts; track draft; let index = $index) {
+    @for (draft of importDrafts; track draft) {
       <div
         class="import-accordion-item"
         data-import-accordion-item
         cdkAccordionItem
         #accordionItem="cdkAccordionItem"
-        [class.alt]="index % 2 === 1"
         >
         <button type="button" class="import-accordion-header" data-import-accordion-header (click)="accordionItem.toggle()">
           <span>{{ draft.mapName }} · {{ draft.port }}</span>
