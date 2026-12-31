@@ -3,15 +3,22 @@
 
 :host {
   display: block;
-  background: $dark_10;
+  padding: $space_xs;
+  overflow: visible;
+  background: transparent;
   border-radius: 16px;
   outline: 1px solid $dark_15;
   outline-offset: 1px;
 }
 
 .card-group-body {
+  margin-top: $space_xs;
   padding: $space_xl;
-  border-radius: 0 0 16px 16px;
+  overflow: hidden;
+  background: $dark_10;
+  border-radius: 16px;
+  outline: 1px solid $dark_15;
+  outline-offset: 1px;
 }
 
 :host ::ng-deep supremegaming-card {

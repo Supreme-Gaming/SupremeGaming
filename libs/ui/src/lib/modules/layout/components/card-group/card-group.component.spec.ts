@@ -30,9 +30,13 @@ describe('CardGroupComponent', () => {
 
   it('projects the header, body, and nested card content', () => {
     const text = fixture.nativeElement.textContent;
+    const body = fixture.nativeElement.querySelector('.card-group-body');
 
     expect(fixture.nativeElement.querySelector('supremegaming-card-group-header')).not.toBeNull();
     expect(text).toContain('Game Hosts');
     expect(text).toContain('Host body');
+    expect(body).not.toBeNull();
+    expect(body.textContent).toContain('Host body');
+    expect(body.querySelector('supremegaming-card-group-header')).toBeNull();
   });
 });

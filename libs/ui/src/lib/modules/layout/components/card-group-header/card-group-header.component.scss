@@ -10,8 +10,11 @@
   top: 1rem;
   z-index: 0;
   padding: $space_md $space_xl;
+  overflow: visible;
   background: $dark_10;
-  border-radius: 16px 16px 0 0;
+  border-radius: 16px;
+  outline: 1px solid $dark_15;
+  outline-offset: 1px;
 
   // Cover the 1rem sticky offset so scrolled body content cannot paint above the header.
   &::before {
