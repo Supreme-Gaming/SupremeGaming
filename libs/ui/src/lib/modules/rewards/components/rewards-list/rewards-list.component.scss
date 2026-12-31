@@ -1,7 +1,7 @@
-@import 'libs/scss/mixins';
-@import 'libs/scss/colors';
-@import 'libs/scss/fonts';
-@import 'libs/scss/modules/search';
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/fonts' as *;
+@use 'libs/scss/modules/search' as *;
 
 .filters,
 .product-type-description,

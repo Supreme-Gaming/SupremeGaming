@@ -1,4 +1,6 @@
-@import 'libs/scss/colors';
+@use "sass:color";
+
+@use 'libs/scss/colors' as *;
 
 :host {
   display: block;
@@ -10,7 +12,7 @@
   padding: 1rem 1.1rem 1.15rem;
   background: $base_lightened;
   color: $support;
-  border: 1pt solid lighten($base_lightened, 12%);
+  border: 1pt solid color.adjust($base_lightened, $lightness: 12%, $space: hsl);
   border-radius: 0.45rem;
 }
 

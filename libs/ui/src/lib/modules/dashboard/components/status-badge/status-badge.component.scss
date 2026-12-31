@@ -1,4 +1,4 @@
-@import 'libs/scss/colors';
+@use 'libs/scss/colors' as *;
 
 .status-badge {
   display: inline-block;

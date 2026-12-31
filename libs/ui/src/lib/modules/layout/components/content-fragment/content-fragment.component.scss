@@ -1,4 +1,4 @@
-@import 'libs/scss/mixins';
+@use 'libs/scss/mixins' as *;
 
 :host {
   @include flexbox();

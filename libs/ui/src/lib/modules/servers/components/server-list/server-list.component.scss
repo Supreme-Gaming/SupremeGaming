@@ -1,4 +1,4 @@
-@import 'libs/scss/space';
+@use 'libs/scss/space' as *;
 
 :host {
   --server-columns: 3;

@@ -1,4 +1,6 @@
-@import 'libs/scss/colors';
+@use "sass:color";
+
+@use 'libs/scss/colors' as *;
 
 .file-fields {
   display: grid;
@@ -11,9 +13,9 @@
   justify-items: center;
   gap: 0.3rem;
   padding: 1.15rem 1rem;
-  border: 1pt dashed lighten($base_lightened, 18%);
+  border: 1pt dashed color.adjust($base_lightened, $lightness: 18%, $space: hsl);
   border-radius: 0.45rem;
-  background: lighten($base_lightened, 3%);
+  background: color.adjust($base_lightened, $lightness: 3%, $space: hsl);
   cursor: pointer;
   text-align: center;
 

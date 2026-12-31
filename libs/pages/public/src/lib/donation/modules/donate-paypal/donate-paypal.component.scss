@@ -1,4 +1,4 @@
-@import 'libs/scss/colors';
+@use 'libs/scss/colors' as *;
 
 #flicker {
   -webkit-text-stroke-width: 0.1px;

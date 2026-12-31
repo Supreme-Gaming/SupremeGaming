@@ -1,5 +1,5 @@
-@import 'libs/scss/colors';
-@import 'libs/scss/mixins';
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/mixins' as *;
 
 :host {
   display: flex;

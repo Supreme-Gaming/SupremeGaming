@@ -1,6 +1,6 @@
-@import 'libs/scss/colors';
-@import 'libs/scss/mixins';
-@import 'libs/scss/modules/forms';
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/modules/forms' as *;
 
 .search-container {
   margin-bottom: 2rem;

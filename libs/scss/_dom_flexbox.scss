@@ -1,3 +1,5 @@
+@use 'libs/scss/mixins' as *;
+
 .flex {
   @include flexbox();
   @include flex-wrap(wrap);

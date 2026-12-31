@@ -1,5 +1,5 @@
-@import 'libs/scss/colors';
-@import '../../styles/connectors.scss';
+@use 'libs/scss/colors' as *;
+@use '../../styles/connectors.scss' as *;
 
 :host {
   display: block;

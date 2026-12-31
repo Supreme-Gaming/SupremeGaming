@@ -1,5 +1,5 @@
-@import 'libs/scss/mixins';
-@import 'libs/scss/colors';
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/colors' as *;
 
 .tabs {
   @include flexbox();

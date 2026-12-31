@@ -1,4 +1,4 @@
-@import 'libs/scss/colors';
+@use 'libs/scss/colors' as *;
 
 :host {
   display: inline-flex;

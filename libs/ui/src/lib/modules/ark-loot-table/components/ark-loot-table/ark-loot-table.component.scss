@@ -1,5 +1,5 @@
-@import 'libs/scss/mixins';
-@import 'libs/scss/modules/forms';
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/modules/forms' as *;
 
 :host {
   display: block;

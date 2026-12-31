@@ -1,4 +1,6 @@
-@import 'libs/scss/colors';
+@use "sass:color";
+
+@use 'libs/scss/colors' as *;
 
 .page-heading {
   display: flex;
@@ -42,7 +44,7 @@
     cursor: pointer;
 
     &:hover {
-      background: lighten($base_lightened, 4%);
+      background: color.adjust($base_lightened, $lightness: 4%, $space: hsl);
     }
   }
 }

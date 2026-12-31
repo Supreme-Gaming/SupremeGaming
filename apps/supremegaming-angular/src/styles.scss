@@ -1,15 +1,17 @@
-// Imports
-@import '@angular/cdk/overlay-prebuilt.css';
-@import 'libs/scss/1140';
-@import 'libs/scss/mixins';
-@import 'libs/scss/dom_flexbox';
-@import 'libs/scss/spacing';
-@import 'libs/scss/colors';
-@import 'libs/scss/fonts';
+@use "sass:color";
 
-@import 'libs/scss/modules/tabs';
-@import 'libs/scss/modules/search';
-@import 'libs/scss/modules/tables';
+// Imports
+@use '@angular/cdk/overlay-prebuilt.css';
+@use 'libs/scss/1140' as *;
+@use 'libs/scss/mixins' as *;
+@use 'libs/scss/dom_flexbox' as *;
+@use 'libs/scss/spacing' as *;
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/fonts' as *;
+
+@use 'libs/scss/modules/tabs' as *;
+@use 'libs/scss/modules/search' as *;
+@use 'libs/scss/modules/tables' as *;
 
 // GLobal styles
 html {
@@ -105,7 +107,7 @@ ol {
 }
 
 code {
-  background: lighten($base_lightened, 20%);
+  background: color.adjust($base_lightened, $lightness: 20%, $space: hsl);
   padding: 0.2rem 0.6rem;
   margin-left: 0.25rem;
   margin-right: 0.25rem;

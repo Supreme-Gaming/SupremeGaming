@@ -1,4 +1,6 @@
-@import 'libs/scss/colors';
+@use "sass:color";
+
+@use 'libs/scss/colors' as *;
 
 :host {
   display: block;
@@ -33,7 +35,7 @@ a {
   }
 
   &.active {
-    background: lighten($base_lightened, 8%);
+    background: color.adjust($base_lightened, $lightness: 8%, $space: hsl);
     color: $white;
   }
 }

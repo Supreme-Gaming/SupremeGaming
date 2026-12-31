@@ -1,3 +1,6 @@
+@use 'libs/scss/colors' as *;
+@use 'libs/scss/mixins' as *;
+
 .status-container {
   @include flexbox();
   @include align-items(center);
