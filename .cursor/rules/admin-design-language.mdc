@@ -10,9 +10,10 @@ Admin pages follow the public tokens in `public-site-design.mdc` and `design-lan
 ## Surfaces
 
 - Page background is `$dark_06`.
-- Raised panels, the sidebar card, the admin card group, dialogs, and accordions use `$dark_10`, `16px` radius, and the halo outline `1px solid $dark_15` with `outline-offset: 1px`.
-- Admin list and form pages wrap in `supremegaming-card-group`. The sticky `supremegaming-card-group-header` holds the page title and any list actions on the far right.
-- Nested `supremegaming-card` and import accordion items inside the group do not draw their own card border.
+- Raised panels, the sidebar card, the header card, the content card, dialogs, and accordions use `$dark_10`, `16px` radius, and the halo outline `1px solid $dark_15` with `outline-offset: 1px`.
+- Admin list and form pages wrap in `supremegaming-card-group`. The group is a border-only parent: no fill, `$space_xs` padding, `16px` radius, and the same halo outline. Page background shows in the inset and in the `$space_xs` gap between the header card and the content card.
+- The sticky `supremegaming-card-group-header` is its own card. It holds the page title and any list actions on the far right, and it sticks alone at `top: 1rem`.
+- The group body is the content card. Nested `supremegaming-card` and import accordion items inside the content card do not draw their own card border.
 - Public cards use `supremegaming-card`. Hover and selected fills use `$dark_12`.
 - Nested fills such as fields and drop zones use `$dark_12` with a `1px solid $dark_15` border and `12px` radius.
 - Clip overflow on rounded panels so inner content follows the corner. The card group leaves overflow visible so the header can stick.
