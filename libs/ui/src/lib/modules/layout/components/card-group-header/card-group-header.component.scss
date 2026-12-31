@@ -13,12 +13,11 @@
   overflow: visible;
   background: $dark_10;
   border-radius: 16px;
-  outline: 1px solid $dark_15;
-  outline-offset: 1px;
 
   // Cover the 1rem sticky offset so scrolled body content cannot paint above the header.
   &::before {
     content: '';
+    display: none;
     position: absolute;
     right: 0;
     bottom: 100%;
@@ -26,6 +25,10 @@
     height: 1rem;
     background: $dark_06;
     pointer-events: none;
+  }
+
+  &.stuck::before {
+    display: block;
   }
 }
 
