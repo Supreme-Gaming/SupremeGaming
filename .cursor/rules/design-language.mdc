@@ -12,6 +12,7 @@ Tokens live in `libs/scss/_colors.scss`, `libs/scss/_fonts.scss`, and `libs/scss
 - Brand accent is `$primary` (`#9effe9`). Hover uses `$primary_lightened`. Keep this teal; do not swap in Figma peach.
 - `$secondary` is the magenta accent and the logo gradient end.
 - Body text is `$support`. Muted labels use `$grey_40` or `$support_darkened`.
+- Utility icons such as copy and quantity steppers use `$grey_70`. Hover uses `$primary`.
 - Errors and offline states use `$secondary` or `$failure`.
 
 ## Type

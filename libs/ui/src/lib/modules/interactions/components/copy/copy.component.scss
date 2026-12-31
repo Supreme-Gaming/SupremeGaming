@@ -7,11 +7,11 @@
 
 .copy-button {
   font-size: inherit;
-  color: $base_focus;
+  color: $grey_70;
   cursor: pointer;
   @include transition(color 0.3s);
 
   &:hover {
-    color: $primary_lightened;
+    color: $primary;
   }
 }

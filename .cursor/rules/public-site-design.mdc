@@ -28,6 +28,7 @@ Match the redesigned public chrome in `libs/ui` skeleton components. Respect the
 - Inactive nav and sub-header labels use `$grey_50` or `$grey_40`. The selected route uses `$primary`.
 - Sub-header separator dots use `currentColor` so they match the adjacent label.
 - Public CTAs use `supremegaming-button`. Login is the default primary pill. Hero card actions use `variant="hero"`.
+- Utility icons such as copy and quantity steppers use `$grey_70`. Hover uses `$primary`. Play/join stays `$primary`.
 
 ## Page stack
 
