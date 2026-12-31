@@ -1,6 +1,5 @@
-@use "sass:color";
-
 @use 'libs/scss/colors' as *;
+@use 'libs/scss/space' as *;
 
 :host {
   display: block;
@@ -9,23 +8,27 @@
 .dialog {
   min-width: 22rem;
   max-width: 36rem;
-  padding: 1rem 1.1rem 1.15rem;
-  background: $base_lightened;
+  padding: $space_xl;
+  overflow: hidden;
+  background: $dark_10;
   color: $support;
-  border: 1pt solid color.adjust($base_lightened, $lightness: 12%, $space: hsl);
-  border-radius: 0.45rem;
+  border: 0;
+  border-radius: 16px;
+  outline: 1px solid $dark_15;
+  outline-offset: 1px;
 }
 
 .dialog-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.85rem;
+  gap: $space_md;
+  margin-bottom: $space_md;
 
   h2 {
     margin: 0;
     font-size: 1.05rem;
+    color: $support;
   }
 }
 
@@ -35,12 +38,16 @@
   justify-content: center;
   background: transparent;
   border: none;
-  color: $support;
+  color: $grey_70;
   cursor: pointer;
   padding: 0.15rem;
 
   .material-icons {
     font-size: 1.25rem;
     line-height: 1;
+  }
+
+  &:hover {
+    color: $primary;
   }
 }

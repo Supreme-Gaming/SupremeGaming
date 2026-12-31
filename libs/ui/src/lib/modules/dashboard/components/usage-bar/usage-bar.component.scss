@@ -1,5 +1,3 @@
-@use "sass:color";
-
 @use 'libs/scss/colors' as *;
 
 :host {
@@ -23,7 +21,7 @@
 
 .usage-bar-track {
   height: 0.35rem;
-  background: color.adjust($base_lightened, $lightness: 8%, $space: hsl);
+  background: $dark_15;
   overflow: hidden;
   border-radius: 999px;
 }
